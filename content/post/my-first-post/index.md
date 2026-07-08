@@ -516,3 +516,58 @@ on the whole interval \((a,b)\). Hence \(f\) is a polynomial on \((a,b)\), contr
 Thus \(f\) must be a polynomial on \(\mathbb{R}\).
 
 以上这个令人瞩目的结果是 1954 年的，而后在 1990 年推广到了多元函数的情形。由于 1954 年那篇文章是法语（好像）的标题，我懒得查具体怎么打了就不打了。1990 那篇可以查这个标题：“A pointwise condition for an infinitely differentiable function of several variables to be a polynomial.”
+
+# 4. 开映射
+
+这里记一个简单但不显然的问题。
+
+## Question 4.1
+
+Let \(X\) and \(Y\) be Banach spaces, and let \(L(X,Y)\) denote the space of all bounded linear operators from \(X\) to \(Y\). Show that the set
+
+\[
+\{A\in L(X,Y): A \text{ is surjective}\}
+\]
+
+is open in \(L(X,Y)\).
+
+**Proof.**
+
+Let \(A\in L(X,Y)\) be surjective. By the open mapping theorem, there exists a constant \(C>0\) such that for every \(y\in Y\), one can find \(x\in X\) satisfying
+
+\[
+Ax=y
+\qquad
+\text{and}
+\qquad
+\|x\|\le C\|y\|.
+\]
+
+We show that if \(B\in L(X,Y)\) and \( \|B-A\|<\frac{1}{C},\) then \(B\) is also surjective.
+
+Fix \(y\in Y\). Set \(r_0=y\). For each \(n\ge 0\), choose \(x_n\in X\) such that
+
+\[
+Ax_n=r_n
+\qquad
+\text{and}
+\qquad
+\|x_n\|\le C\|r_n\|,
+\]
+
+and define \(r_{n+1}=r_n-Bx_n.\)
+
+Since \(Ax_n=r_n\), we have \(r_{n+1}=(A-B)x_n.\)
+
+Thus \( \|r_{n+1}\|\le \|A-B\|\|x_n\|
+\le C\|A-B\|\|r_n\|.\)
+
+Let \(q=C\|A-B\|<1\). Then \(\|r_n\|\le q^n\|y\|,\) and hence \(\|x_n\|\le Cq^n\|y\|.\)
+
+Therefore the series \(\sum_{n=0}^{\infty}x_n\) converges in \(X\). Let \(x=\sum_{n=0}^{\infty}x_n.\)
+
+For the partial sums \(s_N=\sum_{n=0}^{N}x_n,\) we have \(y-Bs_N=r_{N+1}.\)
+
+Since \(r_{N+1}\to 0\) and \(B\) is bounded, it follows that \(Bx=y.\)
+
+Hence \(B\) is surjective. Therefore the set of surjective operators in \(L(X,Y)\) is open.
