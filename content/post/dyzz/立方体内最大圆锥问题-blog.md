@@ -141,17 +141,38 @@ f(\alpha,h_3)-f(\beta,h_3)=\frac{g(\alpha,h_3)-g(\beta,h_3)}{h^{1/3}}\ge 0
 f(\alpha,h)=\max\{f(\alpha,h),f(\beta,h),f(\gamma,h)\},h\ge h_2
 \]
 
-另外，当 \(h<h_2\) 时，\(g(\alpha,h)<g(\alpha,h_3)=g(\gamma,h)=2\sqrt{1-\gamma^2}\) ，且有 \(g(\beta,h)=2\sqrt{1-\beta^2}\le g(\gamma,h)\)
-于是得:
+另外，当 \(h< h_2 \) 时，
 
 \[
-f(\gamma,h)=\max\{f(\alpha,h),f(\beta,h),f(\gamma,h)\},h<h_2
+g(\alpha,h)
+< g(\alpha,h_3)
+= g(\gamma,h)
+= 2\sqrt{1-\gamma^2},
 \]
 
- 综上所述，即得：
+并且
 
 \[
-M(h)\colon=\max\{f(\alpha,h),f(\beta,h),f(\gamma,h)\}=\begin{cases}f(\gamma,h),h<h_2\\f(\alpha,h),h\ge h_2\end{cases}
+g(\beta,h)
+= 2\sqrt{1-\beta^2}
+\le g(\gamma,h).
+\]
+
+ 于是
+$$
+\max\bigl\{f(\alpha,h),f(\beta,h),f(\gamma,h)\bigr\}= f(\gamma,h) ,
+\qquad h< h_2.
+$$
+
+综上所述，
+
+\[
+M(h):= \max\bigl\{f(\alpha,h),f(\beta,h),f(\gamma,h)\bigr\} = \left\{
+\begin{array}{ll}
+f(\gamma,h), & h < h_2, \\
+f(\alpha,h), & h \ge h_2.
+\end{array}
+\right.
 \]
 
 再求导可知， \(M(h)\) 在第一段单调递减，第二段上单调递增，故
@@ -352,10 +373,16 @@ v(\xi)\ge w(\xi),\xi\in\left[ \frac{\pi}{6}, \frac{\pi}{4} \right]
 
 \[
 \begin{aligned}
-&v'\left( \frac{\pi}{6} \right)>y_{1}'(\xi),v\left( \frac{\pi}{4} \right)<y_{1}\left( \frac{\pi}{4} \right),v\left( \frac{\pi}{6} \right)=y_{1}\left( \frac{\pi}{6} \right)\\
-&\lim\limits_{\xi\to\frac{\pi}{4}^{-}} v'(\xi)=-\infty,v'\left( \frac{\pi}{6} \right)>y_{2}'(\xi)=w'\left( \frac{\pi}{4} \right),v\left( \frac{\pi}{4} \right)>y_{2}\left( \frac{\pi}{4} \right)
+&v'\left(\frac{\pi}{6}\right)> y_1'(\xi), 
+v\left(\frac{\pi}{4}\right) < y_1\left(\frac{\pi}{4}\right), 
+v\left(\frac{\pi}{6}\right) = y_1\left(\frac{\pi}{6}\right), \\
+& \lim\limits_{\xi\to(\frac{\pi}{4})^{-}} v'(\xi)= -\infty, 
+v'\left(\frac{\pi}{6}\right)> y_2'(\xi)
+ = w'\left(\frac{\pi}{4}\right), 
+v\left(\frac{\pi}{4}\right)> y_2\left(\frac{\pi}{4}\right).
 \end{aligned}
 \]
+
 
 于是由凸性可知存在 \(\xi_{1},\xi_{2}\in\left( \dfrac{\pi}{6}, \dfrac{\pi}{4} \right)\) 使得：
 
