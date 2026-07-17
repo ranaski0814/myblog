@@ -1,0 +1,130 @@
+{{- define "main" -}}
+  {{- $ctx := . -}}
+  {{- $pageSize := 0 -}}
+  {{- with $.Site.Params.paginate.post -}}
+    {{- $pageSize = . -}}
+  {{- end -}}
+  {{- $paginator := "" -}}
+  {{- if gt $pageSize 0 -}}
+    {{- $paginator = .Paginate (where .Site.RegularPages "Section" "in" .Site.Params.mainSections) $pageSize -}}
+  {{- else -}}
+    {{- $paginator = .Paginate (where .Site.RegularPages "Section" "in" .Site.Params.mainSections) -}}
+  {{- end -}}
+  {{- $sort_config := .Site.Params.sort_order.home -}}
+  {{- $searchPages := where .Site.RegularPages "Section" "in" .Site.Params.mainSections -}}
+  {{- $searchIndex := slice -}}
+  {{- range $searchPages -}}
+    {{- $searchIndex = $searchIndex | append (dict
+      "title" .Title
+      "url" .RelPermalink
+      "date" (.Date.Format "2006-01-02")
+      "timestamp" .Date.Unix
+    ) -}}
+  {{- end -}}
+
+  <section class="rana-home-search" data-rana-search data-aos="{{ $ctx.Site.Params.animation.options.home.post }}" aria-labelledby="rana-search-title">
+    <div class="rana-search-heading">
+      <span class="rana-search-heading-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"></path>
+        </svg>
+      </span>
+      <div class="rana-search-heading-copy">
+        <span class="rana-search-eyebrow">SEARCH</span>
+        <h2 id="rana-search-title" class="rana-search-title">文章标题检索</h2>
+      </div>
+    </div>
+    <form class="rana-search-form" role="search" novalidate>
+      <div class="rana-search-control">
+        <span class="rana-search-input-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"></path>
+          </svg>
+        </span>
+        <input
+          id="rana-search-input"
+          class="rana-search-input"
+          type="search"
+          inputmode="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="输入标题关键词，例如 Baire纲"
+          aria-label="按文章标题搜索"
+          aria-describedby="rana-search-status"
+          aria-controls="rana-search-results"
+        >
+        <button class="rana-search-clear" type="reset" aria-label="清空搜索" title="清空搜索" hidden>
+          <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+            <path d="m7 7 10 10M17 7 7 17"></path>
+          </svg>
+        </button>
+      </div>
+      <p id="rana-search-status" class="rana-search-status" aria-live="polite"></p>
+      <ul id="rana-search-results" class="rana-search-results" hidden></ul>
+    </form>
+    <script id="rana-search-index" type="application/json">{{ $searchIndex | jsonify | safeHTML }}</script>
+  </section>
+  <script src="{{ "js/rana-search.js" | relURL }}?v=20260717-2" defer></script>
+  {{- if and (eq 1 $paginator.PageNumber) ($ctx.Site.Params.home_categories.enable) -}}
+    <div class="post-categories-wrapper" data-aos="{{ $ctx.Site.Params.animation.options.home.post }}">
+      {{- range $k, $v := $ctx.Site.Params.home_categories.content -}}
+        {{- if $v.categories -}}
+          <div class="post-categories-wrap">
+            <a class="post-link" href="{{ (printf "%s%s" "categories/" (urlize $v.categories)) | relLangURL }}" aria-label="{{ $v.categories }}" title="{{ $v.categories }}"></a>
+            <div class="post-categories-cover">
+              {{- if $v.cover -}}
+                <img
+                  data-src="{{ $v.cover | relURL }}"
+                  data-sizes="auto"
+                  alt="{{ $v.categories }}"
+                  class="lazyload"
+                />
+              {{- else -}}
+                {{- $cover := partial "helpers/randomCover.html" $ctx -}}
+                {{- if $cover -}}
+                  <img
+                    data-src="{{ $cover | relURL }}"
+                    data-sizes="auto"
+                    alt="{{ $v.categories }}"
+                    class="lazyload"
+                  />
+                {{- else -}}
+                  <img
+                    data-src="{{ $ctx.Site.Params.banner | relURL }}"
+                    data-sizes="auto"
+                    alt="{{ $v.categories }}"
+                    class="lazyload"
+                  />
+                {{- end -}}
+              {{- end -}}
+              <h2>{{ $v.categories }}</h2>
+              <h3>{{ i18n "home_categories.count" (len (index $ctx.Site.Taxonomies.categories (lower $v.categories))) }}</h3>
+            </div>
+          </div>
+        {{- end -}}
+      {{- end -}}
+    </div>
+  {{- end -}}
+  {{- if eq $sort_config "weight" -}}
+    {{- range $k, $v := $paginator.Pages.ByWeight -}}
+      {{- partial "post.html"  (dict "index" $k "ctx" . "page" $v ) -}}
+    {{- end -}}
+  {{- else if eq $sort_config "weight-reverse" -}}
+    {{- range $k, $v := $paginator.Pages.ByWeight.Reverse -}}
+      {{- partial "post.html"  (dict "index" $k "ctx" . "page" $v ) -}}
+    {{- end -}}
+  {{- else if eq $sort_config "date" -}}
+    {{- range $k, $v := $paginator.Pages.ByDate -}}
+      {{- partial "post.html" (dict "index" $k "ctx" . "page" $v ) -}}
+    {{- end -}}
+  {{- else if eq $sort_config "date-reverse" -}}
+    {{- range $k, $v := $paginator.Pages.ByDate.Reverse -}}
+      {{- partial "post.html" (dict "index" $k "ctx" . "page" $v ) -}}
+    {{- end -}}
+  {{- else if eq $sort_config "default" -}}
+    {{- range $k, $v := $paginator.Pages -}}
+      {{- partial "post.html"  (dict "index" $k "ctx" . "page" $v ) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- partial "pagination.html" . -}}
+{{- end -}}

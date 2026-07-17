@@ -1,0 +1,6 @@
+{{- define "main" -}}
+  {{- if in .Site.Params.mainSections .Type -}}
+    <span class="rana-post-page-marker" hidden aria-hidden="true"></span>
+  {{- end -}}
+  {{- partial "article.html" . -}}
+{{- end -}}
