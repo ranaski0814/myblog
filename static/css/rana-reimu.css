@@ -38,10 +38,10 @@
   --rana-border: rgba(82, 164, 226, 0.28);
 
   /* 文章页背景图片 */
-  --rana-post-background-blur: 0.1px;
+  --rana-post-background-blur: 0px;
   --rana-post-background-opacity: 1;
   --rana-post-background-scale: 1.06;
-  --rana-post-page-overlay-opacity: 0.1;
+  --rana-post-page-overlay-opacity: 0.03;
 
   /* 文章正文与目录卡片 */
   --rana-post-panel-opacity: 0.7;
