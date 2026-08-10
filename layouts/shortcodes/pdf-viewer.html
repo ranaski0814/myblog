@@ -1,0 +1,184 @@
+{{- $src := .Get "src" -}}
+{{- if not $src -}}
+  {{- errorf "pdf-viewer shortcode requires a src parameter: %s" .Position -}}
+{{- end -}}
+{{- $title := .Get "title" | default "PDF 在线预览" -}}
+{{- $downloadName := .Get "download" | default "note.pdf" -}}
+{{- $url := $src | relURL -}}
+
+<style>
+  .article-entry:has(.rana-pdf-viewer) {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .rana-pdf-viewer {
+    width: 100%;
+    margin: 0.4rem auto 0.8rem;
+    overflow: hidden;
+    border: 1px solid rgba(51, 154, 240, 0.28);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 16px 40px rgba(38, 112, 168, 0.13);
+  }
+
+  .rana-pdf-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 58px;
+    padding: 10px 13px 10px 17px;
+    border-bottom: 1px solid rgba(51, 154, 240, 0.18);
+    background: linear-gradient(135deg, rgba(241, 249, 255, 0.97), rgba(255, 255, 255, 0.92));
+    backdrop-filter: blur(10px) saturate(1.08);
+    -webkit-backdrop-filter: blur(10px) saturate(1.08);
+    box-sizing: border-box;
+  }
+
+  .rana-pdf-heading {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 10px;
+    color: #155e9f;
+  }
+
+  .rana-pdf-badge {
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    border: 1px solid rgba(28, 126, 214, 0.18);
+    border-radius: 999px;
+    background: rgba(208, 235, 255, 0.62);
+    color: #1864ab;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+  }
+
+  .rana-pdf-title {
+    overflow: hidden;
+    color: #24577f;
+    font-size: 0.96rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rana-pdf-download {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 13px;
+    border: 1px solid rgba(28, 126, 214, 0.22);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #eef8ff, #dff1ff);
+    box-shadow: 0 5px 14px rgba(28, 126, 214, 0.10);
+    color: #0b66ad !important;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+
+  .rana-pdf-download:hover,
+  .rana-pdf-download:focus-visible {
+    background: linear-gradient(135deg, #e2f3ff, #cfeaff);
+    box-shadow: 0 8px 18px rgba(28, 126, 214, 0.18);
+    transform: translateY(-1px);
+  }
+
+  .rana-pdf-download svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.9;
+  }
+
+  .rana-pdf-frame {
+    display: block;
+    width: 100%;
+    height: clamp(650px, 78vh, 1080px);
+    border: 0;
+    background: #f3f7fb;
+  }
+
+  @media (max-width: 720px) {
+    .article-entry:has(.rana-pdf-viewer) {
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    .rana-pdf-viewer {
+      border-radius: 17px;
+    }
+
+    .rana-pdf-toolbar {
+      min-height: 54px;
+      padding: 9px 9px 9px 12px;
+    }
+
+    .rana-pdf-title {
+      font-size: 0.88rem;
+    }
+
+    .rana-pdf-download {
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 0.82rem;
+    }
+
+    .rana-pdf-frame {
+      height: 72vh;
+      min-height: 500px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .rana-pdf-title {
+      display: none;
+    }
+
+    .rana-pdf-frame {
+      min-height: 460px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rana-pdf-download {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="rana-pdf-viewer" aria-label="{{ $title }} PDF 浏览器">
+  <div class="rana-pdf-toolbar">
+    <div class="rana-pdf-heading">
+      <span class="rana-pdf-badge" aria-hidden="true">PDF</span>
+      <span class="rana-pdf-title">{{ $title }}</span>
+    </div>
+    <a class="rana-pdf-download" href="{{ $url }}" download="{{ $downloadName }}" aria-label="下载 {{ $title }} PDF 原件">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 3v12"></path>
+        <path d="m7.5 10.5 4.5 4.5 4.5-4.5"></path>
+        <path d="M5 20h14"></path>
+      </svg>
+      <span>下载原件</span>
+    </a>
+  </div>
+  <iframe
+    class="rana-pdf-frame"
+    src="{{ $url }}#view=FitH&toolbar=1&navpanes=0"
+    title="{{ $title }} PDF 在线预览"
+    loading="eager"
+  ></iframe>
+</section>
