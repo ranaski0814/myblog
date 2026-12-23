@@ -543,6 +543,305 @@ a.xref:hover { background: var(--app); color: #fff; }
   .topbar { padding: 10px 14px; }
   .content { padding: 18px 14px 72px; }
 }
+
+/* === Upgraded Study Suite CSS (SRS + Independent Review Flag + Chapter Quiz + Notes + Backup) === */
+:root {
+  --rev: #d97706;
+  --rev-soft: #fef3c7;
+  --bad: #dc2626;
+  --bad-soft: #fef2f2;
+  --map: #0f766e;
+  --map-soft: #ccfbf1;
+}
+[data-theme="dark"] {
+  --rev: #fbbf24;
+  --rev-soft: #31230c;
+  --bad: #f87171;
+  --bad-soft: #351818;
+  --map: #2dd4bf;
+  --map-soft: #11302e;
+}
+.sb-backup-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.sb-mini-btn {
+  flex: 1;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: all .15s;
+}
+.sb-mini-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.btn-map {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  border-color: color-mix(in srgb, var(--map) 45%, var(--border)) !important;
+  color: var(--map) !important;
+  background: var(--map-soft) !important;
+  font-weight: 600;
+}
+.btn-map:hover { filter: brightness(0.96); }
+
+.btn-today {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--border)) !important;
+  color: var(--ok) !important;
+  background: var(--ok-soft) !important;
+  font-weight: 600;
+}
+.btn-today:hover { filter: brightness(0.96); }
+
+/* Chapter banner quick quiz button */
+.ch-banner { position: relative; }
+.ch-banner-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ch-quiz-btn {
+  padding: 5px 11px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .15s;
+  margin-top: 2px;
+}
+.ch-quiz-btn:hover { background: var(--accent); color: #fff; }
+
+/* Independent Review Flag & Note buttons on cards */
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.card-head > .head-right { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.flag-btn, .note-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .15s;
+}
+.flag-btn:hover { border-color: var(--rev); color: var(--rev); }
+.flag-btn.is-flagged {
+  background: var(--rev-soft);
+  border-color: var(--rev);
+  color: var(--rev);
+}
+.note-btn:hover { border-color: var(--accent); color: var(--accent); }
+.note-btn.has-note {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  color: var(--accent);
+}
+.card.is-flagged {
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rev) 55%, transparent), var(--shadow);
+}
+.nav-card .ncard-flag {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rev);
+  flex-shrink: 0;
+  margin-left: 3px;
+}
+.nav-card.is-flagged .ncard-flag { display: inline-block; }
+
+/* Inline 3-level SRS rating row inside cards */
+.srs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.srs-lbl { margin-right: 2px; font-weight: 600; color: var(--ink-subtle); }
+.srs-btn {
+  padding: 3px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .14s;
+}
+.srs-btn[data-r="0"]:hover, .srs-btn[data-r="0"].on { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.srs-btn[data-r="1"]:hover, .srs-btn[data-r="1"].on { background: var(--rev-soft); border-color: var(--rev); color: var(--rev); }
+.srs-btn[data-r="2"]:hover, .srs-btn[data-r="2"].on { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.srs-msg { font-size: 11.5px; color: var(--ink-subtle); margin-left: 4px; }
+
+/* Card personal note box */
+.note-box {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+  font-family: var(--font-sans);
+}
+.note-box[hidden] { display: none !important; }
+.note-preview {
+  margin-top: 9px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface-alt));
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+.note-preview-lbl { font-size: 11.5px; font-weight: 700; color: var(--accent); margin-right: 6px; }
+.note-textarea {
+  width: 100%;
+  min-height: 62px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+.note-textarea:focus { border-color: var(--accent); }
+.note-box-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--ink-subtle);
+}
+
+/* Quiz Modal Scope Bar (Chapters + Pool Filter) */
+.quiz-scope-bar {
+  padding: 9px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-family: var(--font-sans);
+}
+.quiz-scope-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.quiz-scope-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-subtle);
+  margin-right: 3px;
+  white-space: nowrap;
+}
+.qchip {
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .14s;
+  white-space: nowrap;
+}
+.qchip:hover { border-color: var(--accent); color: var(--accent); }
+.qchip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.qchip.qchip-rev.active { background: var(--rev); border-color: var(--rev); color: #fff; }
+.quiz-rate-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.quiz-rate-btn {
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .14s;
+}
+.quiz-rate-btn[data-r="0"] { border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); color: var(--bad); background: var(--bad-soft); }
+.quiz-rate-btn[data-r="0"]:hover { background: var(--bad); color: #fff; }
+.quiz-rate-btn[data-r="1"] { border-color: color-mix(in srgb, var(--rev) 45%, var(--border)); color: var(--rev); background: var(--rev-soft); }
+.quiz-rate-btn[data-r="1"]:hover { background: var(--rev); color: #fff; }
+.quiz-rate-btn[data-r="2"] { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); color: var(--ok); background: var(--ok-soft); }
+.quiz-rate-btn[data-r="2"]:hover { background: var(--ok); color: #fff; }
+.quiz-sum-box {
+  text-align: center;
+  padding: 30px 14px;
+  font-family: var(--font-sans);
+}
+.quiz-sum-box h3 { margin: 0 0 10px; font-size: 20px; color: var(--ink); }
+.quiz-sum-pills { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px; }
+.quiz-sum-pill { padding: 5px 12px; border-radius: 99px; font-size: 13px; font-weight: 700; }
+.quiz-sum-pill.ok { background: var(--ok-soft); color: var(--ok); }
+.quiz-sum-pill.mid { background: var(--rev-soft); color: var(--rev); }
+.quiz-sum-pill.bad { background: var(--bad-soft); color: var(--bad); }
+.quiz-sum-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.quiz-note-panel { margin-top: 14px; }
+.chip.chip-rev-flag { border-color: color-mix(in srgb, var(--rev) 45%, var(--border)); color: var(--rev); }
+.chip.chip-rev-flag.active { background: var(--rev); border-color: var(--rev); color: #fff; }
+.study-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(14px);
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  padding: 8px 17px;
+  border-radius: 99px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  z-index: 260;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+}
+.study-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
 </style>
 </head>
 <body>
@@ -559,6 +858,11 @@ a.xref:hover { background: var(--app); color: #fff; }
         <div class="progress-track">
           <div class="progress-fill-ok" id="prog-fill-ok"></div>
           <div class="progress-fill-rev" id="prog-fill-rev"></div>
+        </div>
+        <div class="sb-backup-row">
+          <button class="sb-mini-btn" id="export-btn" type="button" title="导出学习进度、复盘标记与批注">💾 导出备份</button>
+          <button class="sb-mini-btn" id="import-btn" type="button" title="从 JSON 文件恢复学习进度">📂 导入恢复</button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
         </div>
       </div>
       <div class="sb-tools">
@@ -1517,7 +1821,9 @@ a.xref:hover { background: var(--app); color: #fff; }
           <input id="search-input" type="search" placeholder="搜索定义、定理、思路、作业或域扩张（如 Dedekind, 完备化, 正则局部环, Frobenius）...">
         </div>
         <div class="tb-actions">
+          <a class="btn btn-map" id="mindmap-link" href="./ca26f-mindmap.html" target="_blank" rel="noopener" title="打开交换代数知识卡片思维导图">🧠 思维导图</a>
           <button class="btn btn-nav" id="nav-open-btn" type="button" title="按题型直达对应方法流与典型例题">⚡ 解题导航</button>
+          <button class="btn btn-today" id="today-btn" type="button" title="按记忆曲线复习到期卡片与新卡">📅 今日复习</button>
           <button class="btn btn-primary" id="quiz-open-btn" type="button">抽卡刷题</button>
           <button class="btn btn-recall" id="recall-btn" type="button" title="遮盖全部定义与定理陈述，强制主动默写后再揭示">默写结论</button>
           <button class="btn" id="expand-all-btn" type="button">展开全部答案</button>
@@ -1532,9 +1838,10 @@ a.xref:hover { background: var(--app); color: #fff; }
         <button class="chip chip-hw" data-filter="hw" type="button">课程作业 (26)</button>
         <button class="chip chip-var" data-filter="variant" type="button">变式自测 (12)</button>
         <button class="chip" data-filter="textbook" type="button">讲义精选 (10)</button>
-        <button class="chip chip-rev" data-filter="review" type="button">需复盘</button>
+        <button class="chip chip-rev-flag" data-filter="review" id="chip-review" type="button">⚑ 需复盘</button>
         <button class="chip" data-filter="unmastered" type="button">待掌握</button>
         <button class="chip" data-filter="mastered" type="button">已掌握</button>
+        <button class="chip" data-filter="noted" id="chip-noted" type="button">✎ 有批注</button>
         <button class="chip chip-app" id="chip-app-jump" type="button">附录 A · 域扩张</button>
         <span class="stats-pill" id="visible-stats"></span>
       </div>
@@ -6115,8 +6422,32 @@ a.xref:hover { background: var(--app); color: #fff; }
       <span class="modal-meta" id="quiz-counter">1 / 1</span>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
         <button class="btn btn-recall" id="quiz-recall-btn" type="button" title="开启后先遮盖定理陈述，按 Space 三段翻转">默写结论：关</button>
+        <button class="btn" id="quiz-flag-btn" type="button" title="勾选/取消需复盘 (F)">⚑ 复盘 (F)</button>
+        <button class="btn" id="quiz-note-btn" type="button" title="写/看本卡批注 (N)">✎ 批注 (N)</button>
         <button class="btn" id="quiz-shuffle-btn" type="button">随机打乱 (R)</button>
         <button class="btn" id="quiz-close-btn" type="button">退出 (Esc)</button>
+      </div>
+    </div>
+    <div class="quiz-scope-bar" id="quiz-scope-bar">
+      <div class="quiz-scope-row" id="quiz-ch-row">
+        <span class="quiz-scope-lbl">章节范围：</span>
+        <button class="qchip active" data-qch="all" type="button">全部</button>
+        <button class="qchip" data-qch="1" type="button">第1章</button>
+        <button class="qchip" data-qch="2" type="button">第2章</button>
+        <button class="qchip" data-qch="3" type="button">第3章</button>
+        <button class="qchip" data-qch="4" type="button">第4章</button>
+        <button class="qchip" data-qch="5" type="button">第5章</button>
+        <button class="qchip" data-qch="A" type="button">附录A</button>
+      </div>
+      <div class="quiz-scope-row" id="quiz-pool-row">
+        <span class="quiz-scope-lbl">抽卡筛选：</span>
+        <button class="qchip active" data-qpool="all" type="button">全部卡片</button>
+        <button class="qchip" data-qpool="unmastered" type="button">待掌握</button>
+        <button class="qchip qchip-rev" data-qpool="review" type="button">⚑ 仅需复盘</button>
+        <button class="qchip" data-qpool="due" type="button">📅 仅到期</button>
+        <button class="qchip" data-qpool="method" type="button">仅方法流</button>
+        <button class="qchip" data-qpool="hw" type="button">课程作业</button>
+        <button class="qchip" data-qpool="variant" type="button">变式自测</button>
       </div>
     </div>
     <div class="modal-body" id="quiz-body"></div>
@@ -6127,9 +6458,13 @@ a.xref:hover { background: var(--app); color: #fff; }
         <button class="btn btn-primary" id="quiz-reveal-btn" type="button">显示证明 (Space)</button>
         <button class="btn" id="quiz-next-btn" type="button">下一题 →</button>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <button class="btn" id="quiz-master-btn" type="button">切换掌握 (M)</button>
-        <span class="kbd-hint"><span class="kbd">Space</span> 翻面 · <span class="kbd">H</span> 思路 · <span class="kbd">M</span> 状态</span>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        <div class="quiz-rate-group" id="quiz-rate-group">
+          <button class="quiz-rate-btn" type="button" data-r="0">忘了 (1)</button>
+          <button class="quiz-rate-btn" type="button" data-r="1">模糊 (2)</button>
+          <button class="quiz-rate-btn" type="button" data-r="2">记得 (3)</button>
+        </div>
+        <span class="kbd-hint"><span class="kbd">Space</span> 翻面 · <span class="kbd">1/2/3</span> 自评 · <span class="kbd">F</span> 复盘</span>
       </div>
     </div>
   </div>
@@ -6143,11 +6478,16 @@ a.xref:hover { background: var(--app); color: #fff; }
 </script>
 <script>
 (() => {
+  const STORAGE_KEY_V3 = 'comm_alg_study_srs_v3';
   const STORAGE_KEY_V2 = 'comm_alg_study_state_v2';
   const STORAGE_KEY_V1 = 'comm_alg_study_mastered_v1';
   const THEME_KEY = 'comm_alg_study_theme_v1';
+  const DAY = 864e5, STEPS = [1, 3, 7, 15, 30], NEW_PER_DAY = 10;
   const FLASHCARDS = [{"id":"prop-1-1-2","ch":"1","kind":"theorem","exTag":"","secKind":"knowledge","badge":"命题 1.1.2","badgeCls":"badge-proposition","section":"§1.1 知识: 素谱空间与 Zariski 拓扑","recallable":true,"hasHint":true},{"id":"prop-1-1-3","ch":"1","kind":"theorem","exTag":"","secKind":"knowledge","badge":"命题 1.1.3","badgeCls":"badge-proposition","section":"§1.1 知识: 素谱空间与 Zariski 拓扑","recallable":true,"hasHint":true},{"id":"prop-1-1-5","ch":"1","kind":"theorem","exTag":"","secKind":"knowledge","badge":"命题 1.1.5","badgeCls":"badge-proposition","section":"§1.1 知识: 素谱空间与 Zariski 拓扑","recallable":true,"hasHint":true},{"id":"prop-1-2-2","ch":"1","kind":"theorem","exTag":"","secKind":"method","badge":"命题 1.2.2","badgeCls":"badge-proposition","section":"§1.2 方法: 局部化与局部推整体","recallable":true,"hasHint":true},{"id":"prop-1-2-3","ch":"1","kind":"theorem","exTag":"","secKind":"method","badge":"命题 1.2.3","badgeCls":"badge-proposition","section":"§1.2 方法: 局部化与局部推整体","recallable":true,"hasHint":true},{"id":"prop-1-3-1","ch":"1","kind":"theorem","exTag":"","secKind":"method","badge":"命题 1.3.1","badgeCls":"badge-proposition","section":"§1.3 方法: <span class=\"km\" data-tex=\"\\mathcal B\"></span>-层粘合与中国剩余定理","recallable":true,"hasHint":true},{"id":"thm-1-3-2","ch":"1","kind":"theorem","exTag":"","secKind":"method","badge":"定理 1.3.2","badgeCls":"badge-theorem","section":"§1.3 方法: <span class=\"km\" data-tex=\"\\mathcal B\"></span>-层粘合与中国剩余定理","recallable":true,"hasHint":true},{"id":"prop-1-4-2","ch":"1","kind":"theorem","exTag":"","secKind":"knowledge","badge":"命题 1.4.2","badgeCls":"badge-proposition","section":"§1.4 知识: Noether 环与不可约分解","recallable":true,"hasHint":true},{"id":"hw-0911-1","ch":"1","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw1-1 (9.11)","badgeCls":"badge-hw","section":"第 1 章习题","recallable":false,"hasHint":true},{"id":"hw-0911-2","ch":"1","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw1-2 (9.11)","badgeCls":"badge-hw","section":"第 1 章习题","recallable":false,"hasHint":true},{"id":"hw-0918-1","ch":"1","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw2-1 (9.18)","badgeCls":"badge-hw","section":"第 1 章习题","recallable":false,"hasHint":true},{"id":"hw-0918-2","ch":"1","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw2-2 (9.18)","badgeCls":"badge-hw","section":"第 1 章习题","recallable":false,"hasHint":true},{"id":"hw-0924-1","ch":"1","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw3-1 (9.24)","badgeCls":"badge-hw","section":"第 1 章习题","recallable":false,"hasHint":true},{"id":"hw-0924-2","ch":"1","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw3-2 (9.24)","badgeCls":"badge-hw","section":"第 1 章习题","recallable":false,"hasHint":true},{"id":"var-1-a","ch":"1","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 1A","badgeCls":"badge-var","section":"第 1 章习题","recallable":false,"hasHint":true},{"id":"var-1-b","ch":"1","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 1B","badgeCls":"badge-var","section":"第 1 章习题","recallable":false,"hasHint":true},{"id":"tb-1-7","ch":"1","kind":"exercise","exTag":"textbook","secKind":"exercise","badge":"习题 1.7","badgeCls":"badge-ex","section":"第 1 章习题","recallable":false,"hasHint":true},{"id":"tb-1-16","ch":"1","kind":"exercise","exTag":"textbook","secKind":"exercise","badge":"习题 1.16","badgeCls":"badge-ex","section":"第 1 章习题","recallable":false,"hasHint":true},{"id":"prop-2-1-1","ch":"2","kind":"theorem","exTag":"","secKind":"knowledge","badge":"命题 2.1.1","badgeCls":"badge-proposition","section":"§2.1 知识: 模的局部化、张量积与纤维积","recallable":true,"hasHint":true},{"id":"prop-2-1-2","ch":"2","kind":"theorem","exTag":"","secKind":"knowledge","badge":"命题 2.1.2","badgeCls":"badge-proposition","section":"§2.1 知识: 模的局部化、张量积与纤维积","recallable":true,"hasHint":true},{"id":"prop-2-2-1","ch":"2","kind":"theorem","exTag":"","secKind":"method","badge":"命题 2.2.1","badgeCls":"badge-proposition","section":"§2.2 方法: 正合性、局部化交换与逐点判定","recallable":true,"hasHint":true},{"id":"thm-2-3-1","ch":"2","kind":"theorem","exTag":"","secKind":"knowledge","badge":"定理 2.3.1","badgeCls":"badge-theorem","section":"§2.3 知识: Noether 模、长度与支集","recallable":true,"hasHint":true},{"id":"prop-2-3-2","ch":"2","kind":"theorem","exTag":"","secKind":"knowledge","badge":"命题 2.3.2","badgeCls":"badge-proposition","section":"§2.3 知识: Noether 模、长度与支集","recallable":true,"hasHint":true},{"id":"hw-1015-1","ch":"2","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw4-1 (10.15)","badgeCls":"badge-hw","section":"第 2 章习题","recallable":false,"hasHint":true},{"id":"hw-1015-2","ch":"2","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw4-2 (10.15)","badgeCls":"badge-hw","section":"第 2 章习题","recallable":false,"hasHint":true},{"id":"var-2-a","ch":"2","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 2A","badgeCls":"badge-var","section":"第 2 章习题","recallable":false,"hasHint":true},{"id":"var-2-b","ch":"2","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 2B","badgeCls":"badge-var","section":"第 2 章习题","recallable":false,"hasHint":true},{"id":"tb-2-6","ch":"2","kind":"exercise","exTag":"textbook","secKind":"exercise","badge":"习题 2.6","badgeCls":"badge-ex","section":"第 2 章习题","recallable":false,"hasHint":true},{"id":"thm-3-1-1","ch":"3","kind":"theorem","exTag":"","secKind":"method","badge":"定理 3.1.1","badgeCls":"badge-theorem","section":"§3.1 方法: 行列式技巧与 Nakayama 引理","recallable":true,"hasHint":true},{"id":"lem-3-1-2","ch":"3","kind":"theorem","exTag":"","secKind":"method","badge":"引理 3.1.2","badgeCls":"badge-lemma","section":"§3.1 方法: 行列式技巧与 Nakayama 引理","recallable":true,"hasHint":true},{"id":"lem-3-2-1","ch":"3","kind":"theorem","exTag":"","secKind":"method","badge":"引理 3.2.1","badgeCls":"badge-lemma","section":"§3.2 方法: 素避引理","recallable":true,"hasHint":true},{"id":"lem-3-3-1","ch":"3","kind":"theorem","exTag":"","secKind":"method","badge":"引理 3.3.1","badgeCls":"badge-lemma","section":"§3.3 方法: Artin--Rees 引理与 <span class=\"km\" data-tex=\"I\"></span>-进完备化","recallable":true,"hasHint":true},{"id":"prop-3-3-2","ch":"3","kind":"theorem","exTag":"","secKind":"method","badge":"命题 3.3.2","badgeCls":"badge-proposition","section":"§3.3 方法: Artin--Rees 引理与 <span class=\"km\" data-tex=\"I\"></span>-进完备化","recallable":true,"hasHint":true},{"id":"thm-3-4-1","ch":"3","kind":"theorem","exTag":"","secKind":"knowledge","badge":"定理 3.4.1","badgeCls":"badge-theorem","section":"§3.4 知识: 伴随素理想","recallable":true,"hasHint":true},{"id":"prop-3-5-1","ch":"3","kind":"theorem","exTag":"","secKind":"method","badge":"命题 3.5.1","badgeCls":"badge-proposition","section":"§3.5 方法: 整扩张、Noether 正规化与零点定理","recallable":true,"hasHint":true},{"id":"thm-3-5-2","ch":"3","kind":"theorem","exTag":"","secKind":"method","badge":"定理 3.5.2","badgeCls":"badge-theorem","section":"§3.5 方法: 整扩张、Noether 正规化与零点定理","recallable":true,"hasHint":true},{"id":"thm-3-5-3","ch":"3","kind":"theorem","exTag":"","secKind":"method","badge":"定理 3.5.3","badgeCls":"badge-theorem","section":"§3.5 方法: 整扩张、Noether 正规化与零点定理","recallable":true,"hasHint":true},{"id":"prop-3-6-1","ch":"3","kind":"theorem","exTag":"","secKind":"knowledge","badge":"命题 3.6.1","badgeCls":"badge-proposition","section":"§3.6 知识: 有限群不变子环与整闭整环","recallable":true,"hasHint":true},{"id":"hw-1023-1","ch":"3","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw5-1 (10.23)","badgeCls":"badge-hw","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"hw-1023-2","ch":"3","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw5-2 (10.23)","badgeCls":"badge-hw","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"hw-1023-3","ch":"3","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw5-3 (10.23)","badgeCls":"badge-hw","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"hw-1030-1","ch":"3","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw6-1 (10.30)","badgeCls":"badge-hw","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"hw-1030-2","ch":"3","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw6-2 (10.30)","badgeCls":"badge-hw","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"hw-1030-3","ch":"3","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw6-3 (10.30)","badgeCls":"badge-hw","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"hw-1106-1","ch":"3","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw7-1 (11.6)","badgeCls":"badge-hw","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"hw-1106-2","ch":"3","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw7-2 (11.6)","badgeCls":"badge-hw","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"hw-1114-all","ch":"3","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw8-1~6 (11.14)","badgeCls":"badge-hw","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"hw-1120-1","ch":"3","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"Hw9-1 (11.20)","badgeCls":"badge-hw","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"var-3-a","ch":"3","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 3A","badgeCls":"badge-var","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"var-3-b","ch":"3","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 3B","badgeCls":"badge-var","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"var-3-c","ch":"3","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 3C","badgeCls":"badge-var","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"tb-3-10","ch":"3","kind":"exercise","exTag":"textbook","secKind":"exercise","badge":"习题 3.10","badgeCls":"badge-ex","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"tb-3-12","ch":"3","kind":"exercise","exTag":"textbook","secKind":"exercise","badge":"习题 3.12","badgeCls":"badge-ex","section":"第 3 章习题","recallable":false,"hasHint":true},{"id":"thm-4-1-6","ch":"4","kind":"theorem","exTag":"","secKind":"knowledge","badge":"定理 4.1.6","badgeCls":"badge-theorem","section":"§4.1 知识: 离散赋值环 (DVR) 与整闭刻画","recallable":true,"hasHint":true},{"id":"thm-4-1-12","ch":"4","kind":"theorem","exTag":"","secKind":"knowledge","badge":"定理 4.1.12","badgeCls":"badge-theorem","section":"§4.1 知识: 离散赋值环 (DVR) 与整闭刻画","recallable":true,"hasHint":true},{"id":"prop-4-1-4","ch":"4","kind":"theorem","exTag":"","secKind":"method","badge":"命题 4.1.4","badgeCls":"badge-proposition","section":"4.2.1 无重根判据: <span class=\"km\" data-tex=\"QB_Q = \\mathfrak{m}B_Q\"></span>","recallable":true,"hasHint":true},{"id":"prop-4-2-4","ch":"4","kind":"theorem","exTag":"","secKind":"method","badge":"命题 4.2.4","badgeCls":"badge-proposition","section":"4.2.2 坏素数与分支点: 取主元 <span class=\"km\" data-tex=\"a \\in Q \\cap A\"></span> 分析商环 <span class=\"km\" data-tex=\"B/(a)\"></span>","recallable":true,"hasHint":true},{"id":"thm-4-3-2","ch":"4","kind":"theorem","exTag":"","secKind":"knowledge","badge":"定理 4.3.2","badgeCls":"badge-theorem","section":"§4.3 知识: Dedekind 整环的有限扩张与 <span class=\"km\" data-tex=\"\\sum e_i f_i = [L:K]\"></span>","recallable":true,"hasHint":true},{"id":"prop-4-3-5","ch":"4","kind":"theorem","exTag":"","secKind":"knowledge","badge":"命题 4.3.5","badgeCls":"badge-proposition","section":"§4.3 知识: Dedekind 整环的有限扩张与 <span class=\"km\" data-tex=\"\\sum e_i f_i = [L:K]\"></span>","recallable":true,"hasHint":true},{"id":"prop-4-4-8","ch":"4","kind":"theorem","exTag":"","secKind":"knowledge","badge":"定理 4.4.8","badgeCls":"badge-theorem","section":"§4.4 知识: Picard 群、理想类群与除子类群的三大同构","recallable":true,"hasHint":true},{"id":"hw-1120-2","ch":"4","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"作业 11.20-2","badgeCls":"badge-hw","section":"第 4 章习题","recallable":false,"hasHint":true},{"id":"hw-1126-1","ch":"4","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"作业 11.26-1","badgeCls":"badge-hw","section":"第 4 章习题","recallable":false,"hasHint":true},{"id":"hw-1205-1","ch":"4","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"作业 12.5-1","badgeCls":"badge-hw","section":"第 4 章习题","recallable":false,"hasHint":true},{"id":"var-4-a","ch":"4","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 4A","badgeCls":"badge-var","section":"第 4 章习题","recallable":false,"hasHint":true},{"id":"var-4-b","ch":"4","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 4B","badgeCls":"badge-var","section":"第 4 章习题","recallable":false,"hasHint":true},{"id":"var-4-c","ch":"4","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 4C","badgeCls":"badge-var","section":"第 4 章习题","recallable":false,"hasHint":true},{"id":"tb-4-1","ch":"4","kind":"exercise","exTag":"textbook","secKind":"exercise","badge":"习题 4.1","badgeCls":"badge-ex","section":"第 4 章习题","recallable":false,"hasHint":true},{"id":"tb-4-6","ch":"4","kind":"exercise","exTag":"textbook","secKind":"exercise","badge":"习题 4.6","badgeCls":"badge-ex","section":"第 4 章习题","recallable":false,"hasHint":true},{"id":"thm-5-1-1","ch":"5","kind":"theorem","exTag":"","secKind":"knowledge","badge":"定理 5.1.1","badgeCls":"badge-theorem","section":"§5.1 知识: 上升定理与下降定理","recallable":true,"hasHint":true},{"id":"thm-5-1-3","ch":"5","kind":"theorem","exTag":"","secKind":"knowledge","badge":"定理 5.1.3","badgeCls":"badge-theorem","section":"§5.1 知识: 上升定理与下降定理","recallable":true,"hasHint":true},{"id":"thm-5-1-10","ch":"5","kind":"theorem","exTag":"","secKind":"method","badge":"定理 5.1.10","badgeCls":"badge-theorem","section":"§5.2 方法: 参数系、Krull 主理想定理与 Hilbert–Samuel 多项式","recallable":true,"hasHint":true},{"id":"thm-5-4-2","ch":"5","kind":"theorem","exTag":"","secKind":"method","badge":"定理 5.4.7","badgeCls":"badge-theorem","section":"§5.2 方法: 参数系、Krull 主理想定理与 Hilbert–Samuel 多项式","recallable":true,"hasHint":true},{"id":"thm-5-2-1","ch":"5","kind":"theorem","exTag":"","secKind":"method","badge":"定理 5.2.1","badgeCls":"badge-theorem","section":"§5.3 方法: Noether 正规化与有限生成代数的维数","recallable":true,"hasHint":true},{"id":"thm-5-2-6","ch":"5","kind":"theorem","exTag":"","secKind":"method","badge":"定理 5.2.6","badgeCls":"badge-theorem","section":"§5.3 方法: Noether 正规化与有限生成代数的维数","recallable":true,"hasHint":true},{"id":"prop-5-5-3","ch":"5","kind":"theorem","exTag":"","secKind":"method","badge":"命题 5.5.3","badgeCls":"badge-proposition","section":"§5.4 方法: 正则局部环与余切空间判据","recallable":true,"hasHint":true},{"id":"prop-5-5-5","ch":"5","kind":"theorem","exTag":"","secKind":"method","badge":"命题 5.5.5","badgeCls":"badge-proposition","section":"§5.4 方法: 正则局部环与余切空间判据","recallable":true,"hasHint":true},{"id":"hw-1211-1","ch":"5","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"作业 12.11-1","badgeCls":"badge-hw","section":"第 5 章习题","recallable":false,"hasHint":true},{"id":"hw-1211-2","ch":"5","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"作业 12.11-2","badgeCls":"badge-hw","section":"第 5 章习题","recallable":false,"hasHint":true},{"id":"hw-1218-1","ch":"5","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"作业 12.18-1","badgeCls":"badge-hw","section":"第 5 章习题","recallable":false,"hasHint":true},{"id":"hw-1218-2","ch":"5","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"作业 12.18-2","badgeCls":"badge-hw","section":"第 5 章习题","recallable":false,"hasHint":true},{"id":"hw-1218-3","ch":"5","kind":"exercise","exTag":"hw","secKind":"exercise","badge":"作业 12.18-3","badgeCls":"badge-hw","section":"第 5 章习题","recallable":false,"hasHint":true},{"id":"var-5-a","ch":"5","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 5A","badgeCls":"badge-var","section":"第 5 章习题","recallable":false,"hasHint":true},{"id":"var-5-b","ch":"5","kind":"exercise","exTag":"variant","secKind":"exercise","badge":"变式 5B","badgeCls":"badge-var","section":"第 5 章习题","recallable":false,"hasHint":true},{"id":"tb-5-1","ch":"5","kind":"exercise","exTag":"textbook","secKind":"exercise","badge":"习题 5.1","badgeCls":"badge-ex","section":"第 5 章习题","recallable":false,"hasHint":true},{"id":"tb-5-5","ch":"5","kind":"exercise","exTag":"textbook","secKind":"exercise","badge":"习题 5.5","badgeCls":"badge-ex","section":"第 5 章习题","recallable":false,"hasHint":true},{"id":"tb-5-12","ch":"5","kind":"exercise","exTag":"textbook","secKind":"exercise","badge":"习题 5.12","badgeCls":"badge-ex","section":"第 5 章习题","recallable":false,"hasHint":true},{"id":"thm-app-a-1","ch":"A","kind":"theorem","exTag":"","secKind":"knowledge","badge":"定理 A.1.2","badgeCls":"badge-theorem","section":"§A.1 代数扩张、极小多项式与次数塔公式","recallable":true,"hasHint":true},{"id":"thm-app-a-2","ch":"A","kind":"theorem","exTag":"","secKind":"knowledge","badge":"定理 A.2.2","badgeCls":"badge-theorem","section":"§A.2 超越基与超越次数","recallable":true,"hasHint":true},{"id":"prop-app-a-3","ch":"A","kind":"theorem","exTag":"","secKind":"method","badge":"命题 A.3.2","badgeCls":"badge-proposition","section":"§A.3 可分多项式、可分扩张与张量积分解","recallable":true,"hasHint":true},{"id":"prop-app-a-4","ch":"A","kind":"theorem","exTag":"","secKind":"knowledge","badge":"命题 A.4.2","badgeCls":"badge-proposition","section":"§A.4 迹、范数与非退化性","recallable":true,"hasHint":true},{"id":"thm-app-a-5","ch":"A","kind":"theorem","exTag":"","secKind":"knowledge","badge":"定理 A.5.2","badgeCls":"badge-theorem","section":"§A.5 分裂域、正规扩张与有限 Galois 扩张","recallable":true,"hasHint":true},{"id":"thm-app-a-6","ch":"A","kind":"theorem","exTag":"","secKind":"method","badge":"定理 A.6.1","badgeCls":"badge-theorem","section":"§A.6 有限域结构与 Frobenius 自同构","recallable":true,"hasHint":true}];
   const MACROS = {"\\Spec":"\\operatorname{Spec}","\\Specm":"\\operatorname{Specm}","\\Max":"\\operatorname{Max}","\\Frac":"\\operatorname{Frac}","\\Tot":"\\operatorname{Tot}","\\Supp":"\\operatorname{Supp}","\\Ass":"\\operatorname{Ass}","\\ann":"\\operatorname{ann}","\\Hom":"\\operatorname{Hom}","\\Ker":"\\operatorname{Ker}","\\Coker":"\\operatorname{Coker}","\\coker":"\\operatorname{coker}","\\Img":"\\operatorname{Im}","\\trdeg":"\\operatorname{trdeg}","\\htid":"\\operatorname{ht}","\\Cl":"\\operatorname{Cl}","\\Pic":"\\operatorname{Pic}","\\Div":"\\operatorname{Div}","\\Gal":"\\operatorname{Gal}","\\Aut":"\\operatorname{Aut}","\\Tr":"\\operatorname{Tr}","\\Nr":"\\operatorname{N}","\\gr":"\\operatorname{gr}","\\GL":"\\operatorname{GL}","\\id":"\\mathrm{id}"};
+
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const today0 = () => new Date().setHours(0, 0, 0, 0);
 
   function renderMathIn(root) {
     if (!root) return;
@@ -6206,30 +6546,93 @@ a.xref:hover { background: var(--app); color: #fff; }
     document.querySelectorAll('article.card[id]').forEach(c => spyIo.observe(c));
   }
 
-  // Load 3-state mastery map: 'review' | 'mastered' (absent = 'todo')
-  let masteryMap = {};
+  // ---- Persistent Store (100% lossless migration from v2 / v1) ----
+  let state = { srs: {}, review: {}, notes: {} };
   try {
-    const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
-    if (rawV2) {
-      masteryMap = JSON.parse(rawV2) || {};
-    } else {
-      const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
-      if (rawV1) {
-        const arr = JSON.parse(rawV1) || [];
-        arr.forEach(id => { masteryMap[id] = 'mastered'; });
-        localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(masteryMap));
+    const rawV3 = localStorage.getItem(STORAGE_KEY_V3);
+    if (rawV3) {
+      const parsed = JSON.parse(rawV3);
+      if (parsed && typeof parsed === 'object') {
+        state.srs = parsed.srs && typeof parsed.srs === 'object' ? parsed.srs : {};
+        state.review = parsed.review && typeof parsed.review === 'object' ? parsed.review : {};
+        state.notes = parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {};
       }
+    } else {
+      const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+      if (rawV2) {
+        const oldMap = JSON.parse(rawV2) || {};
+        Object.entries(oldMap).forEach(([id, st]) => {
+          if (st === 'mastered') state.srs[id] = { b: 1, m: 1, r: 2, d: today0() + DAY, f: today0() };
+          else if (st === 'review') {
+            state.review[id] = 1;
+            state.srs[id] = { b: 0, m: 0, r: 1, d: today0() + DAY, f: today0() };
+          }
+        });
+      } else {
+        const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+        if (rawV1) {
+          const arr = JSON.parse(rawV1) || [];
+          arr.forEach(id => { state.srs[id] = { b: 1, m: 1, r: 2, d: today0() + DAY, f: today0() }; });
+        }
+      }
+      localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
     }
-  } catch (_) { masteryMap = {}; }
+  } catch (_) {}
 
-  function getState(qid) { return masteryMap[qid] || 'todo'; }
-  function cycleState(qid) {
-    const cur = getState(qid);
-    if (cur === 'todo') masteryMap[qid] = 'review';
-    else if (cur === 'review') masteryMap[qid] = 'mastered';
-    else delete masteryMap[qid];
-    try { localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(masteryMap)); } catch (_) {}
-    return getState(qid);
+  function saveAll() {
+    try {
+      localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
+      const compatV2 = {};
+      Object.keys(state.review).forEach(id => { if (state.review[id]) compatV2[id] = 'review'; });
+      Object.keys(state.srs).forEach(id => { if (state.srs[id] && state.srs[id].m) compatV2[id] = 'mastered'; });
+      localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(compatV2));
+    } catch (_) {}
+  }
+
+  const isMastered = id => !!(state.srs[id] && state.srs[id].m);
+  const isDue = id => !!(state.srs[id] && state.srs[id].d <= Date.now());
+  const isFlagged = id => !!(state.review[id]);
+  const getNote = id => (state.notes[id] || '');
+  const getLastRating = id => (state.srs[id] && typeof state.srs[id].r === 'number' ? state.srs[id].r : -1);
+
+  function rateCard(id, r) {
+    const o = state.srs[id] || { b: 0, f: today0() };
+    o.r = r;
+    if (r === 0) { o.b = 0; o.m = 0; o.d = Date.now(); }
+    else if (r === 1) { o.b = Math.min(o.b || 0, 1); o.m = 0; o.d = today0() + DAY; }
+    else { o.b = Math.min((o.b || 0) + 1, STEPS.length); o.m = 1; o.d = today0() + STEPS[o.b - 1] * DAY; }
+    state.srs[id] = o;
+    saveAll();
+    syncMasteryUI();
+    const n = Math.round((o.d - today0()) / DAY);
+    return r === 0 ? '忘了 · 本轮稍后重现' : (n <= 1 ? '模糊 · 明天再复习' : '记得 · ' + n + ' 天后再复习');
+  }
+
+  function toggleMastered(id) {
+    if (isMastered(id)) {
+      delete state.srs[id];
+      saveAll();
+      syncMasteryUI();
+    } else {
+      rateCard(id, 2);
+    }
+  }
+
+  function toggleFlag(id) {
+    if (state.review[id]) delete state.review[id];
+    else state.review[id] = 1;
+    saveAll();
+    syncMasteryUI();
+    return !!state.review[id];
+  }
+
+  function setNote(id, text) {
+    const t = String(text || '').trim();
+    if (t) state.notes[id] = t;
+    else delete state.notes[id];
+    saveAll();
+    syncCardNoteUI(id);
+    syncFilterCounts();
   }
 
   let activeChapter = 'all';
@@ -6246,6 +6649,7 @@ a.xref:hover { background: var(--app); color: #fff; }
   const recallBtn = document.getElementById('recall-btn');
   const expandAllBtn = document.getElementById('expand-all-btn');
   const themeBtn = document.getElementById('theme-btn');
+  const todayBtn = document.getElementById('today-btn');
   const visibleStats = document.getElementById('visible-stats');
   const emptyState = document.getElementById('empty-state');
   const toastEl = document.getElementById('toast');
@@ -6266,46 +6670,199 @@ a.xref:hover { background: var(--app); color: #fff; }
     try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
   }
   try { applyTheme(localStorage.getItem(THEME_KEY) || 'light'); } catch (_) { applyTheme('light'); }
-
   themeBtn.addEventListener('click', () => {
     applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
   });
-
   document.getElementById('menu-btn').addEventListener('click', () => sidebar.classList.toggle('open'));
+
+  // ---- Hydrate Independent Review Flag, Notes, Inline SRS Bar, Chapter Quiz Buttons ----
+  document.querySelectorAll('#sb-nav .nav-card').forEach(a => {
+    if (!a.querySelector('.ncard-flag')) {
+      const f = document.createElement('span');
+      f.className = 'ncard-flag';
+      f.title = '需复盘';
+      a.appendChild(f);
+    }
+  });
+
+  document.querySelectorAll('.chapter-block[data-ch]').forEach(sec => {
+    const ch = sec.dataset.ch;
+    if (!ch || ch === '0') return;
+    const banner = sec.querySelector('.ch-banner');
+    if (!banner || banner.querySelector('.ch-quiz-btn')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'ch-banner-top';
+    const left = document.createElement('div');
+    while (banner.firstChild) left.appendChild(banner.firstChild);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ch-quiz-btn';
+    btn.dataset.chQuiz = ch;
+    btn.textContent = ch === 'A' ? '🎯 附录抽卡' : '🎯 本章抽卡';
+    wrap.appendChild(left);
+    wrap.appendChild(btn);
+    banner.appendChild(wrap);
+  });
+
+  const allIdCards = [...document.querySelectorAll('.card[id]')];
+  allIdCards.forEach(card => {
+    const id = card.id;
+    let head = card.querySelector('.card-head');
+    if (!head) return;
+    let hr = head.querySelector('.head-right');
+    if (!hr) {
+      hr = document.createElement('div');
+      hr.className = 'head-right';
+      head.appendChild(hr);
+    }
+    const mBtn = hr.querySelector('.master-btn');
+    if (mBtn) mBtn.title = '一键切换掌握状态（也可在卡片底部选忘了/模糊/记得）';
+
+    if (!hr.querySelector('.flag-btn')) {
+      const fBtn = document.createElement('button');
+      fBtn.type = 'button';
+      fBtn.className = 'flag-btn';
+      fBtn.dataset.flagId = id;
+      fBtn.title = '独立勾选是否需要复盘';
+      fBtn.textContent = '⚑ 复盘';
+      hr.insertBefore(fBtn, mBtn || hr.firstChild);
+    }
+    if (!hr.querySelector('.note-btn')) {
+      const nBtn = document.createElement('button');
+      nBtn.type = 'button';
+      nBtn.className = 'note-btn';
+      nBtn.dataset.noteId = id;
+      nBtn.title = '写/查看本卡个人批注';
+      nBtn.textContent = '✎ 批注';
+      hr.insertBefore(nBtn, hr.querySelector('.flag-btn'));
+    }
+
+    if (card.classList.contains('card-q')) {
+      const ansWrap = card.querySelector('.answer-wrap');
+      if (ansWrap && !card.querySelector('.srs-row')) {
+        const row = document.createElement('div');
+        row.className = 'srs-row';
+        row.dataset.srsId = id;
+        row.innerHTML = '<span class="srs-lbl">自评：</span>'
+          + '<button type="button" class="srs-btn" data-r="0">忘了</button>'
+          + '<button type="button" class="srs-btn" data-r="1">模糊</button>'
+          + '<button type="button" class="srs-btn" data-r="2">记得</button>'
+          + '<span class="srs-msg"></span>';
+        ansWrap.appendChild(row);
+      }
+    }
+
+    if (!card.querySelector('.note-preview')) {
+      const prev = document.createElement('div');
+      prev.className = 'note-preview';
+      prev.dataset.noteToggle = id;
+      prev.hidden = true;
+      card.appendChild(prev);
+
+      const box = document.createElement('div');
+      box.className = 'note-box';
+      box.dataset.noteBox = id;
+      box.hidden = true;
+      box.innerHTML = '<textarea class="note-textarea" data-note-input="' + esc(id) + '" placeholder="记录易错条件、几何直觉或反例（自动保存并随备份导出）..."></textarea>'
+        + '<div class="note-box-foot"><span>自动保存到本浏览器</span><button type="button" class="sb-mini-btn" style="flex:0 0 auto;padding:2px 9px;" data-note-close="' + esc(id) + '">收起</button></div>';
+      card.appendChild(box);
+    }
+  });
+
+  function syncCardNoteUI(id) {
+    const card = document.getElementById(id);
+    if (!card) return;
+    const text = getNote(id);
+    const btn = card.querySelector('.note-btn');
+    if (btn) {
+      btn.classList.toggle('has-note', !!text);
+      btn.textContent = text ? '✎ 已批注' : '✎ 批注';
+    }
+    const prev = card.querySelector('.note-preview');
+    const box = card.querySelector('.note-box');
+    const ta = card.querySelector('.note-textarea');
+    if (ta && document.activeElement !== ta) ta.value = text;
+    if (prev) {
+      prev.hidden = !text || (box && !box.hidden);
+      if (text) prev.innerHTML = '<span class="note-preview-lbl">✎ 批注</span>' + esc(text);
+    }
+  }
+
+  function getTodayDeck() {
+    const due = FLASHCARDS.filter(c => isDue(c.id)).sort((a, b) => (state.srs[a.id].d || 0) - (state.srs[b.id].d || 0));
+    const seenToday = FLASHCARDS.filter(c => state.srs[c.id] && state.srs[c.id].f === today0()).length;
+    const fresh = FLASHCARDS.filter(c => !state.srs[c.id]).slice(0, Math.max(0, NEW_PER_DAY - seenToday));
+    return { due, fresh };
+  }
+
+  function syncFilterCounts() {
+    const flagCount = allIdCards.filter(c => isFlagged(c.id)).length;
+    const noteCount = allIdCards.filter(c => !!getNote(c.id)).length;
+    const revChip = document.getElementById('chip-review');
+    if (revChip) revChip.textContent = flagCount ? ('⚑ 需复盘 (' + flagCount + ')') : '⚑ 需复盘';
+    const noteChip = document.getElementById('chip-noted');
+    if (noteChip) noteChip.textContent = noteCount ? ('✎ 有批注 (' + noteCount + ')') : '✎ 有批注';
+  }
 
   function syncMasteryUI() {
     const qCards = document.querySelectorAll('.card-q');
     const chTotals = { all: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, A: 0 };
     const chDone = { all: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, A: 0 };
-    let totalRev = 0;
+    let totalFlagQ = 0;
 
     qCards.forEach(card => {
       const qid = card.dataset.qid;
       const ch = card.dataset.ch;
-      const st = getState(qid);
+      const done = isMastered(qid);
+      const fl = isFlagged(qid);
+      const lastR = getLastRating(qid);
       chTotals.all++;
       if (chTotals[ch] !== undefined) chTotals[ch]++;
-      if (st === 'mastered') {
+      if (done) {
         chDone.all++;
         if (chDone[ch] !== undefined) chDone[ch]++;
-      } else if (st === 'review') {
-        totalRev++;
       }
-      card.classList.toggle('is-mastered', st === 'mastered');
-      card.classList.toggle('is-review', st === 'review');
+      if (fl && !done) totalFlagQ++;
+      card.classList.toggle('is-mastered', done);
+      card.classList.toggle('is-review', fl);
       const txt = card.querySelector('.m-txt');
-      if (txt) txt.textContent = st === 'mastered' ? '已掌握' : (st === 'review' ? '需复盘' : '待掌握');
+      if (txt) txt.textContent = done ? '已掌握' : (lastR === 1 ? '模糊' : (lastR === 0 ? '忘了' : '待掌握'));
+      const row = card.querySelector('.srs-row');
+      if (row) {
+        row.querySelectorAll('.srs-btn').forEach(b => b.classList.toggle('on', Number(b.dataset.r) === lastR));
+        const msg = row.querySelector('.srs-msg');
+        if (msg && state.srs[qid]) {
+          const days = Math.round((state.srs[qid].d - today0()) / DAY);
+          msg.textContent = state.srs[qid].d <= Date.now() ? '已到期' : (days <= 1 ? '明天复习' : days + ' 天后复习');
+        } else if (msg) {
+          msg.textContent = '';
+        }
+      }
     });
 
-    document.querySelectorAll('#sb-nav .nav-card[data-nav-qid]').forEach(a => {
-      const st = getState(a.dataset.navQid);
-      a.classList.toggle('is-done', st === 'mastered');
-      a.classList.toggle('is-review', st === 'review');
+    allIdCards.forEach(card => {
+      const id = card.id;
+      const fl = isFlagged(id);
+      card.classList.toggle('is-flagged', fl);
+      const fBtn = card.querySelector('.flag-btn');
+      if (fBtn) {
+        fBtn.classList.toggle('is-flagged', fl);
+        fBtn.textContent = fl ? '⚑ 需复盘' : '⚑ 复盘';
+      }
+      syncCardNoteUI(id);
     });
 
+    document.querySelectorAll('#sb-nav .nav-card').forEach(a => {
+      const tid = a.dataset.navQid || a.dataset.target;
+      if (a.dataset.navQid) a.classList.toggle('is-done', isMastered(a.dataset.navQid));
+      a.classList.toggle('is-flagged', isFlagged(tid));
+      a.classList.toggle('is-review', isFlagged(tid) && !isMastered(tid));
+    });
+
+    const totalFlags = allIdCards.filter(c => isFlagged(c.id)).length;
     const okPct = chTotals.all ? (chDone.all / chTotals.all * 100).toFixed(1) : 0;
-    const revPct = chTotals.all ? (totalRev / chTotals.all * 100).toFixed(1) : 0;
-    document.getElementById('prog-text').textContent = chDone.all + ' 掌握 · ' + totalRev + ' 复盘 / ' + chTotals.all;
+    const revPct = chTotals.all ? (totalFlagQ / chTotals.all * 100).toFixed(1) : 0;
+    document.getElementById('prog-text').textContent = chDone.all + ' 掌握 · ⚑' + totalFlags + ' 复盘 / ' + chTotals.all;
     document.getElementById('prog-fill-ok').style.width = okPct + '%';
     document.getElementById('prog-fill-rev').style.width = revPct + '%';
 
@@ -6313,6 +6870,12 @@ a.xref:hover { background: var(--app); color: #fff; }
       const c = el.dataset.chCount;
       if (chTotals[c] !== undefined) el.textContent = chDone[c] + '/' + chTotals[c];
     });
+
+    const td = getTodayDeck();
+    const totalDue = td.due.length + td.fresh.length;
+    todayBtn.textContent = '📅 今日复习 ' + totalDue;
+    todayBtn.title = '到期 ' + td.due.length + ' 张 + 新卡 ' + td.fresh.length + ' 张';
+    syncFilterCounts();
   }
 
   function setStmtVeiled(stmtEl, veiled) {
@@ -6348,9 +6911,7 @@ a.xref:hover { background: var(--app); color: #fff; }
   function setRecallMode(on) {
     recallMode = on;
     recallBtn.classList.toggle('active', on);
-
     if (on) {
-      // Auto-collapse open proofs and hints so recall isn't spoiled
       allExpanded = false;
       expandAllBtn.textContent = '展开全部答案';
       expandAllBtn.classList.remove('active');
@@ -6361,8 +6922,6 @@ a.xref:hover { background: var(--app); color: #fff; }
         if (hBtn) hBtn.setAttribute('aria-expanded', 'false');
         if (hBody) hBody.hidden = true;
       });
-
-      // Ensure visible recallable cards exist under current filter
       const visRecallable = document.querySelectorAll('.card:not(.hidden) .stmt-wrap.recallable').length;
       if (visRecallable === 0) {
         activeFilter = 'all';
@@ -6370,21 +6929,14 @@ a.xref:hover { background: var(--app); color: #fff; }
         applyFilters();
       }
     }
-
     let count = 0;
     document.querySelectorAll('.stmt-wrap.recallable').forEach(el => {
       setStmtVeiled(el, on);
       if (on && !el.closest('.card').classList.contains('hidden')) count++;
     });
-
     recallBtn.textContent = on ? ('退出默写 (' + count + ')') : '默写结论';
-    if (on) {
-      showToast('已开启默写模式：遮盖了 ' + count + ' 张定义与定理陈述（点击任意遮罩可揭示）');
-    } else {
-      showToast('已关闭默写模式，全部陈述已恢复显示');
-    }
+    showToast(on ? ('已开启默写模式：遮盖了 ' + count + ' 张定义与定理陈述（点击遮罩可揭示）') : '已关闭默写模式，全部陈述已恢复显示');
   }
-
   recallBtn.addEventListener('click', () => setRecallMode(!recallMode));
 
   function updateBackPill() {
@@ -6443,6 +6995,48 @@ a.xref:hover { background: var(--app); color: #fff; }
   });
 
   document.getElementById('main-content').addEventListener('click', (e) => {
+    const chQ = e.target.closest('[data-ch-quiz]');
+    if (chQ) { openQuiz({ chapters: [chQ.dataset.chQuiz], pool: 'all', daily: false }); return; }
+
+    const fBtn = e.target.closest('.flag-btn');
+    if (fBtn) {
+      const on = toggleFlag(fBtn.dataset.flagId);
+      showToast(on ? '已标记「需复盘」' : '已取消「需复盘」');
+      if (activeFilter === 'review') applyFilters();
+      return;
+    }
+
+    const nBtn = e.target.closest('.note-btn, [data-note-toggle]');
+    if (nBtn) {
+      const id = nBtn.dataset.noteId || nBtn.dataset.noteToggle;
+      const card = document.getElementById(id);
+      const box = card && card.querySelector('.note-box');
+      if (box) {
+        box.hidden = !box.hidden;
+        syncCardNoteUI(id);
+        if (!box.hidden) { const ta = box.querySelector('.note-textarea'); if (ta) ta.focus(); }
+      }
+      return;
+    }
+
+    const nClose = e.target.closest('[data-note-close]');
+    if (nClose) {
+      const id = nClose.dataset.noteClose;
+      const card = document.getElementById(id);
+      const box = card && card.querySelector('.note-box');
+      if (box) { box.hidden = true; syncCardNoteUI(id); }
+      return;
+    }
+
+    const srsBtn = e.target.closest('.srs-btn');
+    if (srsBtn) {
+      const row = srsBtn.closest('.srs-row');
+      const msg = rateCard(row.dataset.srsId, Number(srsBtn.dataset.r));
+      showToast(msg);
+      if (activeFilter === 'mastered' || activeFilter === 'unmastered') applyFilters();
+      return;
+    }
+
     const xref = e.target.closest('a.xref');
     if (xref) {
       e.preventDefault();
@@ -6458,10 +7052,7 @@ a.xref:hover { background: var(--app); color: #fff; }
       const hBody = wrap ? wrap.querySelector('.hint-body') : null;
       const open = hintBtn.getAttribute('aria-expanded') === 'true';
       hintBtn.setAttribute('aria-expanded', String(!open));
-      if (hBody) {
-        hBody.hidden = open;
-        if (!open) renderMathIn(hBody);
-      }
+      if (hBody) { hBody.hidden = open; if (!open) renderMathIn(hBody); }
       return;
     }
 
@@ -6471,25 +7062,20 @@ a.xref:hover { background: var(--app); color: #fff; }
       const body = wrap ? wrap.querySelector('.answer-body') : null;
       const open = ansBtn.getAttribute('aria-expanded') === 'true';
       ansBtn.setAttribute('aria-expanded', String(!open));
-      if (body) {
-        body.hidden = open;
-        if (!open) renderMathIn(body);
-      }
+      if (body) { body.hidden = open; if (!open) renderMathIn(body); }
       const lbl = ansBtn.querySelector('.ans-label');
       if (lbl) {
-        if (lbl.textContent.includes('解答')) lbl.textContent = open ? '查看参考解答' : '收起参考解答';
-        else if (lbl.textContent.includes('附带')) lbl.textContent = open ? '显示附带证明' : '收起附带证明';
-        else lbl.textContent = open ? '查看隐藏证明' : '收起证明';
+        if (lbl.textContent.includes('解答')) lbl.textContent = open ? '收起参考解答' : '查看参考解答';
+        else if (lbl.textContent.includes('附带')) lbl.textContent = open ? '收起附带证明' : '显示附带证明';
+        else lbl.textContent = open ? '收起证明' : '查看隐藏证明';
       }
       return;
     }
 
     const mBtn = e.target.closest('.master-btn');
     if (mBtn) {
-      const qid = mBtn.dataset.qid;
-      cycleState(qid);
-      syncMasteryUI();
-      if (activeFilter === 'mastered' || activeFilter === 'unmastered' || activeFilter === 'review') applyFilters();
+      toggleMastered(mBtn.dataset.qid);
+      if (activeFilter === 'mastered' || activeFilter === 'unmastered') applyFilters();
       return;
     }
 
@@ -6508,8 +7094,14 @@ a.xref:hover { background: var(--app); color: #fff; }
     }
   });
 
+  document.getElementById('main-content').addEventListener('input', (e) => {
+    const ta = e.target.closest('.note-textarea');
+    if (ta) setNote(ta.dataset.noteInput, ta.value);
+  });
+
   function applyFilters() {
     const q = searchQuery.trim().toLowerCase();
+    const toks = q ? q.split(/\s+/).filter(Boolean) : [];
     let shownCards = 0;
 
     document.querySelectorAll('.chapter-block').forEach(chEl => {
@@ -6518,14 +7110,13 @@ a.xref:hover { background: var(--app); color: #fff; }
         chEl.classList.add('hidden');
         return;
       }
-
       let chVisible = 0;
       chEl.querySelectorAll('.card').forEach(card => {
         const kind = card.dataset.kind;
         const exTag = card.dataset.extag || '';
         const secKind = card.dataset.seckind || '';
         const qid = card.dataset.qid;
-        const st = qid ? getState(qid) : 'todo';
+        const cid = card.id;
         let ok = true;
 
         if (activeFilter === 'method') ok = (secKind === 'method');
@@ -6534,19 +7125,18 @@ a.xref:hover { background: var(--app); color: #fff; }
         else if (activeFilter === 'hw') ok = (kind === 'exercise' && exTag === 'hw');
         else if (activeFilter === 'variant') ok = (kind === 'exercise' && exTag === 'variant');
         else if (activeFilter === 'textbook') ok = (kind === 'exercise' && exTag === 'textbook');
-        else if (activeFilter === 'review') ok = ((kind === 'theorem' || kind === 'exercise') && st === 'review');
-        else if (activeFilter === 'unmastered') ok = ((kind === 'theorem' || kind === 'exercise') && st !== 'mastered');
-        else if (activeFilter === 'mastered') ok = ((kind === 'theorem' || kind === 'exercise') && st === 'mastered');
+        else if (activeFilter === 'review') ok = (!!cid && isFlagged(cid));
+        else if (activeFilter === 'noted') ok = (!!cid && !!getNote(cid));
+        else if (activeFilter === 'unmastered') ok = ((kind === 'theorem' || kind === 'exercise') && !isMastered(qid));
+        else if (activeFilter === 'mastered') ok = ((kind === 'theorem' || kind === 'exercise') && isMastered(qid));
 
-        if (ok && q) {
-          const hay = (card.dataset.search || card.textContent || '').toLowerCase();
-          ok = q.split(/s+/).every(tok => hay.includes(tok));
+        if (ok && toks.length) {
+          const hay = ((card.dataset.search || card.textContent || '') + ' ' + (cid ? getNote(cid) : '')).toLowerCase();
+          ok = toks.every(tok => hay.includes(tok));
         }
-
         card.classList.toggle('hidden', !ok);
         if (ok) { chVisible++; shownCards++; }
       });
-
       chEl.querySelectorAll('.sub-block').forEach(sub => sub.classList.toggle('hidden', !sub.querySelector('.card:not(.hidden)')));
       chEl.querySelectorAll('.sec-block').forEach(sec => sec.classList.toggle('hidden', !sec.querySelector('.card:not(.hidden)')));
       chEl.classList.toggle('hidden', chVisible === 0);
@@ -6555,7 +7145,6 @@ a.xref:hover { background: var(--app); color: #fff; }
     emptyState.classList.toggle('hidden', shownCards > 0);
     visibleStats.textContent = '显示 ' + shownCards + ' 项';
     chipAppJump.classList.toggle('active', activeChapter === 'A');
-
     if (recallMode) {
       const visVeiled = document.querySelectorAll('.card:not(.hidden) .stmt-wrap.recallable').length;
       recallBtn.textContent = '退出默写 (' + visVeiled + ')';
@@ -6569,12 +7158,8 @@ a.xref:hover { background: var(--app); color: #fff; }
   }
 
   chipAppJump.addEventListener('click', () => {
-    if (activeChapter === 'A') {
-      setChapter('all');
-    } else {
-      setChapter('A');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    if (activeChapter === 'A') setChapter('all');
+    else { setChapter('A'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   });
 
   document.getElementById('sb-depth-bar').addEventListener('click', (e) => {
@@ -6593,7 +7178,7 @@ a.xref:hover { background: var(--app); color: #fff; }
       sbNav.querySelectorAll('.nav-card, .nav-sub-group, .nav-sec-group, .nav-group, .nav-ex-grp').forEach(el => el.classList.remove('hidden'));
       return;
     }
-    const toks = q.split(/s+/);
+    const toks = q.split(/\s+/).filter(Boolean);
     sbNav.querySelectorAll('.nav-group').forEach(chGrp => {
       let chHas = false;
       chGrp.querySelectorAll('.nav-sec-group').forEach(secGrp => {
@@ -6658,80 +7243,115 @@ a.xref:hover { background: var(--app); color: #fff; }
     document.querySelectorAll('.card:not(.hidden)').forEach(c => setCardAnswersOpen(c, allExpanded));
   });
 
-  // Problem-to-Method Navigator Modal
+  // ---- Problem-to-Method Navigator Modal ----
   const navOverlay = document.getElementById('nav-overlay');
   const navModalBody = document.getElementById('nav-modal-body');
   const navSearchInput = document.getElementById('nav-search-input');
-
-  function openNavModal() {
-    navOverlay.classList.remove('hidden');
-    renderMathIn(navModalBody);
-    navSearchInput.focus();
-  }
+  function openNavModal() { navOverlay.classList.remove('hidden'); renderMathIn(navModalBody); navSearchInput.focus(); }
   function closeNavModal() { navOverlay.classList.add('hidden'); }
-
   document.getElementById('nav-open-btn').addEventListener('click', openNavModal);
   document.getElementById('nav-close-btn').addEventListener('click', closeNavModal);
   navOverlay.addEventListener('click', (e) => { if (e.target === navOverlay) closeNavModal(); });
-
   navSearchInput.addEventListener('input', () => {
     const q = navSearchInput.value.trim().toLowerCase();
-    const toks = q ? q.split(/s+/) : [];
+    const toks = q ? q.split(/\s+/).filter(Boolean) : [];
     navModalBody.querySelectorAll('.nav-row-card').forEach(row => {
       const hay = (row.dataset.navSearch || row.textContent || '').toLowerCase();
       row.classList.toggle('hidden', toks.length > 0 && !toks.every(t => hay.includes(t)));
     });
   });
-
   navModalBody.addEventListener('click', (e) => {
     const pill = e.target.closest('.nav-jump-pill');
     if (!pill) return;
-    const target = pill.dataset.navJump;
     closeNavModal();
-    jumpToId(target, true, '解题导航前');
+    jumpToId(pill.dataset.navJump, true, '解题导航前');
   });
 
-  // Flashcard Quiz Mode (with 3-stage Recall + Hint)
+  // ---- Upgraded Flashcard Quiz Mode ----
   const quizOverlay = document.getElementById('quiz-overlay');
   const quizBody = document.getElementById('quiz-body');
   const quizCounter = document.getElementById('quiz-counter');
   const quizRevealBtn = document.getElementById('quiz-reveal-btn');
   const quizHintBtn = document.getElementById('quiz-hint-btn');
-  const quizMasterBtn = document.getElementById('quiz-master-btn');
   const quizRecallBtn = document.getElementById('quiz-recall-btn');
+  const quizFlagBtn = document.getElementById('quiz-flag-btn');
+  const quizNoteBtn = document.getElementById('quiz-note-btn');
+  const quizRateGroup = document.getElementById('quiz-rate-group');
+  const quizScopeBar = document.getElementById('quiz-scope-bar');
 
-  let quizDeck = [], quizIdx = 0;
-  let quizRecallOn = false;
-  // stage: 0 = veiled stmt (only if quizRecallOn && card.recallable), 1 = stmt visible, 2 = proof visible
-  let quizStage = 1;
-  let quizHintShown = false;
+  let quizChapters = new Set();
+  let quizPool = 'all';
+  let quizDaily = false;
+  let quizDeck = [], quizIdx = 0, quizRecallOn = false, quizStage = 1, quizHintShown = false, quizDone = false;
+  let quizTally = [0, 0, 0], quizWeak = new Set(), quizNoteOpen = false;
 
   function buildQuizDeck() {
     const q = searchQuery.trim().toLowerCase();
+    const toks = q ? q.split(/\s+/).filter(Boolean) : [];
     return FLASHCARDS.filter(card => {
-      if (activeChapter !== 'all' && card.ch !== activeChapter) return false;
-      if (activeFilter === 'method' && card.secKind !== 'method') return false;
-      if (activeFilter === 'theorem' && card.kind !== 'theorem') return false;
-      if (activeFilter === 'hw' && card.exTag !== 'hw') return false;
-      if (activeFilter === 'variant' && card.exTag !== 'variant') return false;
-      if (activeFilter === 'textbook' && card.exTag !== 'textbook') return false;
-      const st = getState(card.id);
-      if (activeFilter === 'review' && st !== 'review') return false;
-      if (activeFilter === 'unmastered' && st === 'mastered') return false;
-      if (activeFilter === 'mastered' && st !== 'mastered') return false;
-      if (q) {
+      if (quizChapters.size > 0 && !quizChapters.has(String(card.ch))) return false;
+      if (quizPool === 'unmastered' && isMastered(card.id)) return false;
+      if (quizPool === 'review' && !isFlagged(card.id)) return false;
+      if (quizPool === 'due' && !isDue(card.id)) return false;
+      if (quizPool === 'method' && card.secKind !== 'method') return false;
+      if (quizPool === 'hw' && card.exTag !== 'hw') return false;
+      if (quizPool === 'variant' && card.exTag !== 'variant') return false;
+      if (toks.length && !quizDaily) {
         const el = document.getElementById(card.id);
-        const hay = (el ? (el.dataset.search || el.textContent) : card.badge).toLowerCase();
-        if (!q.split(/s+/).every(tok => hay.includes(tok))) return false;
+        const hay = ((el ? (el.dataset.search || el.textContent) : card.badge) + ' ' + getNote(card.id)).toLowerCase();
+        if (!toks.every(tok => hay.includes(tok))) return false;
       }
       return true;
     });
   }
 
+  function syncQuizScopeUI() {
+    quizScopeBar.hidden = quizDaily;
+    document.querySelectorAll('#quiz-ch-row .qchip').forEach(b => {
+      const ch = b.dataset.qch;
+      b.classList.toggle('active', ch === 'all' ? quizChapters.size === 0 : quizChapters.has(ch));
+    });
+    document.querySelectorAll('#quiz-pool-row .qchip').forEach(b => {
+      b.classList.toggle('active', b.dataset.qpool === quizPool);
+    });
+  }
+
   function resetQuizCardStage() {
     quizHintShown = false;
+    quizNoteOpen = false;
     const c = quizDeck[quizIdx];
     quizStage = (quizRecallOn && c && c.recallable) ? 0 : 1;
+  }
+
+  function rebuildAndRenderQuiz(customDeck) {
+    quizDeck = customDeck ? [...customDeck] : buildQuizDeck();
+    quizIdx = 0; quizDone = false; quizTally = [0, 0, 0]; quizWeak = new Set();
+    resetQuizCardStage();
+    syncQuizScopeUI();
+    renderQuizCard();
+  }
+
+  function openQuiz(opts = {}) {
+    quizDaily = !!opts.daily;
+    quizRecallOn = recallMode;
+    if (quizDaily) {
+      const td = getTodayDeck();
+      quizOverlay.classList.remove('hidden');
+      rebuildAndRenderQuiz([...td.due, ...td.fresh]);
+      return;
+    }
+    quizChapters = new Set();
+    if (opts.chapters && opts.chapters.length) {
+      opts.chapters.forEach(c => { if (c && c !== 'all' && c !== '0') quizChapters.add(String(c)); });
+    } else if (activeChapter !== 'all' && activeChapter !== '0') {
+      quizChapters.add(String(activeChapter));
+    }
+    if (opts.pool) quizPool = opts.pool;
+    else if (['unmastered', 'review', 'method', 'hw', 'variant'].includes(activeFilter)) quizPool = activeFilter;
+    else quizPool = 'all';
+
+    quizOverlay.classList.remove('hidden');
+    rebuildAndRenderQuiz();
   }
 
   function renderQuizCard() {
@@ -6739,18 +7359,47 @@ a.xref:hover { background: var(--app); color: #fff; }
     quizRecallBtn.classList.toggle('active', quizRecallOn);
 
     if (!quizDeck.length) {
-      quizCounter.textContent = '0 / 0';
-      quizBody.innerHTML = '<div class="empty-state">当前筛选范围内没有可练习的问题卡片。</div>';
+      quizCounter.textContent = quizDaily ? '今日复习 · 0 / 0' : '0 / 0';
+      quizBody.innerHTML = '<div class="empty-state">' + (quizDaily ? '🎉 今天没有待复习的卡片了！可以用「抽卡刷题」按章节自由刷题。' : '当前章节与筛选范围内没有可练习的卡片，请切换章节或放宽筛选。') + '</div>';
       quizRevealBtn.disabled = true;
       quizHintBtn.disabled = true;
-      quizMasterBtn.disabled = true;
+      quizFlagBtn.disabled = true;
+      quizNoteBtn.disabled = true;
+      quizRateGroup.hidden = true;
       return;
     }
+
+    if (quizDone) {
+      quizCounter.textContent = '本轮完成';
+      quizRevealBtn.disabled = true;
+      quizHintBtn.disabled = true;
+      quizFlagBtn.disabled = true;
+      quizNoteBtn.disabled = true;
+      quizRateGroup.hidden = true;
+      const weakIds = [...quizWeak];
+      quizBody.innerHTML = '<div class="quiz-sum-box">'
+        + '<h3>🎉 本轮抽卡完成（共 ' + quizDeck.length + ' 题）</h3>'
+        + '<div class="quiz-sum-pills">'
+        + '<span class="quiz-sum-pill ok">记得 ' + quizTally[2] + '</span>'
+        + '<span class="quiz-sum-pill mid">模糊 ' + quizTally[1] + '</span>'
+        + '<span class="quiz-sum-pill bad">忘了 ' + quizTally[0] + '</span>'
+        + '</div>'
+        + '<div class="quiz-sum-actions">'
+        + (weakIds.length ? '<button class="btn btn-primary" id="quiz-retry-weak" type="button">重练忘了/模糊 (' + weakIds.length + ')</button>' : '')
+        + '<button class="btn" id="quiz-restart-all" type="button">再来一遍</button>'
+        + '</div></div>';
+      return;
+    }
+
     quizRevealBtn.disabled = false;
-    quizMasterBtn.disabled = false;
+    quizFlagBtn.disabled = false;
+    quizNoteBtn.disabled = false;
+    quizRateGroup.hidden = false;
+
     const c = quizDeck[quizIdx];
-    const st = getState(c.id);
-    quizCounter.textContent = (quizIdx + 1) + ' / ' + quizDeck.length;
+    const fl = isFlagged(c.id);
+    const noteText = getNote(c.id);
+    quizCounter.textContent = (quizDaily ? '今日复习 ' : '') + (quizIdx + 1) + ' / ' + quizDeck.length;
 
     if (quizStage === 0) quizRevealBtn.textContent = '揭示结论 (Space)';
     else if (quizStage === 1) quizRevealBtn.textContent = '显示证明 (Space)';
@@ -6758,9 +7407,10 @@ a.xref:hover { background: var(--app); color: #fff; }
 
     quizHintBtn.disabled = !c.hasHint;
     quizHintBtn.classList.toggle('active', quizHintShown);
-
-    quizMasterBtn.textContent = st === 'mastered' ? '✓ 已掌握 (M)' : (st === 'review' ? '● 需复盘 (M)' : '待掌握 (M)');
-    quizMasterBtn.classList.toggle('active', st === 'mastered');
+    quizFlagBtn.textContent = fl ? '⚑ 需复盘 (F)' : '⚑ 复盘 (F)';
+    quizFlagBtn.classList.toggle('is-flagged', fl);
+    quizNoteBtn.textContent = noteText ? '✎ 已批注 (N)' : '✎ 批注 (N)';
+    quizNoteBtn.classList.toggle('has-note', !!noteText);
 
     const cardEl = document.getElementById(c.id);
     const titleEl = cardEl ? cardEl.querySelector('.card-title') : null;
@@ -6774,108 +7424,194 @@ a.xref:hover { background: var(--app); color: #fff; }
       ? '<div class="quiz-veil-box" id="quiz-veil-click"><strong>默写模式</strong>：先在脑中复述此定理的完整条件与结论，再点击此处或按 <span class="kbd">Space</span> 揭示陈述</div>'
       : '<div class="card-body">' + stmtHtml + '</div>';
 
-    quizBody.innerHTML = `
-      <div class="quiz-q-head">
-        <span class="badge ${c.badgeCls}">${c.badge}</span>
-        ${titleEl ? '<span class="card-title">' + titleEl.innerHTML + '</span>' : ''}
-        <span class="quiz-sec-lbl">${c.section}</span>
-      </div>
-      ${stmtBlock}
-      ${(quizHintShown && hintHtml) ? '<div class="quiz-hint-box">' + hintHtml + '</div>' : ''}
-      ${quizStage === 2 ? '<div class="quiz-ans-box"><div class="answer-inner">' + proofHtml + '</div></div>' : ''}
-    `;
+    const noteBlock = quizNoteOpen
+      ? '<div class="note-box quiz-note-panel"><textarea class="note-textarea" id="quiz-note-input" placeholder="记录易错点、反例或直觉（实时自动保存）...">' + esc(noteText) + '</textarea></div>'
+      : (noteText ? '<div class="note-preview" id="quiz-note-preview"><span class="note-preview-lbl">✎ 批注</span>' + esc(noteText) + '</div>' : '');
+
+    quizBody.innerHTML = '<div class="quiz-q-head">'
+      + '<span class="badge ' + c.badgeCls + '">' + c.badge + '</span>'
+      + (titleEl ? '<span class="card-title">' + titleEl.innerHTML + '</span>' : '')
+      + '<span class="quiz-sec-lbl">' + (c.ch === 'A' ? '附录 A' : '第 ' + c.ch + ' 章') + ' · ' + c.section + '</span>'
+      + '</div>'
+      + stmtBlock
+      + ((quizHintShown && hintHtml) ? '<div class="quiz-hint-box">' + hintHtml + '</div>' : '')
+      + (quizStage === 2 ? '<div class="quiz-ans-box"><div class="answer-inner">' + proofHtml + '</div></div>' : '')
+      + noteBlock;
     renderMathIn(quizBody);
+    if (quizNoteOpen) {
+      const ta = document.getElementById('quiz-note-input');
+      if (ta) ta.focus();
+    }
+  }
+
+  function stepQuiz(delta) {
+    if (!quizDeck.length) return;
+    if (delta > 0 && quizIdx >= quizDeck.length - 1) { quizDone = true; renderQuizCard(); return; }
+    if (delta < 0 && quizDone) { quizDone = false; resetQuizCardStage(); renderQuizCard(); return; }
+    quizIdx = Math.max(0, Math.min(quizDeck.length - 1, quizIdx + delta));
+    resetQuizCardStage();
+    renderQuizCard();
+  }
+
+  function rateInQuiz(r) {
+    if (!quizDeck.length || quizDone) return;
+    const c = quizDeck[quizIdx];
+    const msg = rateCard(c.id, r);
+    quizTally[r]++;
+    if (r === 0 || r === 1) quizWeak.add(c.id);
+    else quizWeak.delete(c.id);
+    if (r === 0 && quizDeck.filter(x => x.id === c.id).length < 3) quizDeck.push(c);
+    showToast(msg);
+    stepQuiz(1);
   }
 
   quizBody.addEventListener('click', (e) => {
-    if (e.target.closest('#quiz-veil-click')) {
-      quizStage = 1;
-      renderQuizCard();
+    if (e.target.closest('#quiz-veil-click')) { quizStage = 1; renderQuizCard(); return; }
+    if (e.target.closest('#quiz-note-preview')) { quizNoteOpen = true; renderQuizCard(); return; }
+    if (e.target.id === 'quiz-retry-weak') {
+      const ids = new Set(quizWeak);
+      rebuildAndRenderQuiz(FLASHCARDS.filter(c => ids.has(c.id)));
+      return;
+    }
+    if (e.target.id === 'quiz-restart-all') {
+      const uniq = [], seen = new Set();
+      quizDeck.forEach(c => { if (!seen.has(c.id)) { seen.add(c.id); uniq.push(c); } });
+      rebuildAndRenderQuiz(uniq);
       return;
     }
     const xref = e.target.closest('a.xref');
-    if (xref) {
-      e.preventDefault();
-      closeQuiz();
-      jumpToId(xref.dataset.target, true, '抽卡前');
+    if (xref) { e.preventDefault(); closeQuiz(); jumpToId(xref.dataset.target, true, '抽卡前'); }
+  });
+
+  quizBody.addEventListener('input', (e) => {
+    if (e.target.id === 'quiz-note-input' && quizDeck[quizIdx]) {
+      setNote(quizDeck[quizIdx].id, e.target.value);
+      quizNoteBtn.textContent = e.target.value.trim() ? '✎ 已批注 (N)' : '✎ 批注 (N)';
+      quizNoteBtn.classList.toggle('has-note', !!e.target.value.trim());
     }
   });
 
-  document.getElementById('quiz-open-btn').addEventListener('click', () => {
-    quizDeck = buildQuizDeck();
-    quizIdx = 0;
-    quizRecallOn = recallMode;
-    resetQuizCardStage();
-    quizOverlay.classList.remove('hidden');
-    renderQuizCard();
+  document.getElementById('quiz-open-btn').addEventListener('click', () => openQuiz());
+  todayBtn.addEventListener('click', () => openQuiz({ daily: true }));
+
+  document.getElementById('quiz-ch-row').addEventListener('click', (e) => {
+    const b = e.target.closest('.qchip');
+    if (!b) return;
+    const ch = b.dataset.qch;
+    if (ch === 'all') quizChapters.clear();
+    else {
+      if (quizChapters.has(ch)) quizChapters.delete(ch);
+      else quizChapters.add(ch);
+    }
+    rebuildAndRenderQuiz();
   });
 
-  function closeQuiz() { quizOverlay.classList.add('hidden'); }
+  document.getElementById('quiz-pool-row').addEventListener('click', (e) => {
+    const b = e.target.closest('.qchip');
+    if (!b) return;
+    quizPool = b.dataset.qpool;
+    rebuildAndRenderQuiz();
+  });
+
+  function closeQuiz() { quizOverlay.classList.add('hidden'); applyFilters(); }
   document.getElementById('quiz-close-btn').addEventListener('click', closeQuiz);
   quizOverlay.addEventListener('click', (e) => { if (e.target === quizOverlay) closeQuiz(); });
-
-  quizRecallBtn.addEventListener('click', () => {
-    quizRecallOn = !quizRecallOn;
-    resetQuizCardStage();
-    renderQuizCard();
-  });
-
+  quizRecallBtn.addEventListener('click', () => { quizRecallOn = !quizRecallOn; resetQuizCardStage(); renderQuizCard(); });
   quizRevealBtn.addEventListener('click', () => {
-    if (!quizDeck.length) return;
+    if (!quizDeck.length || quizDone) return;
     const c = quizDeck[quizIdx];
     if (quizStage === 0) quizStage = 1;
     else if (quizStage === 1) quizStage = 2;
     else quizStage = (quizRecallOn && c.recallable) ? 0 : 1;
     renderQuizCard();
   });
-
   quizHintBtn.addEventListener('click', () => {
-    if (!quizDeck.length || !quizDeck[quizIdx].hasHint) return;
+    if (!quizDeck.length || quizDone || !quizDeck[quizIdx].hasHint) return;
     quizHintShown = !quizHintShown;
     renderQuizCard();
   });
-
-  document.getElementById('quiz-prev-btn').addEventListener('click', () => {
-    if (!quizDeck.length) return;
-    quizIdx = (quizIdx - 1 + quizDeck.length) % quizDeck.length;
-    resetQuizCardStage();
+  quizFlagBtn.addEventListener('click', () => {
+    if (!quizDeck.length || quizDone) return;
+    const on = toggleFlag(quizDeck[quizIdx].id);
+    showToast(on ? '已标记「需复盘」' : '已取消「需复盘」');
     renderQuizCard();
   });
-  document.getElementById('quiz-next-btn').addEventListener('click', () => {
-    if (!quizDeck.length) return;
-    quizIdx = (quizIdx + 1) % quizDeck.length;
-    resetQuizCardStage();
+  quizNoteBtn.addEventListener('click', () => {
+    if (!quizDeck.length || quizDone) return;
+    quizNoteOpen = !quizNoteOpen;
     renderQuizCard();
   });
+  quizRateGroup.addEventListener('click', (e) => {
+    const b = e.target.closest('.quiz-rate-btn');
+    if (b) rateInQuiz(Number(b.dataset.r));
+  });
+  document.getElementById('quiz-prev-btn').addEventListener('click', () => stepQuiz(-1));
+  document.getElementById('quiz-next-btn').addEventListener('click', () => stepQuiz(1));
   document.getElementById('quiz-shuffle-btn').addEventListener('click', () => {
+    if (quizDeck.length < 2) return;
     for (let i = quizDeck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [quizDeck[i], quizDeck[j]] = [quizDeck[j], quizDeck[i]];
     }
-    quizIdx = 0;
+    quizIdx = 0; quizDone = false; quizTally = [0, 0, 0]; quizWeak = new Set();
     resetQuizCardStage();
-    renderQuizCard();
-  });
-  quizMasterBtn.addEventListener('click', () => {
-    if (!quizDeck.length) return;
-    cycleState(quizDeck[quizIdx].id);
-    syncMasteryUI();
     renderQuizCard();
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
     if (!navOverlay.classList.contains('hidden')) {
       if (e.key === 'Escape') closeNavModal();
       return;
     }
-    if (quizOverlay.classList.contains('hidden')) return;
-    if (e.key === 'Escape') closeQuiz();
-    else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); quizRevealBtn.click(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); document.getElementById('quiz-next-btn').click(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); document.getElementById('quiz-prev-btn').click(); }
+    if (quizOverlay.classList.contains('hidden')) {
+      if (e.key === '/' && !typing) { e.preventDefault(); searchInput.focus(); }
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (quizNoteOpen) { quizNoteOpen = false; renderQuizCard(); }
+      else closeQuiz();
+      return;
+    }
+    if (typing) return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); quizRevealBtn.click(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepQuiz(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stepQuiz(-1); }
+    else if (e.key === '1') { e.preventDefault(); rateInQuiz(0); }
+    else if (e.key === '2') { e.preventDefault(); rateInQuiz(1); }
+    else if (e.key === '3') { e.preventDefault(); rateInQuiz(2); }
     else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); quizHintBtn.click(); }
-    else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); quizMasterBtn.click(); }
+    else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); quizFlagBtn.click(); }
+    else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); quizNoteBtn.click(); }
     else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); document.getElementById('quiz-shuffle-btn').click(); }
+  });
+
+  // ---- Backup Export / Import ----
+  document.getElementById('export-btn').addEventListener('click', () => {
+    const payload = { course: 'CA26F', version: 3, exportedAt: new Date().toISOString(), srs: state.srs, review: state.review, notes: state.notes };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+    a.download = 'CA26F_学习进度备份.json';
+    a.click();
+    showToast('已导出 CA26F 学习进度备份');
+  });
+  document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-file').click());
+  document.getElementById('import-file').addEventListener('change', async (e) => {
+    try {
+      const f = e.target.files[0]; if (!f) return;
+      const obj = JSON.parse(await f.text());
+      if (obj && typeof obj === 'object') {
+        if (obj.srs && typeof obj.srs === 'object') Object.assign(state.srs, obj.srs);
+        if (obj.review && typeof obj.review === 'object') Object.assign(state.review, obj.review);
+        if (obj.notes && typeof obj.notes === 'object') Object.assign(state.notes, obj.notes);
+      } else throw 0;
+      saveAll(); syncMasteryUI(); applyFilters();
+      showToast('已成功恢复学习进度与复盘标记！');
+    } catch (_) {
+      alert('导入失败：文件格式不正确。');
+    }
+    e.target.value = '';
   });
 
   syncMasteryUI();
