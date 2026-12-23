@@ -39,6 +39,7 @@
         return {
           title: String(item.title),
           url: String(item.url),
+          external: Boolean(item.external),
           date: String(item.date || ""),
           timestamp: Number(item.timestamp || 0),
           normalizedTitle: normalizeTitle(item.title),
@@ -84,6 +85,10 @@
         var link = document.createElement("a");
         link.className = "rana-search-result-link";
         link.href = item.url;
+        if (item.external) {
+          link.target = "_blank";
+          link.rel = "noopener";
+        }
 
         var title = document.createElement("span");
         title.className = "rana-search-result-title";

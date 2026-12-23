@@ -14,9 +14,16 @@
   {{- $searchPages := where .Site.RegularPages "Section" "in" .Site.Params.mainSections -}}
   {{- $searchIndex := slice -}}
   {{- range $searchPages -}}
+    {{- $itemUrl := .RelPermalink -}}
+    {{- $itemExternal := false -}}
+    {{- with .Params.link -}}
+      {{- $itemUrl = . -}}
+      {{- $itemExternal = true -}}
+    {{- end -}}
     {{- $searchIndex = $searchIndex | append (dict
       "title" .Title
-      "url" .RelPermalink
+      "url" $itemUrl
+      "external" $itemExternal
       "date" (.Date.Format "2006-01-02")
       "timestamp" .Date.Unix
     ) -}}
@@ -62,9 +69,9 @@
       <p id="rana-search-status" class="rana-search-status" aria-live="polite"></p>
       <ul id="rana-search-results" class="rana-search-results" hidden></ul>
     </form>
-    <script id="rana-search-index" type="application/json">{{ $searchIndex | jsonify | safeHTML }}</script>
+    <script id="rana-search-index" type="application/json">{{ $searchIndex | jsonify | safeJS }}</script>
   </section>
-  <script src="{{ "js/rana-search.js" | relURL }}?v=20260717-2" defer></script>
+  <script src="{{ "js/rana-search.js" | relURL }}?v=20261223-1" defer></script>
   {{- if and (eq 1 $paginator.PageNumber) ($ctx.Site.Params.home_categories.enable) -}}
     <div class="post-categories-wrapper" data-aos="{{ $ctx.Site.Params.animation.options.home.post }}">
       {{- range $k, $v := $ctx.Site.Params.home_categories.content -}}

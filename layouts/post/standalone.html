@@ -1,0 +1,15 @@
+{{- $target := .Params.link | default ("/" | relURL) -}}
+<!doctype html>
+<html lang="{{ .Site.Language.Locale | default "zh-CN" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .Title }}</title>
+  <meta http-equiv="refresh" content="0; url={{ $target }}">
+  <link rel="canonical" href="{{ $target }}">
+  <script>window.location.replace({{ $target | jsonify | safeJS }});</script>
+</head>
+<body>
+  <p>正在跳转到 <a href="{{ $target }}">{{ .Title }}</a> ……</p>
+</body>
+</html>
