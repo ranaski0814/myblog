@@ -252,8 +252,18 @@
     background-color: var(--bg);
     background-image: radial-gradient(var(--bg-grid) 1.25px, transparent 1.25px);
     background-size: 26px 26px;
+    touch-action: none;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
   .canvas-viewport.panning { cursor: grabbing; }
+  .left-dock, .bottom-dock, .inspector { touch-action: auto; }
+  .project-title-text {
+    font-size: 14px; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 240px;
+  }
   .canvas-world {
     position: absolute; left: 0; top: 0; width: 0; height: 0;
     transform-origin: 0 0;
@@ -301,9 +311,13 @@
     position: absolute; width: 276px; min-height: 92px;
     background: var(--panel); border: 1.5px solid var(--border);
     border-radius: var(--radius); box-shadow: var(--card-shadow);
-    cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, opacity 0.18s;
+    cursor: grab; transition: border-color 0.15s, box-shadow 0.15s, opacity 0.18s;
     display: flex; flex-direction: column;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
+  .node.dragging { cursor: grabbing; z-index: 20; box-shadow: 0 14px 36px rgba(0,0,0,0.45); }
   .node:hover { border-color: var(--border-light); z-index: 8; }
   .node.selected {
     box-shadow: 0 0 0 2.5px rgba(88, 166, 255, 0.35), 0 12px 30px rgba(0,0,0,0.48);
@@ -345,10 +359,14 @@
     font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .mastery-dot {
-    width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
     border: 1.5px solid var(--border-light); background: transparent;
     display: flex; align-items: center; justify-content: center;
-    font-size: 10px; color: var(--text-muted); cursor: pointer; transition: 0.15s;
+    font-size: 12px; color: var(--text-muted); cursor: pointer; transition: 0.15s;
+    touch-action: manipulation;
+  }
+  .node-note-badge {
+    font-size: 11px; color: var(--c-theorem); margin-left: 2px; flex-shrink: 0;
   }
   .mastery-dot:hover { transform: scale(1.15); border-color: var(--c-ok); }
   .mastery-dot[data-status="learning"] { border-color: var(--c-doing); color: var(--c-doing); background: var(--c-concept-bg); }
@@ -573,26 +591,20 @@
 <div class="topbar">
   <div class="brand">
     <div class="brand-badge" title="Spec A">𝒜</div>
-    <input id="projectTitle" class="project-title-input" value="交换代数与代数几何 · 知识导图" title="点击自定义学习笔记标题" />
+    <div id="projectTitle" class="project-title-text">交换代数与代数几何 · 知识导图</div>
   </div>
 
   <div class="toolbar-group">
     <a class="btn btn-theorem" href="./ca26f-study.html" style="text-decoration:none" title="返回交换代数快速学习版">📖 速学讲义</a>
     <div class="divider"></div>
-    <button class="btn btn-concept" onclick="addNodeAtCenter('concept')">＋ 概念</button>
-    <button class="btn btn-theorem" onclick="addNodeAtCenter('theorem')">＋ 定理</button>
-    <button class="btn btn-geometry" onclick="addNodeAtCenter('geometry')">＋ 几何直觉</button>
-    <button class="btn btn-technique" onclick="addNodeAtCenter('technique')">＋ 技巧</button>
-    <button class="btn btn-example" onclick="addNodeAtCenter('example')">＋ 例子</button>
-    <div class="divider"></div>
     <button class="btn active" id="btnViewCanvas" onclick="switchView('canvas')">🧠 导图画布</button>
     <button class="btn" id="btnViewList" onclick="switchView('list')">📚 章节图鉴</button>
-    <button class="btn" onclick="randomExplore()" title="随机漫游一张尚未掌握的知识卡片">🎲 自由抽卡</button>
+    <button class="btn" onclick="randomExplore()" title="随机抽取一张尚未掌握的知识卡片复习">🎲 自由抽卡</button>
     <button class="btn" onclick="autoLayout()" title="按讲义章节从左到右自动整理排版">✨ 一键整理</button>
     <button class="btn" onclick="toggleInspector()" title="展开或收起右侧卡片栏">卡片栏</button>
     <div class="divider"></div>
     <button class="btn" id="btnTheme" onclick="toggleTheme()" title="切换深色/浅色护眼主题">☀️</button>
-    <button class="btn" onclick="undo()" title="撤销 (Ctrl+Z)">撤销</button>
+    <button class="btn" onclick="undo()" title="撤销位置/状态修改 (Ctrl+Z)">撤销</button>
     <button class="btn" onclick="redo()" title="重做 (Ctrl+Y)">重做</button>
     <button class="btn" onclick="openExportMarkdown()">导出笔记</button>
     <button class="btn" onclick="exportJSON()">备份JSON</button>
@@ -642,9 +654,9 @@
       </div>
 
       <div class="dock-card hint-card" id="hintDockCard">
-        <div>• 拖拽空白平移，滚轮缩放，<strong>双击空白</strong>新建卡片</div>
-        <div>• 拖卡片右侧圆点连线；选中按 <kbd>Tab</kbd> 延伸新卡</div>
-        <div>• 点卡片右上圆圈打卡掌握度；右侧支持<strong>阅读/编辑</strong>切换</div>
+        <div>• <strong>单指 / 鼠标</strong>拖拽空白平移，<strong>双指捏合 / 滚轮</strong>缩放</div>
+        <div>• 拖拽任意卡片可<strong>自由移动位置</strong>，点右上圆圈快速打卡</div>
+        <div>• 点击卡片在右侧精读，随时记录<strong>个人随笔</strong>（自动保存）</div>
       </div>
     </div>
 
@@ -691,12 +703,11 @@
   <!-- 章节知识图鉴视图 -->
   <div class="list-view" id="listView"></div>
 
-  <!-- 右侧知识阅读/编辑栏 -->
+  <!-- 右侧知识阅读栏（复习模式） -->
   <aside class="inspector" id="inspector">
     <div class="inspector-head">
       <h3 id="inspectorTitle">知识卡片</h3>
       <div class="inspector-head-actions">
-        <button class="btn" id="btnToggleMode" onclick="toggleInspectorMode()" style="display:none">✏️ 编辑</button>
         <button class="btn" onclick="toggleInspector()" title="收起侧边栏">收起</button>
       </div>
     </div>
@@ -721,25 +732,23 @@
   </div>
 </div>
 
-<!-- 重置与模板弹窗 -->
+<!-- 重置与恢复弹窗 -->
 <div class="modal-backdrop" id="resetModal">
   <div class="modal" style="width:min(520px, 92vw)">
     <div class="modal-head">
-      <strong>载入讲义全景 / 重置画布</strong>
+      <strong>恢复默认导图 / 重置进度</strong>
       <button class="btn" onclick="closeModal('resetModal')">取消</button>
     </div>
     <div class="modal-body" style="line-height:1.75; font-size:13.5px; color:var(--text-dim);">
-      <p style="margin-top:0">选择要执行的操作（建议先点顶部 <strong>备份JSON</strong> 保存你的个人笔记与打卡进度）：</p>
+      <p style="margin-top:0">选择要执行的操作（建议先点顶部 <strong>备份JSON</strong> 保存你的个人随笔与打卡进度）：</p>
       <ul style="padding-left:18px; margin:8px 0;">
-        <li><strong>恢复许金兴《交换代数讲义》完整导图</strong>：包含全书 <strong>11 章 + 附录 A 共 56 张核心知识卡片</strong>、代数↔几何词典与完整逻辑连线。</li>
-        <li><strong>清空学习打卡进度</strong>：保留你的所有卡片与个人笔记，仅重置“已掌握/理解中”状态。</li>
-        <li><strong>新建空白画布</strong>：只保留一张起点卡片，完全从零自由搭建你自己的代数导图。</li>
+        <li><strong>恢复默认讲义全景</strong>：恢复许金兴《交换代数讲义》全部 <strong>56 张核心知识卡片</strong>的默认布局与内容。</li>
+        <li><strong>仅清空学习打卡</strong>：保留你的卡片位置与个人随笔，仅重置「已掌握 / 正在理解」状态。</li>
       </ul>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-theorem" onclick="loadTemplateData()">恢复讲义全景</button>
+      <button class="btn btn-theorem" onclick="loadTemplateData()">恢复默认全景</button>
       <button class="btn" onclick="resetMasteryOnly()">仅清空打卡</button>
-      <button class="btn btn-danger" onclick="clearToBlank()">新建空白画布</button>
     </div>
   </div>
 </div>
@@ -1771,14 +1780,13 @@ function focusNode(nodeId) {
   if (currentView !== 'canvas') switchView('canvas');
   selectedNodeId = n.id;
   selectedEdgeId = null;
-  inspectorEditMode = false;
   document.getElementById('inspector').classList.remove('collapsed');
 
   const vp = document.getElementById('viewport');
   const rect = vp.getBoundingClientRect();
   const targetScale = Math.max(cam.scale, 0.92);
   cam.scale = Math.min(1.2, targetScale);
-  const centerOffset = dockCollapsed ? rect.width / 2 : (rect.width + 220) / 2;
+  const centerOffset = (dockCollapsed || rect.width < 920) ? rect.width / 2 : (rect.width + 220) / 2;
   cam.x = centerOffset - (n.x + 138) * cam.scale;
   cam.y = rect.height / 2 - (n.y + 70) * cam.scale;
   applyCamera();
@@ -1787,12 +1795,21 @@ function focusNode(nodeId) {
 }
 
 function randomExplore() {
-  let pool = state.nodes.filter(n => n.status !== 'mastered' && isNodeInTrack(n, activeTrack));
+  const scoped = state.nodes.filter(n => {
+    if (activeChapter !== 'all' && n.chapter !== activeChapter) return false;
+    if (!isNodeInTrack(n, activeTrack)) return false;
+    if (activeFilter !== 'all' && n.type !== activeFilter) return false;
+    return true;
+  });
+  let pool = scoped.filter(n => n.status !== 'mastered' && n.id !== selectedNodeId);
+  if (!pool.length) pool = scoped.filter(n => n.status !== 'mastered');
+  if (!pool.length) pool = scoped.filter(n => n.id !== selectedNodeId);
+  if (!pool.length) pool = state.nodes.filter(n => n.status !== 'mastered');
   if (!pool.length) pool = state.nodes;
   if (!pool.length) return;
   const pick = pool[Math.floor(Math.random() * pool.length)];
   focusNode(pick.id);
-  showToast(`🎲 随机漫游：${pick.title}`);
+  showToast(`🎲 随机抽卡：${pick.title}`);
 }
 
 // ==================== 渲染泳道、卡片与连线 ====================
@@ -1886,74 +1903,75 @@ function renderCanvas() {
 
     const snippet = n.statement ? n.statement.split('\n')[0].replace(/^•\s*/, '') : '';
 
+    const hasNotes = !!(n.notes && n.notes.trim());
     el.innerHTML = `
-      <div class="port port-in" data-port="in" title="拖到此处完成连线"></div>
-      <div class="port port-out" data-port="out" title="按住拖向另一张卡片建立连线"></div>
       <div class="node-header">
         <div class="node-header-left">
           <span class="node-tag">${meta.icon} ${meta.label}</span>
           <span class="node-ref">${escapeHtml(n.ref || '')}</span>
+          ${hasNotes ? '<span class="node-note-badge" title="已有随笔">📝</span>' : ''}
         </div>
         <button class="mastery-dot" data-status="${status}" title="${statusTitle}">${statusIcon}</button>
       </div>
       <div class="node-title">${escapeHtml(n.title)}</div>
-      <div class="node-intuition">${fmtRichText(n.intuition || '点击右侧查看或编写核心直觉...')}</div>
+      <div class="node-intuition">${fmtRichText(n.intuition || '点击在右侧阅读详细卡片...')}</div>
       ${snippet ? `<div class="node-formula-box">${fmtRichText(snippet)}</div>` : ''}
-      <div class="node-quick-actions">
-        <button class="q-btn q-concept" title="延伸概念卡">+概念</button>
-        <button class="q-btn q-theorem" title="延伸定理卡">+定理</button>
-        <button class="q-btn q-geometry" title="延伸几何直觉">+直觉</button>
-      </div>
     `;
 
-    el.querySelector('.mastery-dot').addEventListener('click', e => {
+    const dotBtn = el.querySelector('.mastery-dot');
+    dotBtn.addEventListener('pointerdown', e => { e.stopPropagation(); });
+    dotBtn.addEventListener('click', e => {
       e.stopPropagation();
       cycleMastery(n.id);
     });
-    el.querySelector('.q-concept').addEventListener('click', e => { e.stopPropagation(); addChildNode(n.id, 'concept'); });
-    el.querySelector('.q-theorem').addEventListener('click', e => { e.stopPropagation(); addChildNode(n.id, 'theorem'); });
-    el.querySelector('.q-geometry').addEventListener('click', e => { e.stopPropagation(); addChildNode(n.id, 'geometry'); });
 
-    el.querySelector('.port-out').addEventListener('mousedown', e => {
+    el.addEventListener('pointerdown', e => {
+      if (e.target.closest('.mastery-dot')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.stopPropagation();
-      const pt = screenToWorld(e.clientX, e.clientY);
-      connecting = { fromId: n.id, mouseX: pt.x, mouseY: pt.y };
-      document.getElementById('viewport').classList.add('connecting');
-      renderEdges(visibleSet);
-    });
-    el.querySelector('.port-in').addEventListener('mouseup', e => {
-      if (connecting && connecting.fromId !== n.id) {
-        e.stopPropagation();
-        finishConnect(connecting.fromId, n.id);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 2) {
+        if (dragNode && dragNode.moved) saveState();
+        dragNode = null;
+        startPinch();
+        return;
       }
-    });
-
-    el.addEventListener('mousedown', e => {
-      if (e.target.classList.contains('port') || e.target.classList.contains('q-btn') || e.target.classList.contains('mastery-dot')) return;
-      e.stopPropagation();
-      const switched = selectedNodeId !== n.id;
-      selectedNodeId = n.id;
-      selectedEdgeId = null;
-      if (switched) inspectorEditMode = false;
-      document.getElementById('inspector').classList.remove('collapsed');
+      if (activePointers.size > 2) return;
       const worldPt = screenToWorld(e.clientX, e.clientY);
-      dragNode = { id: n.id, moved: false };
+      dragNode = {
+        id: n.id,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false,
+        el
+      };
       dragOffset = { x: worldPt.x - n.x, y: worldPt.y - n.y };
-      renderCanvas();
-      renderInspector();
-    });
-
-    el.addEventListener('mouseup', e => {
-      if (connecting && connecting.fromId !== n.id) {
-        e.stopPropagation();
-        finishConnect(connecting.fromId, n.id);
-      }
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      selectNodeInPlace(n.id, false);
     });
 
     nodesLayer.appendChild(el);
   });
 
   renderEdges(visibleSet);
+}
+
+let lastVisibleSet = null;
+function selectNodeInPlace(nodeId, openInspector = true) {
+  selectedNodeId = nodeId;
+  selectedEdgeId = null;
+  if (openInspector && nodeId) {
+    document.getElementById('inspector').classList.remove('collapsed');
+  }
+  const neighbors = getNeighborSet(selectedNodeId);
+  document.querySelectorAll('#nodesLayer .node').forEach(el => {
+    const id = el.dataset.id;
+    el.classList.toggle('selected', id === selectedNodeId);
+    el.classList.toggle('neighbor', id !== selectedNodeId && neighbors.has(id));
+  });
+  renderEdges(lastVisibleSet);
+  renderInspector();
 }
 
 function getNodeAnchor(node) {
@@ -1968,6 +1986,8 @@ function getNodeAnchor(node) {
 }
 
 function renderEdges(visibleSet = null) {
+  if (visibleSet !== null) lastVisibleSet = visibleSet;
+  const effVisible = visibleSet !== null ? visibleSet : lastVisibleSet;
   const svg = document.getElementById('edgesSvg');
   const defs = svg.querySelector('defs').outerHTML;
   let content = defs;
@@ -1999,48 +2019,29 @@ function renderEdges(visibleSet = null) {
 
     const meta = TYPE_META[edge.kind] || { color: '#7c869a', arrow: 'url(#arrow-default)' };
     const isDashed = edge.kind === 'geometry' || edge.kind === 'example' || edge.kind === 'technique';
-    const isSel = selectedEdgeId === edge.id;
     const isConnectedToSel = selectedNodeId && (edge.from === selectedNodeId || edge.to === selectedNodeId);
-    const isDimmed = visibleSet && (!visibleSet.has(edge.from) || !visibleSet.has(edge.to));
-    const cls = ['edge-path', isSel ? 'selected' : '', isConnectedToSel ? 'highlight' : '', isDimmed ? 'dimmed' : ''].join(' ');
+    const isDimmed = effVisible && (!effVisible.has(edge.from) || !effVisible.has(edge.to));
+    const cls = ['edge-path', isConnectedToSel ? 'highlight' : '', isDimmed ? 'dimmed' : ''].join(' ');
     const d = `M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}`;
 
-    content += `<path class="${cls}" data-edge="${edge.id}" d="${d}"
+    content += `<path class="${cls}" style="pointer-events:none" d="${d}"
       stroke="${meta.color}" ${isDashed ? 'stroke-dasharray="6 4"' : ''}
-      marker-end="${meta.arrow}" opacity="${isConnectedToSel || isSel ? 0.98 : 0.62}" />`;
+      marker-end="${meta.arrow}" opacity="${isConnectedToSel ? 0.98 : 0.62}" />`;
 
-    if (edge.label && !isDimmed && (isConnectedToSel || isSel || cam.scale >= 0.58)) {
+    if (edge.label && !isDimmed && (isConnectedToSel || cam.scale >= 0.58)) {
       const mx = (x1 + 3*c1x + 3*c2x + x2) / 8;
       const my = (y1 + 3*c1y + 3*c2y + y2) / 8;
       const lw = Math.max(40, edge.label.length * 11.5 + 14);
       content += `
-        <g data-edge="${edge.id}">
-          <rect class="edge-label-bg" x="${mx - lw / 2}" y="${my - 10}" width="${lw}" height="20" />
+        <g style="pointer-events:none">
+          <rect class="edge-label-bg" style="pointer-events:none" x="${mx - lw / 2}" y="${my - 10}" width="${lw}" height="20" />
           <text class="edge-label-text" x="${mx}" y="${my}">${escapeHtml(edge.label)}</text>
         </g>
       `;
     }
   });
 
-  if (connecting) {
-    const a = state.nodes.find(n => n.id === connecting.fromId);
-    if (a) {
-      const rA = getNodeAnchor(a);
-      content += `<path d="M ${rA.right} ${rA.cy} L ${connecting.mouseX} ${connecting.mouseY}" fill="none" stroke="#ffd166" stroke-width="2.4" stroke-dasharray="5 5" />`;
-    }
-  }
-
   svg.innerHTML = content;
-  svg.querySelectorAll('[data-edge]').forEach(el => {
-    el.addEventListener('mousedown', e => {
-      e.stopPropagation();
-      selectedEdgeId = el.dataset.edge;
-      selectedNodeId = null;
-      document.getElementById('inspector').classList.remove('collapsed');
-      renderCanvas();
-      renderInspector();
-    });
-  });
 }
 
 // ==================== 节点与连线操作 ====================
@@ -2066,119 +2067,6 @@ function setMastery(nodeId, status) {
   renderCanvas();
   renderInspector();
   if (currentView === 'list') renderListView();
-}
-
-function finishConnect(fromId, toId) {
-  const exists = state.edges.some(e => e.from === fromId && e.to === toId);
-  if (!exists) {
-    pushUndoSnapshot();
-    const toN = state.nodes.find(n => n.id === toId);
-    const kind = (toN && TYPE_META[toN.type]) ? toN.type : 'default';
-    const defaultLabels = { concept: '引出', theorem: '推导出', geometry: '几何对应', technique: '关键技巧', example: '示例' };
-    state.edges.push({ id: uid('e'), from: fromId, to: toId, label: defaultLabels[kind] || '关联', kind });
-    saveState();
-    showToast('已建立知识连线');
-  }
-  connecting = null;
-  document.getElementById('viewport').classList.remove('connecting');
-  renderAll();
-}
-
-function createNodeObj(type, x, y, chapter = 'ch1') {
-  const titles = {
-    concept: '新核心概念',
-    theorem: '新核心定理',
-    geometry: '新几何直觉',
-    technique: '新技巧与方法',
-    example: '新经典例子'
-  };
-  return {
-    id: uid('c'),
-    type,
-    chapter,
-    ref: '自定义笔记',
-    status: 'learning',
-    x: Math.round(x),
-    y: Math.round(y),
-    title: titles[type] || '新知识卡片',
-    intuition: '',
-    statement: '',
-    geometry: '',
-    proof: '',
-    example: '',
-    notes: ''
-  };
-}
-
-function addNodeAtCenter(type) {
-  if (currentView !== 'canvas') switchView('canvas');
-  pushUndoSnapshot();
-  const vp = document.getElementById('viewport');
-  const rect = vp.getBoundingClientRect();
-  const pt = screenToWorld(rect.left + rect.width * 0.56, rect.top + rect.height * 0.45);
-  const ch = activeChapter !== 'all' ? activeChapter : 'ch1';
-  const node = createNodeObj(type, pt.x - 138 + (Math.random() - 0.5) * 40, pt.y - 60 + (Math.random() - 0.5) * 40, ch);
-  state.nodes.push(node);
-  selectedNodeId = node.id;
-  selectedEdgeId = null;
-  inspectorEditMode = true;
-  document.getElementById('inspector').classList.remove('collapsed');
-  saveState();
-  renderAll();
-  showToast(`已新建${TYPE_META[type].label}卡片`);
-}
-
-function addChildNode(parentId, type = 'concept') {
-  const parent = state.nodes.find(n => n.id === parentId);
-  if (!parent) return;
-  pushUndoSnapshot();
-  const siblings = state.edges.filter(e => e.from === parentId).length;
-  const node = createNodeObj(type, parent.x + 340, parent.y + siblings * 185, parent.chapter);
-  state.nodes.push(node);
-  const labelMap = { concept: '延伸', theorem: '推导出', geometry: '几何直觉', technique: '方法', example: '例子' };
-  state.edges.push({ id: uid('e'), from: parentId, to: node.id, label: labelMap[type] || '延伸', kind: type });
-  selectedNodeId = node.id;
-  selectedEdgeId = null;
-  inspectorEditMode = true;
-  document.getElementById('inspector').classList.remove('collapsed');
-  saveState();
-  renderAll();
-  showToast(`已延伸${TYPE_META[type].label}卡片`);
-}
-
-function duplicateNode(nodeId) {
-  const src = state.nodes.find(n => n.id === nodeId);
-  if (!src) return;
-  pushUndoSnapshot();
-  const copy = JSON.parse(JSON.stringify(src));
-  copy.id = uid('c');
-  copy.x += 40;
-  copy.y += 40;
-  copy.title = src.title + '（副本）';
-  state.nodes.push(copy);
-  selectedNodeId = copy.id;
-  saveState();
-  renderAll();
-  showToast('已复制卡片');
-}
-
-function deleteNode(nodeId) {
-  pushUndoSnapshot();
-  state.nodes = state.nodes.filter(n => n.id !== nodeId);
-  state.edges = state.edges.filter(e => e.from !== nodeId && e.to !== nodeId);
-  if (selectedNodeId === nodeId) selectedNodeId = null;
-  saveState();
-  renderAll();
-  showToast('已删除卡片');
-}
-
-function deleteEdge(edgeId) {
-  pushUndoSnapshot();
-  state.edges = state.edges.filter(e => e.id !== edgeId);
-  if (selectedEdgeId === edgeId) selectedEdgeId = null;
-  saveState();
-  renderAll();
-  showToast('已删除连线');
 }
 
 function autoLayout() {
@@ -2211,78 +2099,26 @@ function autoLayout() {
   showToast('已按讲义章节顺序整理完毕');
 }
 
-// ==================== 右侧知识卡片阅读 & 编辑面板 ====================
+// ==================== 右侧知识卡片复习阅读面板 ====================
 function toggleInspector() {
   document.getElementById('inspector').classList.toggle('collapsed');
-}
-
-function toggleInspectorMode() {
-  inspectorEditMode = !inspectorEditMode;
-  renderInspector();
 }
 
 function renderInspector() {
   const titleEl = document.getElementById('inspectorTitle');
   const bodyEl = document.getElementById('inspectorBody');
-  const modeBtn = document.getElementById('btnToggleMode');
-
-  if (selectedEdgeId) {
-    modeBtn.style.display = 'none';
-    const edge = state.edges.find(e => e.id === selectedEdgeId);
-    if (!edge) return;
-    const fromN = state.nodes.find(n => n.id === edge.from);
-    const toN = state.nodes.find(n => n.id === edge.to);
-    titleEl.textContent = '连线关系设置';
-    bodyEl.innerHTML = `
-      <div class="field">
-        <label>逻辑方向</label>
-        <div class="card-block" style="margin-bottom:0">
-          <strong>${escapeHtml(fromN ? fromN.title : '?')}</strong><br/>
-          <span style="color:var(--text-muted)">↓ ${escapeHtml(edge.label || '关联')}</span><br/>
-          <strong>${escapeHtml(toN ? toN.title : '?')}</strong>
-        </div>
-      </div>
-      <div class="field">
-        <label>连线说明文字</label>
-        <input type="text" id="edge_label" value="${escapeHtml(edge.label || '')}" placeholder="如：推导出 / 几何对应 / 关键技巧 / 特例" />
-      </div>
-      <div class="field">
-        <label>连线风格</label>
-        <select id="edge_kind">
-          <option value="concept" ${edge.kind === 'concept' ? 'selected' : ''}>概念引出（琥珀实线）</option>
-          <option value="theorem" ${edge.kind === 'theorem' ? 'selected' : ''}>定理推导（天青实线）</option>
-          <option value="geometry" ${edge.kind === 'geometry' ? 'selected' : ''}>几何直觉（翡翠虚线）</option>
-          <option value="technique" ${edge.kind === 'technique' ? 'selected' : ''}>证明技巧（幽紫虚线）</option>
-          <option value="example" ${edge.kind === 'example' ? 'selected' : ''}>例子反例（珊瑚虚线）</option>
-          <option value="default" ${edge.kind === 'default' ? 'selected' : ''}>普通关联（灰实线）</option>
-        </select>
-      </div>
-      <div class="inspector-actions">
-        ${fromN ? `<button class="btn" onclick="focusNode('${fromN.id}')">跳转起点</button>` : ''}
-        ${toN ? `<button class="btn" onclick="focusNode('${toN.id}')">跳转终点</button>` : ''}
-        <button class="btn btn-danger" onclick="deleteEdge('${edge.id}')">删除连线</button>
-      </div>
-    `;
-    document.getElementById('edge_label').addEventListener('input', e => { edge.label = e.target.value; saveState(); renderEdges(); });
-    document.getElementById('edge_kind').addEventListener('change', e => { edge.kind = e.target.value; saveState(); renderEdges(); });
-    return;
-  }
 
   const node = state.nodes.find(n => n.id === selectedNodeId);
   if (!node) {
-    modeBtn.style.display = 'none';
     titleEl.textContent = '欢迎来到交换代数导图';
     bodyEl.innerHTML = `
       <div class="empty-inspector">
         <div style="font-size:30px; margin-bottom:10px;">✨</div>
-        <div style="color:var(--text); font-weight:600; font-size:14.5px; margin-bottom:8px;">快乐而自由地漫游交换代数！</div>
-        <div>点击画布上任意一张知识卡片，即可优雅阅读其<strong>核心直觉、数学表述、代数↔几何词典、证明思路与例子</strong>，也可以随时切换编辑或写下你的灵感笔记。</div>
+        <div style="color:var(--text); font-weight:600; font-size:14.5px; margin-bottom:8px;">快乐而自由地复习交换代数！</div>
+        <div>点击画布上任意一张知识卡片，即可阅读其<strong>核心直觉、数学表述、代数↔几何词典、证明思路与例子</strong>，打卡掌握度并随时写下你的学习随笔。</div>
         <div style="margin-top:16px; display:flex; gap:7px; justify-content:center; flex-wrap:wrap;">
           <button class="btn btn-geometry" onclick="focusNode('c1_func')">从第一章起航</button>
           <button class="btn btn-theorem" onclick="randomExplore()">🎲 随机抽一张卡</button>
-        </div>
-        <div style="margin-top:14px; font-size:12px; color:var(--text-muted)">
-          小提示：编辑卡片时，用反引号如 <code>\`Spec(B ⊗_A k(P))\`</code> 可自动排版数学上下标与衬线字体！
         </div>
       </div>
     `;
@@ -2291,178 +2127,98 @@ function renderInspector() {
 
   const meta = TYPE_META[node.type] || TYPE_META.concept;
   const chObj = CHAPTERS.find(c => c.id === node.chapter);
-  modeBtn.style.display = 'inline-flex';
-  modeBtn.textContent = inspectorEditMode ? '📖 阅读视图' : '✏️ 编辑卡片';
-  titleEl.textContent = inspectorEditMode ? `编辑 · ${meta.label}` : `${meta.icon} ${meta.label}`;
+  titleEl.textContent = `${meta.icon} ${meta.label}`;
 
-  if (!inspectorEditMode) {
-    // 阅读预览模式
-    const incoming = state.edges.filter(e => e.to === node.id).map(e => ({ edge: e, other: state.nodes.find(x => x.id === e.from) })).filter(x => x.other);
-    const outgoing = state.edges.filter(e => e.from === node.id).map(e => ({ edge: e, other: state.nodes.find(x => x.id === e.to) })).filter(x => x.other);
-    const st = node.status || 'todo';
+  const incoming = state.edges.filter(e => e.to === node.id).map(e => ({ edge: e, other: state.nodes.find(x => x.id === e.from) })).filter(x => x.other);
+  const outgoing = state.edges.filter(e => e.from === node.id).map(e => ({ edge: e, other: state.nodes.find(x => x.id === e.to) })).filter(x => x.other);
+  const st = node.status || 'todo';
 
-    bodyEl.innerHTML = `
-      <div class="reader-meta">
-        <span class="node-tag" style="background:${meta.color}24;color:${meta.color}">${meta.icon} ${meta.label}</span>
-        ${chObj ? `<span class="node-tag" style="background:var(--panel-2);color:var(--text-dim)">${escapeHtml(chObj.label)}</span>` : ''}
-        ${node.ref ? `<span class="node-ref" style="font-size:11.5px">${escapeHtml(node.ref)}</span>` : ''}
-      </div>
-      <h2 class="reader-title">${escapeHtml(node.title)}</h2>
-
-      <div class="mastery-bar">
-        <button class="m-btn ${st === 'todo' ? 'active' : ''}" data-m="todo" onclick="setMastery('${node.id}','todo')">○ 尚未探索</button>
-        <button class="m-btn ${st === 'learning' ? 'active' : ''}" data-m="learning" onclick="setMastery('${node.id}','learning')">◐ 正在理解</button>
-        <button class="m-btn ${st === 'mastered' ? 'active' : ''}" data-m="mastered" onclick="setMastery('${node.id}','mastered')">● 已掌握</button>
-      </div>
-
-      ${node.intuition ? `
-        <div class="card-block b-intuition">
-          <div class="block-label">💡 一句话直觉</div>
-          <div>${fmtRichText(node.intuition)}</div>
-        </div>` : ''}
-
-      ${node.statement ? `
-        <div class="card-block b-statement">
-          <div class="block-label">📐 核心表述与公式</div>
-          <div>${fmtRichText(node.statement)}</div>
-        </div>` : ''}
-
-      ${node.geometry ? `
-        <div class="card-block b-geometry">
-          <div class="block-label">🔭 代数 ↔ 几何直觉</div>
-          <div>${fmtRichText(node.geometry)}</div>
-        </div>` : ''}
-
-      ${node.proof ? `
-        <div class="card-block b-proof">
-          <div class="block-label">⚡ 证明思路 / 关键技巧</div>
-          <div>${fmtRichText(node.proof)}</div>
-        </div>` : ''}
-
-      ${node.example ? `
-        <div class="card-block b-example">
-          <div class="block-label">❖ 经典例子 / 反例 / 避坑</div>
-          <div>${fmtRichText(node.example)}</div>
-        </div>` : ''}
-
-      <div class="card-block" style="margin-bottom:12px">
-        <div class="block-label" style="color:var(--text-dim)">🔗 知识脉络（点击瞬移）</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px">前置依赖 (${incoming.length})：</div>
-        <div class="rel-chips">
-          ${incoming.length ? incoming.map(x => `<span class="rel-chip" onclick="focusNode('${x.other.id}')">← ${escapeHtml(x.other.title)} <span class="rel-edge">${escapeHtml(x.edge.label)}</span></span>`).join('') : '<span style="font-size:11.5px;color:var(--text-muted)">（起点概念）</span>'}
-        </div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px">延伸推进 (${outgoing.length})：</div>
-        <div class="rel-chips">
-          ${outgoing.length ? outgoing.map(x => `<span class="rel-chip" onclick="focusNode('${x.other.id}')">${escapeHtml(x.other.title)} → <span class="rel-edge">${escapeHtml(x.edge.label)}</span></span>`).join('') : '<span style="font-size:11.5px;color:var(--text-muted)">（终点高峰，或按 Tab 自由延伸！）</span>'}
-        </div>
-      </div>
-
-      <div class="field">
-        <label>📝 我的学习随笔（实时自动保存）</label>
-        <textarea id="quick_notes" style="min-height:76px" placeholder="写下你的顿悟、疑问、习题思路或和代数几何的联系...">${escapeHtml(node.notes || '')}</textarea>
-      </div>
-
-      <div class="inspector-actions">
-        <button class="btn btn-concept" onclick="addChildNode('${node.id}', 'concept')">＋ 延伸概念</button>
-        <button class="btn btn-theorem" onclick="addChildNode('${node.id}', 'theorem')">＋ 延伸定理</button>
-        <button class="btn btn-example" onclick="addChildNode('${node.id}', 'example')">＋ 挂例子</button>
-        <button class="btn" onclick="toggleInspectorMode()">✏️ 编辑全文</button>
-      </div>
-    `;
-
-    document.getElementById('quick_notes').addEventListener('input', e => {
-      node.notes = e.target.value;
-      saveState();
-    });
-    return;
-  }
-
-  // 自由编辑模式
-  const chapterOpts = CHAPTERS.map(c => `<option value="${c.id}" ${node.chapter === c.id ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('');
   bodyEl.innerHTML = `
-    <div class="field">
-      <label>卡片标题</label>
-      <input type="text" id="f_title" value="${escapeHtml(node.title || '')}" />
+    <div class="reader-meta">
+      <span class="node-tag" style="background:${meta.color}24;color:${meta.color}">${meta.icon} ${meta.label}</span>
+      ${chObj ? `<span class="node-tag" style="background:var(--panel-2);color:var(--text-dim)">${escapeHtml(chObj.label)}</span>` : ''}
+      ${node.ref ? `<span class="node-ref" style="font-size:11.5px">${escapeHtml(node.ref)}</span>` : ''}
     </div>
-    <div class="field-row">
-      <div class="field">
-        <label>卡片类型</label>
-        <select id="f_type">
-          <option value="concept" ${node.type === 'concept' ? 'selected' : ''}>◆ 核心概念</option>
-          <option value="theorem" ${node.type === 'theorem' ? 'selected' : ''}>★ 核心定理</option>
-          <option value="geometry" ${node.type === 'geometry' ? 'selected' : ''}>◈ 几何直觉</option>
-          <option value="technique" ${node.type === 'technique' ? 'selected' : ''}>⚡ 技巧方法</option>
-          <option value="example" ${node.type === 'example' ? 'selected' : ''}>❖ 例子反例</option>
-        </select>
+    <h2 class="reader-title">${escapeHtml(node.title)}</h2>
+
+    <div class="mastery-bar">
+      <button class="m-btn ${st === 'todo' ? 'active' : ''}" data-m="todo" onclick="setMastery('${node.id}','todo')">○ 尚未探索</button>
+      <button class="m-btn ${st === 'learning' ? 'active' : ''}" data-m="learning" onclick="setMastery('${node.id}','learning')">◐ 正在理解</button>
+      <button class="m-btn ${st === 'mastered' ? 'active' : ''}" data-m="mastered" onclick="setMastery('${node.id}','mastered')">● 已掌握</button>
+    </div>
+
+    ${node.intuition ? `
+      <div class="card-block b-intuition">
+        <div class="block-label">💡 一句话直觉</div>
+        <div>${fmtRichText(node.intuition)}</div>
+      </div>` : ''}
+
+    ${node.statement ? `
+      <div class="card-block b-statement">
+        <div class="block-label">📐 核心表述与公式</div>
+        <div>${fmtRichText(node.statement)}</div>
+      </div>` : ''}
+
+    ${node.geometry ? `
+      <div class="card-block b-geometry">
+        <div class="block-label">🔭 代数 ↔ 几何直觉</div>
+        <div>${fmtRichText(node.geometry)}</div>
+      </div>` : ''}
+
+    ${node.proof ? `
+      <div class="card-block b-proof">
+        <div class="block-label">⚡ 证明思路 / 关键技巧</div>
+        <div>${fmtRichText(node.proof)}</div>
+      </div>` : ''}
+
+    ${node.example ? `
+      <div class="card-block b-example">
+        <div class="block-label">❖ 经典例子 / 反例 / 避坑</div>
+        <div>${fmtRichText(node.example)}</div>
+      </div>` : ''}
+
+    <div class="card-block" style="margin-bottom:12px">
+      <div class="block-label" style="color:var(--text-dim)">🔗 知识脉络（点击瞬移）</div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px">前置依赖 (${incoming.length})：</div>
+      <div class="rel-chips">
+        ${incoming.length ? incoming.map(x => `<span class="rel-chip" onclick="focusNode('${x.other.id}')">← ${escapeHtml(x.other.title)} <span class="rel-edge">${escapeHtml(x.edge.label)}</span></span>`).join('') : '<span style="font-size:11.5px;color:var(--text-muted)">（起点概念）</span>'}
       </div>
-      <div class="field">
-        <label>讲义出处</label>
-        <input type="text" id="f_ref" value="${escapeHtml(node.ref || '')}" placeholder="如：§3.1 引理 3.1.3" />
+      <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px">延伸推进 (${outgoing.length})：</div>
+      <div class="rel-chips">
+        ${outgoing.length ? outgoing.map(x => `<span class="rel-chip" onclick="focusNode('${x.other.id}')">${escapeHtml(x.other.title)} → <span class="rel-edge">${escapeHtml(x.edge.label)}</span></span>`).join('') : '<span style="font-size:11.5px;color:var(--text-muted)">（终章核心高峰）</span>'}
       </div>
     </div>
+
     <div class="field">
-      <label>所属章节</label>
-      <select id="f_chapter">${chapterOpts}</select>
+      <label>📝 我的学习随笔（实时自动保存）</label>
+      <textarea id="quick_notes" style="min-height:84px" placeholder="写下你的顿悟、疑问、习题思路或和代数几何的联系...">${escapeHtml(node.notes || '')}</textarea>
     </div>
-    <div class="field">
-      <label>💡 一句话直觉（用 \`...\` 写数学式）</label>
-      <textarea id="f_intuition" style="min-height:56px">${escapeHtml(node.intuition || '')}</textarea>
-    </div>
-    <div class="field">
-      <label>📐 核心表述与公式</label>
-      <textarea id="f_statement" style="min-height:110px">${escapeHtml(node.statement || '')}</textarea>
-    </div>
-    <div class="field">
-      <label>🔭 代数 ↔ 几何直觉</label>
-      <textarea id="f_geometry" style="min-height:70px">${escapeHtml(node.geometry || '')}</textarea>
-    </div>
-    <div class="field">
-      <label>⚡ 证明思路 / 关键技巧</label>
-      <textarea id="f_proof" style="min-height:66px">${escapeHtml(node.proof || '')}</textarea>
-    </div>
-    <div class="field">
-      <label>❖ 经典例子 / 反例</label>
-      <textarea id="f_example" style="min-height:66px">${escapeHtml(node.example || '')}</textarea>
-    </div>
-    <div class="field">
-      <label>📝 个人学习随笔</label>
-      <textarea id="f_notes" style="min-height:66px">${escapeHtml(node.notes || '')}</textarea>
-    </div>
+
     <div class="inspector-actions">
-      <button class="btn btn-theorem" onclick="toggleInspectorMode()">✓ 完成阅读</button>
-      <button class="btn" onclick="duplicateNode('${node.id}')">复制卡片</button>
-      <button class="btn btn-danger" onclick="deleteNode('${node.id}')">删除卡片</button>
+      <button class="btn btn-theorem" onclick="randomExplore()">🎲 下一张抽卡</button>
+      <button class="btn" onclick="focusNode('${node.id}')">🎯 居中定位</button>
     </div>
   `;
 
-  const bind = (id, prop, fullRefresh = false) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('input', () => {
-      node[prop] = el.value;
-      saveState();
-      renderCanvas();
-      if (currentView === 'list') renderListView();
-    });
-    if (fullRefresh) {
-      el.addEventListener('change', () => {
-        pushUndoSnapshot();
-        node[prop] = el.value;
-        saveState();
-        renderAll();
-      });
+  document.getElementById('quick_notes').addEventListener('input', e => {
+    node.notes = e.target.value;
+    saveState();
+    const cardEl = document.querySelector(`.node[data-id="${node.id}"] .node-header-left`);
+    if (cardEl) {
+      let badge = cardEl.querySelector('.node-note-badge');
+      if (node.notes.trim()) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'node-note-badge';
+          badge.title = '已有随笔';
+          badge.textContent = '📝';
+          cardEl.appendChild(badge);
+        }
+      } else if (badge) {
+        badge.remove();
+      }
     }
-  };
-  bind('f_title', 'title');
-  bind('f_type', 'type', true);
-  bind('f_ref', 'ref');
-  bind('f_chapter', 'chapter', true);
-  bind('f_intuition', 'intuition');
-  bind('f_statement', 'statement');
-  bind('f_geometry', 'geometry');
-  bind('f_proof', 'proof');
-  bind('f_example', 'example');
-  bind('f_notes', 'notes');
+  });
 }
 
 // ==================== 章节知识图鉴视图 ====================
@@ -2599,7 +2355,7 @@ function importJSON(e) {
       if (!Array.isArray(obj.nodes) || !Array.isArray(obj.edges)) throw new Error('格式无效');
       pushUndoSnapshot();
       state = obj;
-      document.getElementById('projectTitle').value = state.title || '交换代数知识导图';
+      document.getElementById('projectTitle').textContent = state.title || '交换代数与代数几何 · 知识导图';
       selectedNodeId = null;
       selectedEdgeId = null;
       saveState();
@@ -2617,7 +2373,7 @@ function importJSON(e) {
 function loadTemplateData() {
   pushUndoSnapshot();
   state = getDefaultData();
-  document.getElementById('projectTitle').value = state.title;
+  document.getElementById('projectTitle').textContent = state.title;
   selectedNodeId = 'c1_func';
   selectedEdgeId = null;
   activeFilter = 'all';
@@ -2640,26 +2396,6 @@ function resetMasteryOnly() {
   showToast('已重置全部学习打卡进度');
 }
 
-function clearToBlank() {
-  pushUndoSnapshot();
-  state = {
-    title: '我的交换代数与代数几何探索',
-    nodes: [createNodeObj('geometry', 160, 140, 'ch1')],
-    edges: []
-  };
-  state.nodes[0].title = '环 A ↔ 空间 Spec A';
-  state.nodes[0].intuition = '一切的起点：把交换环看作空间上的函数环！';
-  selectedNodeId = state.nodes[0].id;
-  selectedEdgeId = null;
-  inspectorEditMode = true;
-  document.getElementById('projectTitle').value = state.title;
-  closeModal('resetModal');
-  saveState();
-  renderAll();
-  fitView();
-  showToast('已新建空白探索画布');
-}
-
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
@@ -2671,78 +2407,162 @@ function renderAll() {
   updateProgress();
 }
 
-// ==================== 画布交互事件 ====================
+// ==================== 画布交互事件（完整支持平板触控单指平移 / 双指缩放 / 拖拽卡片 + 鼠标） ====================
+const activePointers = new Map();
+let panPointerId = null;
+let panMoved = false;
+let panDownPos = { x: 0, y: 0 };
+let pinchState = null;
+
+function getPinchMetrics() {
+  const pts = [...activePointers.values()];
+  if (pts.length < 2) return null;
+  const dx = pts[1].x - pts[0].x;
+  const dy = pts[1].y - pts[0].y;
+  return {
+    dist: Math.hypot(dx, dy) || 1,
+    cx: (pts[0].x + pts[1].x) / 2,
+    cy: (pts[0].y + pts[1].y) / 2
+  };
+}
+
+function startPinch() {
+  const m = getPinchMetrics();
+  if (!m) return;
+  const rect = document.getElementById('viewport').getBoundingClientRect();
+  if (dragNode) {
+    if (dragNode.el) dragNode.el.classList.remove('dragging');
+    if (dragNode.moved) saveState();
+    dragNode = null;
+  }
+  isPanning = false;
+  panPointerId = null;
+  document.getElementById('viewport').classList.remove('panning');
+  pinchState = {
+    dist: m.dist,
+    scale: cam.scale,
+    worldX: (m.cx - rect.left - cam.x) / cam.scale,
+    worldY: (m.cy - rect.top - cam.y) / cam.scale
+  };
+}
+
 function bindCanvasEvents() {
   const vp = document.getElementById('viewport');
 
-  vp.addEventListener('mousedown', e => {
-    if (e.target.closest('.left-dock') || e.target.closest('.bottom-dock')) return;
-    if (e.button !== 0) return;
-    isPanning = true;
-    panStart = { x: e.clientX - cam.x, y: e.clientY - cam.y };
-    vp.classList.add('panning');
-    selectedNodeId = null;
-    selectedEdgeId = null;
-    renderCanvas();
-    renderInspector();
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('.left-dock') || e.target.closest('.bottom-dock') || e.target.closest('.node')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { vp.setPointerCapture(e.pointerId); } catch (_) {}
+
+    if (activePointers.size === 2) {
+      startPinch();
+      return;
+    }
+    if (activePointers.size === 1) {
+      isPanning = true;
+      panPointerId = e.pointerId;
+      panMoved = false;
+      panDownPos = { x: e.clientX, y: e.clientY };
+      panStart = { x: e.clientX - cam.x, y: e.clientY - cam.y };
+      vp.classList.add('panning');
+    }
   });
 
-  vp.addEventListener('dblclick', e => {
-    if (e.target.closest('.node') || e.target.closest('.left-dock') || e.target.closest('.bottom-dock')) return;
-    pushUndoSnapshot();
-    const pt = screenToWorld(e.clientX, e.clientY);
-    const ch = activeChapter !== 'all' ? activeChapter : 'ch1';
-    const node = createNodeObj('concept', pt.x - 138, pt.y - 50, ch);
-    state.nodes.push(node);
-    selectedNodeId = node.id;
-    selectedEdgeId = null;
-    inspectorEditMode = true;
-    document.getElementById('inspector').classList.remove('collapsed');
-    saveState();
-    renderAll();
-    showToast('双击新建知识卡片');
-  });
+  window.addEventListener('pointermove', e => {
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
 
-  window.addEventListener('mousemove', e => {
-    if (isPanning) {
+    if (pinchState && activePointers.size >= 2) {
+      const m = getPinchMetrics();
+      if (!m) return;
+      const rect = vp.getBoundingClientRect();
+      const newScale = Math.min(2.2, Math.max(0.22, pinchState.scale * (m.dist / pinchState.dist)));
+      cam.scale = newScale;
+      cam.x = (m.cx - rect.left) - pinchState.worldX * newScale;
+      cam.y = (m.cy - rect.top) - pinchState.worldY * newScale;
+      applyCamera();
+      return;
+    }
+
+    if (isPanning && e.pointerId === panPointerId) {
+      const dist = Math.hypot(e.clientX - panDownPos.x, e.clientY - panDownPos.y);
+      if (dist > 4) panMoved = true;
       cam.x = e.clientX - panStart.x;
       cam.y = e.clientY - panStart.y;
       applyCamera();
-    } else if (dragNode) {
+      return;
+    }
+
+    if (dragNode && e.pointerId === dragNode.pointerId) {
+      const dist = Math.hypot(e.clientX - dragNode.startX, e.clientY - dragNode.startY);
+      if (!dragNode.moved && dist < 5) return;
       const n = state.nodes.find(x => x.id === dragNode.id);
       if (n) {
-        if (!dragNode.moved) { pushUndoSnapshot(); dragNode.moved = true; }
+        if (!dragNode.moved) {
+          pushUndoSnapshot();
+          dragNode.moved = true;
+          if (dragNode.el) dragNode.el.classList.add('dragging');
+        }
         const pt = screenToWorld(e.clientX, e.clientY);
         n.x = Math.round(pt.x - dragOffset.x);
         n.y = Math.round(pt.y - dragOffset.y);
-        const el = document.querySelector(`.node[data-id="${n.id}"]`);
+        const el = dragNode.el || document.querySelector(`.node[data-id="${n.id}"]`);
         if (el) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; }
         renderEdges();
         renderLanes();
       }
-    } else if (connecting) {
-      const pt = screenToWorld(e.clientX, e.clientY);
-      connecting.mouseX = pt.x;
-      connecting.mouseY = pt.y;
-      renderEdges();
     }
   });
 
-  window.addEventListener('mouseup', () => {
-    if (isPanning) {
-      isPanning = false;
-      vp.classList.remove('panning');
+  function onPointerEnd(e) {
+    activePointers.delete(e.pointerId);
+
+    if (pinchState && activePointers.size < 2) {
+      pinchState = null;
+      if (activePointers.size === 1) {
+        const [remId, pt] = [...activePointers.entries()][0];
+        isPanning = true;
+        panPointerId = remId;
+        panMoved = true;
+        panStart = { x: pt.x - cam.x, y: pt.y - cam.y };
+        vp.classList.add('panning');
+      }
     }
-    if (dragNode) {
-      if (dragNode.moved) saveState();
+
+    if (isPanning && e.pointerId === panPointerId) {
+      const wasTap = !panMoved && e.type === 'pointerup';
+      isPanning = false;
+      panPointerId = null;
+      vp.classList.remove('panning');
+      if (wasTap) {
+        selectNodeInPlace(null, false);
+      }
+    }
+
+    if (dragNode && e.pointerId === dragNode.pointerId) {
+      if (dragNode.el) dragNode.el.classList.remove('dragging');
+      if (dragNode.moved) {
+        saveState();
+      } else if (e.type === 'pointerup') {
+        selectNodeInPlace(dragNode.id, true);
+      }
       dragNode = null;
     }
-    if (connecting) {
-      connecting = null;
-      vp.classList.remove('connecting');
-      renderEdges();
+  }
+
+  window.addEventListener('pointerup', onPointerEnd);
+  window.addEventListener('pointercancel', onPointerEnd);
+
+  // Prevent iOS Safari / tablet browser native scroll or pinch-zoom from hijacking canvas drag
+  vp.addEventListener('touchmove', e => {
+    if (!e.target.closest('.left-dock') && !e.target.closest('.bottom-dock')) {
+      e.preventDefault();
     }
-  });
+  }, { passive: false });
+  vp.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+  vp.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
 
   vp.addEventListener('wheel', e => {
     if (e.target.closest('.left-dock')) return;
@@ -2751,11 +2571,6 @@ function bindCanvasEvents() {
     zoomBy(delta, e.clientX, e.clientY);
   }, { passive: false });
 
-  document.getElementById('projectTitle').addEventListener('input', e => {
-    state.title = e.target.value;
-    saveState();
-  });
-
   window.addEventListener('keydown', e => {
     const tag = (e.target && e.target.tagName) || '';
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -2763,12 +2578,6 @@ function bindCanvasEvents() {
       if (!typing) { e.preventDefault(); undo(); }
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
       if (!typing) { e.preventDefault(); redo(); }
-    } else if (!typing && e.key === 'Tab' && selectedNodeId) {
-      e.preventDefault();
-      addChildNode(selectedNodeId, 'concept');
-    } else if (!typing && (e.key === 'Delete' || e.key === 'Backspace')) {
-      if (selectedNodeId) { e.preventDefault(); deleteNode(selectedNodeId); }
-      else if (selectedEdgeId) { e.preventDefault(); deleteEdge(selectedEdgeId); }
     }
   });
 }
@@ -2776,10 +2585,13 @@ function bindCanvasEvents() {
 // ==================== 启动初始化 ====================
 initTheme();
 state = loadState();
-document.getElementById('projectTitle').value = state.title || '交换代数与代数几何 · 知识导图';
+document.getElementById('projectTitle').textContent = state.title || '交换代数与代数几何 · 知识导图';
 initControls();
 bindCanvasEvents();
 selectedNodeId = state.nodes[0] ? state.nodes[0].id : null;
+if (window.innerWidth < 960) {
+  document.getElementById('inspector').classList.add('collapsed');
+}
 renderAll();
 // 首次进入聚焦第 1~3 章舒适视野，方便立即轻松阅读，同时可随时缩放到全书全景
 setTimeout(() => {
