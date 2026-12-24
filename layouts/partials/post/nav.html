@@ -1,0 +1,41 @@
+{{- if or .PrevInSection .NextInSection -}}
+  <nav id="article-nav" aria-label="Article navigation">
+    {{- if .PrevInSection -}}
+      <div class="article-nav-link-wrap left">
+        {{- $pCover := "" -}}
+        {{- if and .PrevInSection.Params.cover (not (strings.HasPrefix .PrevInSection.Params.cover "rgb")) -}}
+          {{- $pCover = .PrevInSection.Params.cover | relURL -}}
+        {{- else -}}
+          {{- $pCover = (partial "helpers/randomCover.html" . | default .Site.Params.banner) | relURL -}}
+        {{- end -}}
+        <img src="{{ $pCover }}" loading="lazy" decoding="async" alt="{{ .PrevInSection.Title }}" class="rana-nav-img" />
+        {{- if .PrevInSection.Params.link -}}
+          <a href="{{ .PrevInSection.Params.link }}" target="_blank" rel="noopener nofollow noreferrer" aria-label="{{ i18n "newer" }}: {{ .PrevInSection.Title }}" title="{{ i18n "newer" }}: {{ .PrevInSection.Title }}"></a>
+        {{- else -}}
+          <a href="{{ .PrevInSection.Permalink | relURL }}" aria-label="{{ i18n "newer" }}: {{ .PrevInSection.Title }}" title="{{ i18n "newer" }}: {{ .PrevInSection.Title }}"></a>
+        {{- end -}}
+        <div class="article-nav-caption">{{ i18n "newer" }}</div>
+        <h3 class="article-nav-title">{{ .PrevInSection.Title | default "(no title)" }}</h3>
+      </div>
+    {{- end -}}
+
+    {{- if .NextInSection -}}
+      <div class="article-nav-link-wrap right">
+        {{- $nCover := "" -}}
+        {{- if and .NextInSection.Params.cover (not (strings.HasPrefix .NextInSection.Params.cover "rgb")) -}}
+          {{- $nCover = .NextInSection.Params.cover | relURL -}}
+        {{- else -}}
+          {{- $nCover = (partial "helpers/randomCover.html" . | default .Site.Params.banner) | relURL -}}
+        {{- end -}}
+        <img src="{{ $nCover }}" loading="lazy" decoding="async" alt="{{ .NextInSection.Title }}" class="rana-nav-img" />
+        {{- if .NextInSection.Params.link -}}
+          <a href="{{ .NextInSection.Params.link }}" target="_blank" rel="noopener nofollow noreferrer" aria-label="{{ i18n "older" }}: {{ .NextInSection.Title }}" title="{{ i18n "older" }}: {{ .NextInSection.Title }}"></a>
+        {{- else -}}
+          <a href="{{ .NextInSection.Permalink | relURL }}" aria-label="{{ i18n "older" }}: {{ .NextInSection.Title }}" title="{{ i18n "older" }}: {{ .NextInSection.Title }}"></a>
+        {{- end -}}
+        <div class="article-nav-caption">{{ i18n "older" }}</div>
+        <h3 class="article-nav-title">{{ .NextInSection.Title | default "(no title)" }}</h3>
+      </div>
+    {{- end -}}
+  </nav>
+{{- end -}}

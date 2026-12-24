@@ -1,185 +1,329 @@
+/*
+ * Rana Blog UX Layer:
+ * 1) 精准文章目录跳转与高亮（绝不修改地址栏 URL，绝不被主题原生脚本干扰）
+ * 2) 站内链接悬停/触碰预取（点击归档、关于、文章近乎瞬切）
+ * 3) 顶部导航当前页高亮
+ */
 (function () {
-  function showTocOnly() {
-    var sidebar = document.getElementById('sidebar');
-    if (!sidebar || !sidebar.querySelector('.sidebar-toc-sidebar')) return;
-    sidebar.querySelectorAll('.sidebar-common-sidebar, .sidebar-btn-wrapper').forEach(function (el) {
-      el.style.display = 'none';
-    });
-    sidebar.querySelectorAll('.sidebar-toc-sidebar').forEach(function (el) {
-      el.classList.remove('hidden');
-      el.style.display = 'flex';
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', showTocOnly);
-  } else {
-    showTocOnly();
-  }
-  document.addEventListener('pjax:complete', showTocOnly);
-})();
+  "use strict";
 
+  var HEADER_OFFSET = 84; // 避开 60px 顶部导航栏 + 24px 舒适视觉留白
+  var lockTargetId = null;
+  var lockReleaseTimer = null;
+  var pinTimers = [];
+  var spyRaf = 0;
 
-/* Fix Reimu TOC / heading anchor jump:
-   - do not horizontally center article content
-   - put target heading near the top instead of the middle
-*/
-(function () {
-  var OFFSET = 55; // 数字越大，小标题离页面顶部越远；数字越小，越靠上
-
+  /* ---------- 1. 工具函数 ---------- */
   function decodeHash(hash) {
     if (!hash || hash === "#") return "";
-    var id = hash.slice(1);
+    var raw = hash.charAt(0) === "#" ? hash.slice(1) : hash;
     try {
-      id = decodeURIComponent(id);
-    } catch (e) {}
-    return id;
+      return decodeURIComponent(raw);
+    } catch (_) {
+      return raw;
+    }
   }
 
-  function scrollToHeading(hash, updateUrl) {
-    var id = decodeHash(hash);
-    if (!id) return;
+  function clearPins() {
+    pinTimers.forEach(function (t) { clearTimeout(t); });
+    pinTimers = [];
+  }
 
+  function releaseLock() {
+    clearPins();
+    if (lockReleaseTimer) {
+      clearTimeout(lockReleaseTimer);
+      lockReleaseTimer = null;
+    }
+    lockTargetId = null;
+  }
+
+  // 用户一旦主动滚动/触摸/按键，立即释放二次校准与高亮锁，绝不抢滚动条
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (ev) {
+    window.addEventListener(ev, function (e) {
+      // 点击目录本身不立即清锁
+      if (e.target && e.target.closest && e.target.closest(".sidebar-toc-wrapper, .header-anchor")) return;
+      if (pinTimers.length || lockTargetId) {
+        releaseLock();
+        scheduleSpy();
+      }
+    }, { passive: true });
+  });
+
+  /* ---------- 2. 侧栏仅展示文章目录 + 顶部导航当前态 ---------- */
+  function showTocOnly() {
+    var sidebar = document.getElementById("sidebar");
+    if (sidebar && sidebar.querySelector(".sidebar-toc-sidebar")) {
+      sidebar.querySelectorAll(".sidebar-common-sidebar, .sidebar-btn-wrapper").forEach(function (el) {
+        el.style.display = "none";
+      });
+      sidebar.querySelectorAll(".sidebar-toc-sidebar").forEach(function (el) {
+        el.classList.remove("hidden");
+        el.style.display = "flex";
+      });
+    }
+    highlightTopNav();
+  }
+
+  function normalizePath(p) {
+    return (p || "/").replace(/index\.html$/, "").replace(/\/+$/, "") || "/";
+  }
+
+  function highlightTopNav() {
+    var cur = normalizePath(window.location.pathname);
+    document.querySelectorAll("#main-nav .main-nav-link-wrap").forEach(function (a) {
+      try {
+        var linkPath = normalizePath(new URL(a.href, window.location.origin).pathname);
+        a.classList.toggle("rana-nav-active", linkPath === cur);
+      } catch (_) {}
+    });
+  }
+
+  /* ---------- 3. 目录高亮与自动跟随 ---------- */
+  function getTocLinks() {
+    return Array.prototype.slice.call(
+      document.querySelectorAll('#sidebar .sidebar-toc-wrapper a[href^="#"], #mobile-nav .sidebar-toc-wrapper a[href^="#"]')
+    );
+  }
+
+  function getHeadings() {
+    var article = document.querySelector(".article-entry");
+    if (!article) return [];
+    return Array.prototype.slice.call(
+      article.querySelectorAll("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]")
+    );
+  }
+
+  function setActiveToc(activeId, scrollSidebar) {
+    if (!activeId) return;
+    var links = getTocLinks();
+    if (!links.length) return;
+
+    var activeDesktopLi = null;
+
+    links.forEach(function (link) {
+      var li = link.parentElement;
+      if (!li) return;
+      li.classList.remove("active", "current");
+    });
+
+    links.forEach(function (link) {
+      var hrefId = decodeHash(link.getAttribute("href"));
+      if (hrefId === activeId) {
+        var li = link.parentElement;
+        if (!li) return;
+        li.classList.add("active", "current");
+        // 同步高亮祖先 li，方便嵌套层级清晰可见
+        var p = li.parentElement;
+        while (p && !p.classList.contains("sidebar-toc-wrapper")) {
+          if (p.tagName === "LI") p.classList.add("active");
+          p = p.parentElement;
+        }
+        if (link.closest("#sidebar")) activeDesktopLi = li;
+      }
+    });
+
+    // 自动滚动左侧目录容器，使当前高亮项始终处于可视区域
+    if (scrollSidebar && activeDesktopLi) {
+      var wrapper = document.querySelector("#sidebar .sidebar-toc-wrapper");
+      if (wrapper && wrapper.scrollHeight > wrapper.clientHeight + 8) {
+        var wRect = wrapper.getBoundingClientRect();
+        var lRect = activeDesktopLi.getBoundingClientRect();
+        if (lRect.top < wRect.top + 36 || lRect.bottom > wRect.bottom - 36) {
+          var nextTop = wrapper.scrollTop + (lRect.top - wRect.top) - wrapper.clientHeight * 0.4;
+          wrapper.scrollTo({ top: Math.max(0, nextTop), behavior: "smooth" });
+        }
+      }
+    }
+  }
+
+  function computeActiveHeading() {
+    if (lockTargetId) {
+      setActiveToc(lockTargetId, false);
+      return;
+    }
+    var headings = getHeadings();
+    if (!headings.length) return;
+
+    // 当滚动到页面最底部时，高亮最后一个小节
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
+    var active = headings[0];
+    if (atBottom) {
+      active = headings[headings.length - 1];
+    } else {
+      var threshold = HEADER_OFFSET + 20;
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].getBoundingClientRect().top <= threshold) {
+          active = headings[i];
+        } else {
+          break;
+        }
+      }
+    }
+    if (active && active.id) {
+      setActiveToc(active.id, true);
+    }
+  }
+
+  function scheduleSpy() {
+    if (spyRaf) return;
+    spyRaf = requestAnimationFrame(function () {
+      spyRaf = 0;
+      computeActiveHeading();
+    });
+  }
+
+  /* ---------- 4. 精准滚动到标题（绝不污染地址栏 URL） ---------- */
+  function flashHeading(el) {
+    el.classList.remove("rana-heading-flash");
+    void el.offsetWidth;
+    el.classList.add("rana-heading-flash");
+    setTimeout(function () { el.classList.remove("rana-heading-flash"); }, 1000);
+  }
+
+  function instantScrollToY(y) {
+    var htmlEl = document.documentElement;
+    var prev = htmlEl.style.scrollBehavior;
+    htmlEl.style.scrollBehavior = "auto";
+    window.scrollTo(0, Math.max(0, Math.round(y)));
+    htmlEl.style.scrollBehavior = prev;
+  }
+
+  function scrollToHeadingById(id) {
+    if (!id) return;
     var target = document.getElementById(id);
     if (!target) return;
 
-    var top = target.getBoundingClientRect().top + window.pageYOffset - OFFSET;
+    releaseLock();
+    lockTargetId = id;
+    setActiveToc(id, true);
 
-    window.scrollTo({
-      top: Math.max(top, 0),
-      left: 0,
-      behavior: "smooth"
-    });
-
-    // 更新地址栏里的 #xxx，但不触发浏览器默认跳转
-    if (updateUrl && window.history && window.history.pushState) {
-      history.pushState(null, "", hash);
-    }
-  }
-
-  document.addEventListener(
-    "click",
-    function (event) {
-      var link = event.target.closest(
-        '#sidebar .sidebar-toc-wrapper a[href^="#"], .article-entry .header-anchor[href^="#"]'
-      );
-
-      if (!link) return;
-
-      var hash = link.getAttribute("href");
-      if (!hash || hash === "#") return;
-
-      event.preventDefault();
-      event.stopImmediatePropagation();
-
-      scrollToHeading(hash, true);
-    },
-    true
-  );
-
-  // 如果直接打开带 # 的链接，也修正跳转位置
-  window.addEventListener("load", function () {
-    if (window.location.hash) {
-      setTimeout(function () {
-        scrollToHeading(window.location.hash, false);
-      }, 120);
-    }
-  });
-
-  document.addEventListener("pjax:complete", function () {
-    if (window.location.hash) {
-      setTimeout(function () {
-        scrollToHeading(window.location.hash, false);
-      }, 120);
-    }
-  });
-})();
-
-/* 
- * 终极修复版：同步阅读位置与左侧目录高亮 (Scroll Spy)
- * 解决短小节跳跃、提前半页切换，以及防御主题原生脚本的干扰
- */
-(function() {
-  // 【核心修改1】阈值必须和 CSS 中的 OFFSET (55px) 高度匹配！
-  // 设置为 65，意味着标题滚动到距离顶部 65px 以内时，才会切换目录。
-  // 这样严格保证了只有真正贴近顶部的标题才会被判定为“当前阅读”。
-  var THRESHOLD = 65; 
-  
-  var scrollSpyTimeout = null;
-  var clickedTargetId = null; // 记录当前点击的 ID，用于强制锁定
-  var tocLinks = document.querySelectorAll('#sidebar .sidebar-toc-wrapper a');
-
-  function decodeHash(hash) {
-    if (!hash || hash === "#") return "";
-    var id = hash.slice(1);
-    try { id = decodeURIComponent(id); } catch (e) {}
-    return id;
-  }
-
-  // 统一更新样式的公共函数
-  function updateStyles(activeId) {
-    if (!activeId) return;
-    tocLinks.forEach(function(link) {
-      var hrefId = decodeHash(link.getAttribute('href'));
-      var li = link.parentElement;
-      if (hrefId === activeId) {
-        li.classList.add('active', 'current');
-      } else {
-        li.classList.remove('active', 'current');
+    var alignNow = function () {
+      if (lockTargetId !== id) return;
+      var curTop = target.getBoundingClientRect().top;
+      if (Math.abs(curTop - HEADER_OFFSET) > 2) {
+        instantScrollToY(window.scrollY + curTop - HEADER_OFFSET);
       }
+      setActiveToc(id, false);
+    };
+
+    instantScrollToY(window.scrollY + target.getBoundingClientRect().top - HEADER_OFFSET);
+    requestAnimationFrame(alignNow);
+
+    // 二次校准：应对 KaTeX 公式或图片延迟布局导致的微小偏移（用户手动滚动时自动取消）
+    pinTimers = [60, 180, 340].map(function (ms) {
+      return setTimeout(alignNow, ms);
     });
+
+    lockReleaseTimer = setTimeout(function () {
+      lockTargetId = null;
+      lockReleaseTimer = null;
+      computeActiveHeading();
+    }, 420);
+
+    flashHeading(target);
   }
 
-  // 1. 拦截点击事件，开启强力状态锁
-  tocLinks.forEach(function(link) {
-    link.addEventListener('click', function(e) {
-      var hash = this.getAttribute('href');
-      clickedTargetId = decodeHash(hash);
-      
-      // 立即更新样式
-      updateStyles(clickedTargetId);
+  // 捕获阶段唯一接管所有目录和标题锚点点击，彻底屏蔽主题原生的 block:"center" 跳转与 URL 改写
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest(
+      '#sidebar .sidebar-toc-wrapper a[href^="#"], #mobile-nav .sidebar-toc-wrapper a[href^="#"], .article-entry a.header-anchor[href^="#"]'
+    );
+    if (!link) return;
 
-      // 【核心修改2】强力锁定机制：
-      // 每 50ms 强制重写一次样式，持续覆盖主题自带脚本在滚动期间的乱切行为
-      var lockInterval = setInterval(function() {
-        updateStyles(clickedTargetId);
-      }, 50);
+    var hash = link.getAttribute("href");
+    var id = decodeHash(hash);
+    if (!id) return;
 
-      // 900ms 后（确保 CSS 平滑滚动彻底结束），解除锁定并清理定时器
-      clearTimeout(scrollSpyTimeout);
-      scrollSpyTimeout = setTimeout(function() {
-        clearInterval(lockInterval);
-        clickedTargetId = null;
-        updateActiveHeading(); // 滚动结束后主动校准一次最新位置
-      }, 900);
-    });
-  });
+    event.preventDefault();
+    event.stopImmediatePropagation();
 
-  // 2. 核心：计算当前应该高亮哪个标题
-  function updateActiveHeading() {
-    // 如果处于点击滚动锁定状态，强制跳过计算，保护锁定的目标
-    if (clickedTargetId) return; 
-
-    var headings = Array.from(document.querySelectorAll('.article-entry h1, .article-entry h2, .article-entry h3, .article-entry h4, .article-entry h5, .article-entry h6'));
-    if (!headings.length || !tocLinks.length) return;
-
-    var activeHeading = headings[0];
-    
-    // 从上往下遍历，寻找最后一个顶在屏幕上方的标题
-    for (var i = 0; i < headings.length; i++) {
-      var rect = headings[i].getBoundingClientRect();
-      if (rect.top <= THRESHOLD) {
-        activeHeading = headings[i];
-      } else {
-        break; 
-      }
+    // 若在移动端抽屉目录内点击，先收起抽屉
+    if (link.closest("#mobile-nav") && document.body.classList.contains("mobile-nav-on")) {
+      document.body.classList.remove("mobile-nav-on");
+      var mask = document.getElementById("mask");
+      if (mask) mask.classList.add("hide");
     }
 
-    var activeId = activeHeading.getAttribute('id');
-    updateStyles(activeId);
+    scrollToHeadingById(id, true);
+  }, true);
+
+  // 若用户通过外链自带 #hash 进入页面，做一次精准定位后不污染历史栈
+  function handleInitialHash() {
+    if (!window.location.hash) return;
+    var id = decodeHash(window.location.hash);
+    if (id && document.getElementById(id)) {
+      setTimeout(function () { scrollToHeadingById(id, false); }, 100);
+    }
   }
 
-  // 监听滚动与页面加载
-  window.addEventListener('scroll', updateActiveHeading, { passive: true });
-  window.addEventListener('load', updateActiveHeading);
-  document.addEventListener('pjax:complete', updateActiveHeading);
+  /* ---------- 5. 站内链接悬停/触碰预取（显著消除切页延迟） ---------- */
+  var prefetched = new Set();
+  function prefetchUrl(href) {
+    if (!href || prefetched.has(href)) return;
+    try {
+      var u = new URL(href, window.location.origin);
+      if (u.origin !== window.location.origin) return;
+      if (u.pathname === window.location.pathname) return;
+      // 跳过独立大体积速学静态页与 PDF，避免浪费流量
+      if (/\/pages\/|\.pdf$/i.test(u.pathname)) return;
+      prefetched.add(href);
+      var l = document.createElement("link");
+      l.rel = "prefetch";
+      l.as = "document";
+      l.href = u.href;
+      document.head.appendChild(l);
+    } catch (_) {}
+  }
+
+  function onLinkIntent(e) {
+    var a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    if (a.target === "_blank") return;
+    var raw = a.getAttribute("href");
+    if (!raw || raw.charAt(0) === "#" || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+    prefetchUrl(a.href);
+  }
+  document.addEventListener("mouseover", onLinkIntent, { passive: true });
+  document.addEventListener("touchstart", onLinkIntent, { passive: true });
+  document.addEventListener("focusin", onLinkIntent, { passive: true });
+
+  // 空闲时顺手预取顶部导航的三个核心入口（首页 / 归档 / 关于）
+  function prefetchCoreNav() {
+    document.querySelectorAll("#main-nav a[href]").forEach(function (a) {
+      prefetchUrl(a.href);
+    });
+  }
+
+  /* ---------- 6. 图片兜底加载与初始化 ---------- */
+  function hydrateLazyImgs() {
+    document.querySelectorAll("img[data-src]:not([src])").forEach(function (img) {
+      img.src = img.getAttribute("data-src");
+      img.classList.add("lazyloaded");
+    });
+  }
+
+  function initAll() {
+    hydrateLazyImgs();
+    showTocOnly();
+    computeActiveHeading();
+    setTimeout(computeActiveHeading, 180);
+    handleInitialHash();
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(prefetchCoreNav, { timeout: 1200 });
+    } else {
+      setTimeout(prefetchCoreNav, 400);
+    }
+  }
+
+  window.addEventListener("scroll", scheduleSpy, { passive: true });
+  window.addEventListener("resize", scheduleSpy, { passive: true });
+  document.addEventListener("rana:math-rendered", scheduleSpy);
+  document.addEventListener("pjax:complete", initAll);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAll, { once: true });
+  } else {
+    initAll();
+  }
 })();

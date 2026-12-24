@@ -1,0 +1,103 @@
+<meta charset="utf-8" />
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, shrink-to-fit=no"
+/>
+{{- partial "head/init.html" . -}}
+{{- $title := .Title -}}
+{{- if .IsHome -}}
+  {{- $title = site.Title -}}
+{{- else if eq .Type "archives" -}}
+  {{- $title = printf "%s | %s" (i18n "archive_a") .Site.Params.author -}}
+{{- else if eq .Type "tags" -}}
+  {{- if eq .Title "Tags" -}}
+    {{- $title = printf "%s | %s" (i18n "tag") .Site.Params.author -}}
+  {{- else -}}
+    {{- $title = printf "%s | %s" .Title .Site.Params.author -}}
+  {{- end -}}
+{{- else if eq .Type "categories" -}}
+  {{- if eq .Title "Categories" -}}
+    {{- $title = printf "%s | %s" (i18n "category") .Site.Params.author -}}
+  {{- else -}}
+    {{- $title = printf "%s | %s" .Title .Site.Params.author -}}
+  {{- end -}}
+{{- else if .Title -}}
+  {{- $title = printf "%s | %s" .Title .Site.Params.author -}}
+{{- end -}}
+<title>{{ $title | safeHTML }}</title>
+<meta name="description" content="{{ .Params.description | default .Site.Params.description | safeHTML }}"/>
+{{- $keywords := default .Site.Params.keywords .Params.keywords -}}
+{{- with $keywords }}
+  {{- if reflect.IsSlice . }}
+    <meta name="keywords" content="{{ delimit . ", " }}" />
+  {{- else }}
+    <meta name="keywords" content="{{ . }}" />
+  {{- end }}
+{{- end }}
+{{- $site := .Site -}}
+{{- partialCached "head/analytics.html" . -}}
+{{- partialCached "head/config.html" . -}}
+
+{{- if .Site.Params.custom_font.enable -}}
+  {{- partialCached "helpers/vendorFont.html" . -}}
+{{- end -}}
+
+{{- if .Site.Params.font.enable -}}
+  {{- partialCached "helpers/vendorGoogleFont.html" . -}}
+{{- end -}}
+
+{{- $css := hugo.Data.vendor.css -}}
+<!-- icon -->
+{{- if .Site.Params.icon_font -}}
+  <link rel="preconnect" href="//at.alicdn.com" crossorigin />
+  <link
+    rel="preload"
+    href="//at.alicdn.com/t/c/font_{{ .Site.Params.icon_font }}.woff2"
+    as="font"
+    type="font/woff2"
+    crossorigin="anonymous"
+  />
+{{- else -}}
+  {{- range $css.fontawesome.high_priority -}}
+    {{- partial "helpers/cdnCss.html" (dict "item" . "ctx" $) -}}
+  {{- end -}}
+  {{- range $css.fontawesome.low_priority -}}
+    {{- partial "helpers/cdnCss.html" (dict "item" . "ctx" $ "async" true) -}}
+  {{- end -}}
+{{- end -}}
+
+<!-- open-graph -->
+{{- if .Site.Params.open_graph.enable -}}
+  {{- $openGraphOptions := .Site.Params.open_graph.options -}}
+  {{- $ogImage := "" -}}
+  {{- if and .Params.cover (not (strings.HasPrefix .Params.cover "rgb")) -}}
+    {{- $ogImage = .Params.cover | absURL -}}
+  {{- else if and .Params.banner (not (strings.HasPrefix .Params.banner "rgb")) -}}
+    {{- $ogImage = .Params.banner | absURL -}}
+  {{- else -}}
+    {{- $ogImage = .Site.Params.banner | absURL -}}
+  {{- end -}}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{ $title | safeHTML }}" />
+  <meta property="og:description" content="{{ .Params.description | default .Site.Params.description | safeHTML }}" />
+  <meta property="og:url" content="{{ .Permalink }}" />
+  <meta property="og:site_name" content="{{ .Site.Params.title | default .Site.Title | safeHTML }}" />
+  <meta property="og:image" content="{{ $ogImage }}" />
+  <meta name="twitter:card" content="{{ $openGraphOptions.twitter_card | default "summary" }}" />
+{{- end -}}
+
+<!-- favicon -->
+<link rel="shortcut icon" href="{{ "favicon.ico" | relURL }}">
+{{- partial "helpers/scss.html" (dict "source" "css/main.scss" "temp" "main.scss" "target" "css/main.css" "ctx" .) -}}
+
+{{- $isArticle := in .Site.Params.mainSections .Type -}}
+<!-- 仅在含数学公式的文章页加载本地 KaTeX 样式（零外部 CDN 阻塞） -->
+{{- if .Params.math -}}
+  <link rel="stylesheet" href="{{ "vendor/katex/katex.min.css" | relURL }}" />
+{{- end -}}
+{{- if .Site.Params.pace.enable -}}
+  {{- partial "helpers/cdnJs.html" (dict "name" "pace" "ctx" .) -}}
+{{- end -}}
+{{- if .Site.Params.animation.enable -}}
+  {{- partial "helpers/cdnCss.html" (dict "name" "aos" "ctx" .) -}}
+{{- end -}}

@@ -1,70 +1,44 @@
 /*
- * Rana custom layer for hugo-theme-reimu
+ * Rana custom layer for hugo-theme-reimu (Polished 2026-12-24)
  * ------------------------------------------------------------
- * 调参速查（建议优先修改这里）：
- *
- * --rana-post-background-blur
- *   文章背景图片的模糊半径。0px 最清晰，数值越大越模糊。
- *
- * --rana-post-background-opacity
- *   文章背景图片的不透明度。0 完全透明，1 完全显示。
- *
- * --rana-post-background-scale
- *   背景图片相对视口的放大倍数。1.06 可避免边缘露白；越大裁切越多。
- *
- * --rana-post-page-overlay-opacity
- *   文章页面白色蒙层的不透明度。数值越低，背景图片越明显。
- *
- * --rana-post-panel-opacity
- *   正文与目录卡片的不透明度。当前 0.7；越低越透明。
- *
- * --rana-post-panel-blur
- *   正文与目录卡片的毛玻璃模糊。0px 表示不模糊。
- *
- * --rana-toc-idle-opacity
- *   桌面端目录未悬停时的整体透明度。
- *
- * --rana-anchor-offset
- *   点击目录后，标题与浏览器顶部预留的距离。
- *
- * --rana-scrollbar-thumb / --rana-scrollbar-thumb-hover
- *   页面滚动条滑块的常态与悬停颜色；轨道保持透明。
+ * 核心调参区：
+ *   --rana-post-panel-opacity     正文与目录毛玻璃不透明度（建议 0.86–0.92，保证深图下清晰可读）
+ *   --rana-post-panel-blur        毛玻璃模糊半径（建议 12px–16px）
+ *   --rana-anchor-offset          点击目录后标题与视口顶部的留白距离（须大于 60px 顶部导航高度）
  */
 
 :root {
-  /* 基础配色 */
-  --rana-blue-ink: #1f3b57;
-  --rana-panel: rgba(255, 255, 255, 0.86);
-  --rana-border: rgba(82, 164, 226, 0.28);
+  --rana-blue-ink: #1e3750;
+  --rana-blue-accent: #1971c2;
+  --rana-panel: rgba(255, 255, 255, 0.90);
+  --rana-border: rgba(82, 164, 226, 0.26);
 
-  /* 文章页背景图片 */
-  --rana-post-background-blur: 0px;
+  /* 文章页固定背景图 */
+  --rana-post-background-blur: 1.5px;
   --rana-post-background-opacity: 1;
-  --rana-post-background-scale: 1.06;
-  --rana-post-page-overlay-opacity: 0.03;
+  --rana-post-background-scale: 1.04;
+  --rana-post-page-overlay-opacity: 0.14;
 
-  /* 文章正文与目录卡片 */
-  --rana-post-panel-opacity: 0.7;
-  --rana-post-panel-blur: 0px;
-  --rana-post-panel-saturation: 105%;
+  /* 文章正文与目录毛玻璃卡片 */
+  --rana-post-panel-opacity: 0.88;
+  --rana-post-panel-blur: 14px;
+  --rana-post-panel-saturation: 125%;
 
-  /* 桌面端目录状态 */
-  --rana-toc-idle-opacity: 0.88;
+  /* 桌面端目录透明度 */
+  --rana-toc-idle-opacity: 0.94;
   --rana-toc-hover-opacity: 1;
 
   /* 目录锚点跳转偏移 */
-  --rana-anchor-offset: 55px;
+  --rana-anchor-offset: 84px;
 
-  /* 滚动条：轨道透明，只显示蓝色滑块 */
-  --rana-scrollbar-thumb: rgba(73, 163, 231, 0.78);
-  --rana-scrollbar-thumb-hover: rgba(31, 126, 199, 0.9);
+  /* 蓝色圆角滚动条 */
+  --rana-scrollbar-thumb: rgba(73, 163, 231, 0.72);
+  --rana-scrollbar-thumb-hover: rgba(25, 113, 194, 0.9);
 }
 
 /* ============================================================
-   1. 页面基础：滚动、字体和整体蓝白背景
+   1. 页面基础：字体、顺滑背景、滚动条
 ============================================================ */
-
-
 
 body,
 .article-entry,
@@ -91,15 +65,14 @@ samp,
 body {
   color: var(--rana-blue-ink);
   background:
-    radial-gradient(circle at 12% 8%, rgba(138, 206, 255, 0.34), transparent 30rem),
-    radial-gradient(circle at 88% 16%, rgba(210, 238, 255, 0.42), transparent 26rem),
-    linear-gradient(180deg, #f8fcff 0%, #edf8ff 42%, #ffffff 100%);
+    radial-gradient(circle at 12% 8%, rgba(138, 206, 255, 0.30), transparent 30rem),
+    radial-gradient(circle at 88% 16%, rgba(210, 238, 255, 0.38), transparent 26rem),
+    linear-gradient(180deg, #f8fcff 0%, #eef8ff 45%, #ffffff 100%);
 }
 
-/* Chrome、Edge、Safari：透明轨道，避免视口右侧出现白色长条。 */
 html::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
 }
 
 html::-webkit-scrollbar-track,
@@ -120,30 +93,172 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 /* ============================================================
-   2. 通用卡片：主题中的页头、文章列表和侧栏
-   文章详情页的正文与目录会在后面使用独立参数覆盖。
+   2. 顶部导航栏：通透毛玻璃、当前页高亮与清爽动效
+============================================================ */
+
+#header-nav {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  border-bottom: 1px solid rgba(116, 192, 252, 0.24);
+  box-shadow: 0 4px 20px rgba(36, 117, 178, 0.07) !important;
+  transition: background 0.25s ease, top 0.25s ease !important;
+}
+
+#header-nav:hover {
+  background: rgba(255, 255, 255, 0.94) !important;
+}
+
+#main-nav .main-nav-link-wrap {
+  position: relative;
+  border-radius: 10px;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+#main-nav .main-nav-link-wrap.rana-nav-active .main-nav-link {
+  color: #155e9f !important;
+  font-weight: 700;
+}
+
+#main-nav .main-nav-link-wrap.rana-nav-active::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 8px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4dabf7, #1c7ed6);
+}
+
+/* 加速标题淡入：取消主题默认的 200ms 延迟 + 800ms 模糊慢入，页面即开即清 */
+#header-title {
+  text-align: center;
+  opacity: 1 !important;
+  filter: none !important;
+  animation: rana-title-enter 220ms ease-out both !important;
+}
+
+@keyframes rana-title-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   3. 通用卡片：首页文章卡片、侧边栏、归档页
 ============================================================ */
 
 .header-wrapper,
 .article-inner,
 .sidebar-wrap,
 .post-wrap,
-.archive-wrap {
+.archive-wrap,
+.archives-outer-wrap,
+.widget-wrap {
   background-color: var(--rana-panel) !important;
   border: 1px solid var(--rana-border);
-  box-shadow: 0 14px 36px rgba(60, 142, 205, 0.13);
-  backdrop-filter: blur(12px) saturate(120%);
-  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  box-shadow: 0 12px 32px rgba(60, 142, 205, 0.10);
+  border-radius: 16px !important;
+}
+
+/* 首页文章卡片细节：封面即时显现 + 悬停柔和上浮与微缩放 */
+.post-wrap {
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
+}
+
+.post-wrapper:hover .post-wrap {
+  border-color: rgba(51, 154, 240, 0.48);
+  box-shadow: 0 18px 40px rgba(36, 117, 178, 0.16);
+}
+
+.post-cover img.rana-cover-img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1 !important;
+  transition: transform 0.35s ease !important;
+}
+
+.post-wrapper:hover .post-cover img.rana-cover-img {
+  transform: scale(1.045);
+}
+
+.post-title {
+  color: #155e9f !important;
+  transition: color 0.18s ease;
+}
+
+.post-wrapper:hover .post-title {
+  color: #1971c2 !important;
+}
+
+/* 首页速学卡片徽章（替代尴尬的 "0 字 · 0 分钟"） */
+.rana-study-badge {
+  display: inline-flex !important;
+  align-items: center;
+  padding: 2px 10px !important;
+  margin: 0 4px !important;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(231, 245, 255, 0.96), rgba(208, 235, 255, 0.9));
+  border: 1px solid rgba(51, 154, 240, 0.32);
+  color: #1864ab !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* 上一篇 / 下一篇 导航图直接显示 */
+.article-nav-link-wrap img.rana-nav-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1 !important;
+  filter: brightness(68%);
+  z-index: -1;
+  transition: transform 0.35s ease, filter 0.25s ease;
+}
+
+.article-nav-link-wrap:hover img.rana-nav-img {
+  transform: scale(1.04);
+  filter: brightness(78%);
 }
 
 /* ============================================================
-   3. 文章排版：正文、标题、引用、公式和图片
+   4. 文章排版：正文、标题、细雅分隔线、锚点与跳转高亮
 ============================================================ */
 
+.hr-line {
+  height: 1px !important;
+  opacity: 1 !important;
+  filter: none !important;
+  background: linear-gradient(90deg, rgba(51, 154, 240, 0.35), rgba(116, 192, 252, 0.14) 70%, transparent) !important;
+  margin: 8px 36px 14px !important;
+}
+
+.article-footer::before {
+  height: 1px !important;
+  opacity: 1 !important;
+  filter: none !important;
+  background: linear-gradient(90deg, rgba(51, 154, 240, 0.32), rgba(116, 192, 252, 0.14) 70%, transparent) !important;
+}
+
 .article-entry {
-  padding-bottom: 1.4rem !important;
+  padding-bottom: 1.6rem !important;
   font-size: 18px;
-  line-height: 1.92;
+  line-height: 1.9;
 }
 
 .article-entry p,
@@ -151,8 +266,8 @@ html::-webkit-scrollbar-thumb:hover {
 .article-entry ol,
 .article-entry blockquote,
 .article-entry details {
-  margin-top: 1.05em !important;
-  margin-bottom: 1.05em !important;
+  margin-top: 1em !important;
+  margin-bottom: 1em !important;
 }
 
 .article-entry h1,
@@ -161,7 +276,7 @@ html::-webkit-scrollbar-thumb:hover {
 .article-entry h4 {
   color: #155e9f;
   letter-spacing: 0.015em;
-  line-height: 1.35 !important;
+  line-height: 1.38 !important;
 }
 
 .article-entry h1,
@@ -171,21 +286,57 @@ html::-webkit-scrollbar-thumb:hover {
 .article-entry h5,
 .article-entry h6 {
   scroll-margin-top: var(--rana-anchor-offset) !important;
+  border-radius: 8px;
+  transition: background-color 0.35s ease;
+}
+
+/* 点击目录后目标标题轻柔高亮提示 */
+.article-entry .rana-heading-flash {
+  background-color: rgba(116, 192, 252, 0.24);
+  box-shadow: 0 0 0 6px rgba(116, 192, 252, 0.16);
+}
+
+/* 弱化标题前突兀的 # 锚点图标，仅在悬停标题时优雅浮现 */
+.article-entry h1 > a.header-anchor,
+.article-entry h2 > a.header-anchor,
+.article-entry h3 > a.header-anchor,
+.article-entry h4 > a.header-anchor,
+.article-entry h5 > a.header-anchor,
+.article-entry h6 > a.header-anchor {
+  opacity: 0 !important;
+  font-size: 0.68em !important;
+  margin-right: 6px !important;
+  vertical-align: 0.08em;
+  transition: opacity 0.2s ease !important;
+}
+
+.article-entry h1:hover > a.header-anchor,
+.article-entry h2:hover > a.header-anchor,
+.article-entry h3:hover > a.header-anchor,
+.article-entry h4:hover > a.header-anchor,
+.article-entry h5:hover > a.header-anchor,
+.article-entry h6:hover > a.header-anchor,
+.article-entry a.header-anchor:focus-visible {
+  opacity: 0.7 !important;
 }
 
 .article-entry h1 {
-  font-size: clamp(2rem, 3.4vw, 3.05rem);
+  font-size: clamp(1.75rem, 2.7vw, 2.35rem);
+  margin-top: 1.7em !important;
+  margin-bottom: 0.8em !important;
 }
 
 .article-entry h2 {
-  margin-top: 2.4em !important;
-  margin-bottom: 1.15em !important;
-  padding-bottom: 0.35em;
-  border-bottom: 1px dashed rgba(47, 139, 216, 0.34);
+  font-size: clamp(1.38rem, 2.1vw, 1.75rem);
+  margin-top: 2em !important;
+  margin-bottom: 0.95em !important;
+  padding-bottom: 0.3em;
+  border-bottom: 1px dashed rgba(47, 139, 216, 0.32);
 }
 
 .article-entry h3 {
-  margin-top: 1.9em !important;
+  font-size: clamp(1.16rem, 1.6vw, 1.38rem);
+  margin-top: 1.6em !important;
 }
 
 .article-entry strong {
@@ -194,8 +345,8 @@ html::-webkit-scrollbar-thumb:hover {
 
 .article-entry blockquote,
 .article-entry details {
-  border-left-color: rgba(51, 154, 240, 0.7) !important;
-  background: rgba(232, 246, 255, 0.72) !important;
+  border-left-color: rgba(51, 154, 240, 0.72) !important;
+  background: rgba(232, 246, 255, 0.76) !important;
 }
 
 .article-entry .katex-display,
@@ -205,73 +356,58 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 .article-entry img {
-  box-shadow: 0 16px 38px rgba(41, 128, 185, 0.16);
+  box-shadow: 0 14px 32px rgba(41, 128, 185, 0.14);
 }
 
 /* ============================================================
-   4. 首页标题：灰紫文字与半透明标题卡片
+   5. 首页与内页大标题胶囊（兼顾明暗背景图的高对比度）
 ============================================================ */
-
-#header-title {
-  text-align: center;
-}
 
 #header-title #logo {
   display: inline-block;
-  padding: 0.22em 0.62em;
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.46);
+  padding: 0.22em 0.68em;
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.62);
   box-shadow:
-    0 10px 30px rgba(91, 75, 138, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    0 10px 28px rgba(72, 62, 120, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
   text-decoration: none !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition:
-    background 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.25s ease;
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  transition: background 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
 }
 
 #header-title #logo:hover {
-  background: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.76);
   box-shadow:
-    0 14px 36px rgba(91, 75, 138, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 14px 34px rgba(72, 62, 120, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
   transform: translateY(-2px);
 }
 
 #header-title #logo h1,
 #header-title #logo h1 a {
   margin: 0 !important;
-  color: #5b4b8a !important;
+  color: #4f4180 !important;
   font-family: "Times New Roman", "STKaiti", "华文楷体", "KaiTi", "楷体", serif !important;
-  font-size: clamp(2.25rem, 5.2vw, 4.8rem) !important;
+  font-size: clamp(2.1rem, 4.4vw, 4.1rem) !important;
   font-weight: 700 !important;
-  letter-spacing: 0.06em;
-  line-height: 1.1;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
   text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.95),
-    0 3px 0 rgba(225, 214, 244, 0.55),
-    0 8px 20px rgba(91, 75, 138, 0.28);
-  transition:
-    color 0.25s ease,
-    text-shadow 0.25s ease;
+    0 1px 0 rgba(255, 255, 255, 0.96),
+    0 4px 16px rgba(91, 75, 138, 0.22);
+  transition: color 0.22s ease, text-shadow 0.22s ease;
 }
 
 #header-title #logo:hover h1,
 #header-title #logo:hover h1 a {
-  color: #7b5fc7 !important;
-  text-shadow:
-    0 1px 0 rgb(144, 42, 247),
-    0 3px 0 rgba(238, 224, 255, 0.7),
-    0 10px 24px rgba(123, 95, 199, 0.34);
+  color: #6b52b8 !important;
 }
 
 /* ============================================================
-   5. 自定义副标题：隐藏主题副标题，并在左上角显示循环打字效果
-   调整 top / left 可改变位置；动画总时长由 10s 控制。
+   6. 左上角打字标语：改用 clip-path 零重排动画，仅在首页显示避免内页空竖线
 ============================================================ */
 
 #subtitle-wrap,
@@ -279,101 +415,59 @@ html::-webkit-scrollbar-thumb:hover {
   display: none !important;
 }
 
-body::before {
+body:has(.rana-home-search)::before {
   content: "Rana思考中......抹茶巴菲......";
   position: absolute;
-  top: 4.2rem;
-  left: 2.45rem;
-  z-index: 999999;
+  top: 4.1rem;
+  left: 2.2rem;
+  z-index: 30;
   display: inline-block;
-  width: 0;
-  overflow: hidden;
-  border-right: 2px solid rgba(12, 170, 255, 0.9);
-  color: #0caaff;
+  color: #0b84d8;
   font-family: "Times New Roman", "STKaiti", "华文楷体", "KaiTi", "楷体", serif;
-  font-size: clamp(0.9rem, 1.25vw, 1.15rem);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  line-height: 1.3;
-  opacity: 0.96;
-  text-shadow: none;
+  font-size: clamp(0.88rem, 1.15vw, 1.06rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.92);
   white-space: nowrap;
-  animation:
-    rana-subtitle-loop 10s steps(23, end) infinite,
-    rana-subtitle-cursor 0.75s step-end infinite;
+  pointer-events: none;
+  animation: rana-subtitle-clip 9s ease-in-out infinite;
 }
 
-/* 打出 → 停留 → 删除 → 停留 */
-@keyframes rana-subtitle-loop {
-  0%,
-  100% {
-    width: 0;
+@keyframes rana-subtitle-clip {
+  0%, 100% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.4;
   }
-
-  38%,
-  62% {
-    width: 15em;
+  28%, 72% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0.96;
   }
-
-  90% {
-    width: 0;
-  }
-}
-
-/* 打字光标闪烁 */
-@keyframes rana-subtitle-cursor {
-  0%,
-  100% {
-    border-color: rgba(12, 170, 255, 0.9);
-  }
-
-  50% {
-    border-color: transparent;
+  92% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.4;
   }
 }
 
 /* ============================================================
-   6. 文章页标题和页面安全设置
-   translate(X, Y)：X 控制左右，Y 控制上下。
-============================================================ */
-
-/*
- * 文章页禁止横向溢出：
- * hidden 是旧浏览器回退；支持 clip 的浏览器不会生成横向滚动容器。
- * 这会移除截图中页面底部的横向滚动条。
- */
-body:has(#main .rana-post-page-marker) {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden !important;
-  overflow-x: clip !important;
-}
-
-body:has(#main .rana-post-page-marker) #header-title {
-  transform: translate(190px, 35px) !important;
-}
-
-/* ============================================================
-   7. 首页文章标题搜索：蓝白卡片、输入框和搜索结果
+   7. 首页文章标题搜索：与下方文章卡片严格等宽齐平、布局更紧凑
 ============================================================ */
 
 .rana-home-search {
   position: relative;
-  width: min(100%, 920px);
+  width: 100%;
   box-sizing: border-box;
-  margin: 0 auto 34px;
-  padding: clamp(20px, 3vw, 28px);
+  margin: 0 0 24px;
+  padding: 18px 22px 20px;
   overflow: hidden;
-  border: 1px solid rgba(74, 163, 231, 0.32);
-  border-radius: 24px;
+  border: 1px solid rgba(74, 163, 231, 0.30);
+  border-radius: 18px;
   background:
-    radial-gradient(circle at 100% 0, rgba(128, 205, 255, 0.28), transparent 18rem),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(241, 249, 255, 0.91));
+    radial-gradient(circle at 100% 0, rgba(128, 205, 255, 0.24), transparent 16rem),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(241, 249, 255, 0.92));
   box-shadow:
-    0 18px 50px rgba(36, 117, 178, 0.13),
+    0 12px 34px rgba(36, 117, 178, 0.10),
     inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(16px) saturate(125%);
-  -webkit-backdrop-filter: blur(16px) saturate(125%);
 }
 
 .rana-home-search::after {
@@ -381,13 +475,13 @@ body:has(#main .rana-post-page-marker) #header-title {
   position: absolute;
   top: -86px;
   right: -62px;
-  width: 190px;
-  height: 190px;
-  border: 1px solid rgba(116, 192, 252, 0.24);
+  width: 170px;
+  height: 170px;
+  border: 1px solid rgba(116, 192, 252, 0.22);
   border-radius: 50%;
   box-shadow:
-    0 0 0 24px rgba(116, 192, 252, 0.06),
-    0 0 0 48px rgba(116, 192, 252, 0.035);
+    0 0 0 22px rgba(116, 192, 252, 0.05),
+    0 0 0 44px rgba(116, 192, 252, 0.03);
   pointer-events: none;
 }
 
@@ -395,30 +489,28 @@ body:has(#main .rana-post-page-marker) #header-title {
   position: relative;
   z-index: 1;
   display: flex;
-  gap: 13px;
+  gap: 12px;
   align-items: center;
-  margin-bottom: 18px;
+  margin-bottom: 13px;
 }
 
 .rana-search-heading-icon {
   display: grid;
-  flex: 0 0 46px;
-  width: 46px;
-  height: 46px;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 15px;
+  border-radius: 12px;
   background: linear-gradient(145deg, #67b8f3, #278edc);
-  box-shadow:
-    0 10px 24px rgba(35, 132, 204, 0.23),
-    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  box-shadow: 0 8px 18px rgba(35, 132, 204, 0.20);
 }
 
 .rana-search-heading-icon svg,
 .rana-search-input-icon svg,
 .rana-search-clear svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.9;
@@ -439,7 +531,7 @@ body:has(#main .rana-post-page-marker) #header-title {
   margin-bottom: 2px;
   color: #4b98cf;
   font-family: Arial, sans-serif;
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.18em;
   line-height: 1;
@@ -448,7 +540,7 @@ body:has(#main .rana-post-page-marker) #header-title {
 .rana-search-title {
   margin: 0;
   color: #155e9f;
-  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  font-size: clamp(1.12rem, 2vw, 1.38rem);
   letter-spacing: 0.02em;
   line-height: 1.25;
 }
@@ -466,43 +558,35 @@ body:has(#main .rana-post-page-marker) #header-title {
 
 .rana-search-input-icon {
   position: absolute;
-  left: 18px;
+  left: 16px;
   z-index: 2;
   display: grid;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   place-items: center;
   color: #4799d2;
   pointer-events: none;
-  transition:
-    color 0.2s ease,
-    transform 0.2s ease;
+  transition: color 0.18s ease, transform 0.18s ease;
 }
 
 .rana-search-input {
   width: 100%;
   min-width: 0;
-  height: 56px;
+  height: 48px;
   box-sizing: border-box;
-  padding: 0 54px;
+  padding: 0 48px;
   border: 1px solid rgba(73, 156, 218, 0.34);
-  border-radius: 18px;
+  border-radius: 14px;
   outline: none;
   appearance: none;
   -webkit-appearance: none;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
   color: #1f4f74;
   font: inherit;
-  font-size: 1.02rem;
+  font-size: 0.98rem;
   line-height: 1;
-  box-shadow:
-    inset 0 1px 3px rgba(27, 107, 167, 0.06),
-    0 8px 24px rgba(65, 151, 214, 0.08);
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+  box-shadow: inset 0 1px 3px rgba(27, 107, 167, 0.05);
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
 .rana-search-input::-webkit-search-cancel-button {
@@ -517,36 +601,29 @@ body:has(#main .rana-post-page-marker) #header-title {
 .rana-search-control:focus-within .rana-search-input {
   border-color: #339af0;
   background: #fff;
-  box-shadow:
-    0 0 0 4px rgba(51, 154, 240, 0.13),
-    0 12px 30px rgba(44, 137, 207, 0.13);
+  box-shadow: 0 0 0 3.5px rgba(51, 154, 240, 0.14);
 }
 
 .rana-search-control:focus-within .rana-search-input-icon {
   color: #1971c2;
-  transform: scale(1.06);
+  transform: scale(1.05);
 }
 
 .rana-search-clear {
   position: absolute;
-  right: 10px;
+  right: 8px;
   z-index: 3;
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   place-items: center;
   border: 1px solid rgba(88, 169, 226, 0.24);
-  border-radius: 12px;
-  background: rgba(232, 246, 255, 0.88);
+  border-radius: 10px;
+  background: rgba(232, 246, 255, 0.9);
   color: #3988bf;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  transition:
-    color 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+  transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
 }
 
 .rana-search-clear[hidden] {
@@ -557,7 +634,6 @@ body:has(#main .rana-post-page-marker) #header-title {
 .rana-search-clear:focus-visible {
   color: #0b67ad;
   background: #dff2ff;
-  box-shadow: 0 7px 18px rgba(41, 128, 185, 0.16);
   transform: translateY(-1px);
 }
 
@@ -565,27 +641,22 @@ body:has(#main .rana-post-page-marker) #header-title {
   min-height: 0;
   margin: 0;
   color: #377cae;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.45;
   opacity: 0;
-  transform: translateY(-4px);
-  transition:
-    margin 0.2s ease,
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  transition: margin 0.18s ease, opacity 0.18s ease;
 }
 
 .rana-search-status:not(:empty) {
-  margin: 12px 2px 0;
+  margin: 10px 2px 0;
   opacity: 1;
-  transform: translateY(0);
 }
 
 .rana-search-results {
   display: grid;
-  gap: 9px;
-  margin: 13px 0 0;
+  gap: 8px;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -604,28 +675,22 @@ body:has(#main .rana-post-page-marker) #header-title {
   grid-template-columns: minmax(0, 1fr) auto 18px;
   gap: 12px;
   align-items: center;
-  min-height: 58px;
+  min-height: 50px;
   box-sizing: border-box;
-  padding: 11px 16px 11px 18px;
+  padding: 9px 14px 9px 16px;
   overflow: hidden;
   border: 1px solid rgba(83, 164, 222, 0.22);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.74);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.84);
   color: #145f9d;
   text-decoration: none;
-  box-shadow: 0 7px 20px rgba(63, 145, 204, 0.07);
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
-/* 搜索结果左侧短蓝线；若不需要，可删除这个伪元素规则。 */
 .rana-search-result-link::before {
   content: "";
   position: absolute;
-  inset: 12px auto 12px 0;
+  inset: 10px auto 10px 0;
   width: 3px;
   border-radius: 0 3px 3px 0;
   background: linear-gradient(180deg, #74c0fc, #228be6);
@@ -638,19 +703,17 @@ body:has(#main .rana-post-page-marker) #header-title {
   grid-column: 3;
   color: #65a9d9;
   font-family: Arial, sans-serif;
-  font-size: 1.55rem;
+  font-size: 1.4rem;
   line-height: 1;
-  transition:
-    color 0.2s ease,
-    transform 0.2s ease;
+  transition: color 0.18s ease, transform 0.18s ease;
 }
 
 .rana-search-result-link:hover,
 .rana-search-result-link:focus-visible {
   border-color: rgba(51, 154, 240, 0.44);
   background: #fff;
-  box-shadow: 0 12px 28px rgba(42, 134, 202, 0.14);
-  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(42, 134, 202, 0.12);
+  transform: translateY(-1px);
 }
 
 .rana-search-result-link:hover::after,
@@ -662,125 +725,176 @@ body:has(#main .rana-post-page-marker) #header-title {
 .rana-search-result-title {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 700;
 }
 
 .rana-search-result-date {
   grid-row: 1;
   grid-column: 2;
-  margin-right: 0;
-  padding: 5px 9px;
+  padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(225, 243, 255, 0.78);
-  color: #608bab;
+  background: rgba(225, 243, 255, 0.82);
+  color: #537f9f;
   font-family: Arial, sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   line-height: 1;
   white-space: nowrap;
 }
 
 /* ============================================================
-   8. 文章页固定背景
-   复用主题原横幅图片，并将其固定在浏览器视口中。
-   专有名称：fixed viewport background（固定视口背景）。
+   8. 归档页与侧边栏精致微调
 ============================================================ */
 
-/*
- * 图片使用 100% 而不是 100vw，避免把滚动条宽度计入图片尺寸，
- * 从而触发横向溢出。scale 会让图片略大于视口，防止滤镜边缘露白。
- *
- * --rana-post-background-scale 推荐范围：
- * 1.03：裁切较少；1.06：推荐；1.10：覆盖更保险但裁切更多。
- */
-body:has(#main .rana-post-page-marker) #header > img {
-  position: fixed !important;
-  inset: 0 !important;
-  display: block !important;
-  width: 100% !important;
-  height: 100vh !important; /* 旧浏览器回退 */
-  height: 100dvh !important; /* 适配手机浏览器动态地址栏 */
-  max-width: none !important;
-  max-height: none !important;
-  object-fit: cover !important;
-  object-position: center center !important;
-  opacity: var(--rana-post-background-opacity) !important;
-  filter:
-    blur(var(--rana-post-background-blur))
-    saturate(0.9)
-    contrast(0.95) !important;
-  transform: scale(var(--rana-post-background-scale)) !important;
-  transform-origin: center center !important;
-  pointer-events: none !important;
-  user-select: none !important;
-  -webkit-mask: none !important;
-  mask: none !important;
+.archives-tag-list-item,
+.archives-category-list-item {
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  border: 1px solid rgba(51, 154, 240, 0.18);
 }
 
-body:has(#main .rana-post-page-marker) #header {
-  min-height: 245px !important;
-  height: clamp(245px, 32vh, 340px) !important;
-  background: transparent !important;
+.archives-tag-list-item:hover,
+.archives-category-list-item:hover {
+  transform: translateY(-1.5px);
+  background: #dff2ff !important;
+  box-shadow: 0 6px 16px rgba(51, 154, 240, 0.14);
 }
 
-/*
- * 页面整体白色蒙层：
- * 0 越接近完全透明，1 越接近完全白色。
- */
-body:has(#main .rana-post-page-marker) #wrap {
-  min-height: 100vh;
-  min-height: 100dvh;
-  background: rgba(245, 251, 255, var(--rana-post-page-overlay-opacity)) !important;
+.archive-article {
+  border-radius: 10px;
+  padding: 13px 12px 13px 28px !important;
+  transition: background 0.16s ease;
 }
 
-/*
- * 正文与侧边目录统一视觉效果：
- * --rana-post-panel-opacity 控制白色卡片透明度；
- * --rana-post-panel-blur 控制卡片背后的毛玻璃模糊；
- * --rana-post-panel-saturation 控制透过卡片看到的背景饱和度。
- */
-body:has(#main .rana-post-page-marker) .article-inner,
-body:has(#main .rana-post-page-marker) #sidebar .sidebar-wrap {
-  background-color: rgba(255, 255, 255, var(--rana-post-panel-opacity)) !important;
-  backdrop-filter:
-    blur(var(--rana-post-panel-blur))
-    saturate(var(--rana-post-panel-saturation)) !important;
-  -webkit-backdrop-filter:
-    blur(var(--rana-post-panel-blur))
-    saturate(var(--rana-post-panel-saturation)) !important;
+.archive-article:hover {
+  background: rgba(231, 245, 255, 0.55);
+}
+
+.archive-article-title {
+  opacity: 0.9 !important;
+}
+
+/* 关于页等短单页内容上下留白更舒展 */
+body:not(.is-article-page) .article-inner .article-entry {
+  min-height: 150px;
+  padding-top: 8px;
 }
 
 /* ============================================================
-   9. 桌面端文章目录：固定在左侧，悬停时略微增强
-   仅在宽度不小于 1200px 时启用。
+   9. 文章页固定全视口背景（无断层）+ 高可读毛玻璃卡片
+============================================================ */
+
+body.is-article-page {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden !important;
+  overflow-x: clip !important;
+}
+
+/* 使用 baseof.html 的专属固定背景层，彻底消除视口底部断层 */
+.rana-post-fixed-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  opacity: var(--rana-post-background-opacity);
+  filter: blur(var(--rana-post-background-blur)) saturate(0.92) contrast(0.96);
+  transform: scale(var(--rana-post-background-scale));
+  pointer-events: none;
+  user-select: none;
+}
+
+body.is-article-page #header > img,
+body.is-article-page #header > picture {
+  display: none !important;
+}
+
+body.is-article-page #header {
+  position: relative;
+  z-index: 2;
+  min-height: 220px !important;
+  height: clamp(220px, 28vh, 300px) !important;
+  background: transparent !important;
+}
+
+body.is-article-page #wrap {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: transparent !important;
+}
+
+/* 轻微柔光蒙层铺在背景图上方，确保深色图也清爽通透 */
+body.is-article-page #wrap::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgba(244, 250, 255, var(--rana-post-page-overlay-opacity));
+  pointer-events: none;
+}
+
+body.is-article-page #content,
+body.is-article-page #footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* 文章页大标题胶囊在深色图上更清晰 */
+body.is-article-page #header-title #logo {
+  background: rgba(255, 255, 255, 0.80);
+  border-color: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 12px 32px rgba(25, 45, 75, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* 文章页正文卡片与左侧目录卡片：高可读毛玻璃，绝不灰糊 */
+body.is-article-page .article-inner,
+body.is-article-page #sidebar .sidebar-wrap {
+  background-color: rgba(255, 255, 255, var(--rana-post-panel-opacity)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 14px 38px rgba(24, 58, 96, 0.14);
+  backdrop-filter: blur(var(--rana-post-panel-blur)) saturate(var(--rana-post-panel-saturation)) !important;
+  -webkit-backdrop-filter: blur(var(--rana-post-panel-blur)) saturate(var(--rana-post-panel-saturation)) !important;
+}
+
+/* ============================================================
+   10. 桌面端文章目录（固定左侧、精致排版、与正文区对称居中）
 ============================================================ */
 
 @media (min-width: 1200px) {
+  body.is-article-page:has(.sidebar-toc-sidebar) #header-title {
+    box-sizing: border-box;
+    left: 0;
+    width: 100%;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 318px;
+    padding-right: 24px;
+    transform: none !important;
+  }
+
   #content:is(.sidebar-left, .sidebar-right):has(.sidebar-toc-sidebar) #sidebar {
     position: fixed !important;
-    top: 88px !important;
+    top: 84px !important;
     right: auto !important;
-    bottom: 28px !important;
+    bottom: 24px !important;
     left: 22px !important;
     z-index: 12;
-    width: min(292px, 23vw) !important;
-    min-width: 252px !important;
+    width: min(286px, 22.5vw) !important;
+    min-width: 248px !important;
     height: auto !important;
-    max-height: calc(100vh - 116px) !important;
+    max-height: calc(100vh - 108px) !important;
     margin: 0 !important;
     opacity: var(--rana-toc-idle-opacity) !important;
-    filter: saturate(0.95) brightness(1) !important;
-    transition:
-      opacity 0.22s ease,
-      filter 0.22s ease,
-      transform 0.22s ease;
+    transition: opacity 0.2s ease, transform 0.2s ease;
   }
 
   #content:is(.sidebar-left, .sidebar-right):has(.sidebar-toc-sidebar) #sidebar:hover,
   #content:is(.sidebar-left, .sidebar-right):has(.sidebar-toc-sidebar) #sidebar:focus-within {
     opacity: var(--rana-toc-hover-opacity) !important;
-    filter: saturate(1.05) brightness(1.02) !important;
-    transform: translateX(2px);
   }
 
   #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-wrapper-container,
@@ -795,7 +909,6 @@ body:has(#main .rana-post-page-marker) #sidebar .sidebar-wrap {
     top: auto !important;
   }
 
-  /* 文章页只保留目录侧栏，隐藏主题的通用侧栏内容和按钮。 */
   #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-common-sidebar,
   #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-btn-wrapper {
     display: none !important;
@@ -804,7 +917,8 @@ body:has(#main .rana-post-page-marker) #sidebar .sidebar-wrap {
   #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-sidebar,
   #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-sidebar.hidden {
     display: flex !important;
-    padding: 18px 18px 14px !important;
+    flex-direction: column;
+    padding: 18px 14px 14px !important;
   }
 
   #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper {
@@ -813,31 +927,64 @@ body:has(#main .rana-post-page-marker) #sidebar .sidebar-wrap {
   }
 
   #content:has(.sidebar-toc-sidebar) #sidebar .toc-title {
-    margin-bottom: 0.35rem;
+    margin: 0 4px 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(51, 154, 240, 0.22);
     color: #155e9f !important;
-    font-size: 21px !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
     line-height: 1.35 !important;
   }
 
-  #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper a {
-    font-size: 19px !important;
-    line-height: 1.75 !important;
+  #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper ul,
+  #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper ol {
+    padding-left: 14px;
+    margin: 0;
+  }
+
+  #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper > nav > ul,
+  #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper > nav > ol {
+    padding-left: 0;
   }
 
   #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper li {
-    margin: 7px 0 !important;
+    margin: 2px 0 !important;
+    list-style: none;
   }
 
-  #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper .current > a,
+  #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper li::before {
+    display: none !important;
+  }
+
+  #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper a {
+    display: block;
+    padding: 5px 10px;
+    border-left: 2.5px solid transparent;
+    border-radius: 0 8px 8px 0;
+    color: #2b4c6f !important;
+    font-size: 15.5px !important;
+    line-height: 1.55 !important;
+    text-decoration: none !important;
+    transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  }
+
+  #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper a:hover {
+    color: #155e9f !important;
+    background: rgba(231, 245, 255, 0.72);
+  }
+
   #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper .active > a {
+    color: #155e9f !important;
+    font-weight: 600;
+  }
+
+  #content:has(.sidebar-toc-sidebar) #sidebar .sidebar-toc-wrapper .current > a {
     color: #0b66ad !important;
     font-weight: 700;
+    border-left-color: #1c7ed6;
+    background: rgba(208, 235, 255, 0.56);
   }
 
-  /*
-   * 为左侧固定目录预留空间。
-   * 若修改目录宽度，请同步调整 padding-left。
-   */
   #content:is(.sidebar-left, .sidebar-right):has(.sidebar-toc-sidebar) {
     box-sizing: border-box;
     max-width: 1260px;
@@ -853,11 +1000,14 @@ body:has(#main .rana-post-page-marker) #sidebar .sidebar-wrap {
   }
 }
 
-/* 超宽屏：加宽目录，并增加正文左侧预留空间。 */
 @media (min-width: 1500px) {
+  body.is-article-page:has(.sidebar-toc-sidebar) #header-title {
+    padding-left: 358px;
+  }
+
   #content:is(.sidebar-left, .sidebar-right):has(.sidebar-toc-sidebar) #sidebar {
-    left: 44px !important;
-    width: 310px !important;
+    left: 38px !important;
+    width: 304px !important;
   }
 
   #content:is(.sidebar-left, .sidebar-right):has(.sidebar-toc-sidebar) {
@@ -867,7 +1017,7 @@ body:has(#main .rana-post-page-marker) #sidebar .sidebar-wrap {
 }
 
 /* ============================================================
-   10. 小屏适配
+   11. 小屏适配与无障碍
 ============================================================ */
 
 @media (max-width: 1199px) {
@@ -878,97 +1028,66 @@ body:has(#main .rana-post-page-marker) #sidebar .sidebar-wrap {
 }
 
 @media (max-width: 720px) {
-  /* 首页标题与打字副标题 */
   #header-title #logo {
-    padding: 0.18em 0.48em;
-    border-radius: 18px;
+    padding: 0.18em 0.5em;
+    border-radius: 16px;
   }
 
   #header-title #logo h1,
   #header-title #logo h1 a {
-    font-size: clamp(1.8rem, 9vw, 3.2rem) !important;
+    font-size: clamp(1.7rem, 8.2vw, 2.8rem) !important;
     letter-spacing: 0.04em;
   }
 
-  body::before {
-    top: 3.2rem;
+  body:has(.rana-home-search)::before {
+    top: 3.3rem;
     left: 1rem;
     max-width: calc(100vw - 2rem);
-    font-size: 0.92rem;
+    font-size: 0.88rem;
   }
 
-  /* 首页搜索 */
   .rana-home-search {
-    margin-bottom: 24px;
-    padding: 19px 16px 18px;
-    border-radius: 20px;
-  }
-
-  .rana-search-heading {
-    margin-bottom: 15px;
-  }
-
-  .rana-search-heading-icon {
-    flex-basis: 42px;
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
+    margin-bottom: 20px;
+    padding: 15px 14px 16px;
+    border-radius: 16px;
   }
 
   .rana-search-input {
-    height: 52px;
-    padding-left: 50px;
-    font-size: 0.98rem;
-  }
-
-  .rana-search-input-icon {
-    left: 16px;
+    height: 46px;
+    padding-left: 44px;
+    font-size: 0.96rem;
   }
 
   .rana-search-result-link {
     grid-template-columns: minmax(0, 1fr) 18px;
     gap: 8px;
-    padding: 12px 13px 12px 16px;
-  }
-
-  .rana-search-result-link::after {
-    grid-column: 2;
   }
 
   .rana-search-result-date {
     display: none;
   }
 
-  /* 文章页顶部区域 */
-  body:has(#main .rana-post-page-marker) #header {
-    min-height: 215px !important;
-    height: 245px !important;
+  body.is-article-page #header {
+    min-height: 195px !important;
+    height: 225px !important;
+  }
+
+  .hr-line {
+    margin: 8px 16px 12px !important;
   }
 }
-
-/* ============================================================
-   11. 无障碍：系统要求减少动画时关闭过渡效果
-============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  body::before {
+  body:has(.rana-home-search)::before {
     animation: none;
-    width: 15em;
-    border-right-color: transparent;
+    clip-path: none;
   }
 
-  .rana-search-input,
-  .rana-search-clear,
-  .rana-search-status,
-  .rana-search-result-link,
-  .rana-search-result-link::after,
-  #content:has(.sidebar-toc-sidebar) #sidebar {
-    transition: none !important;
+  #header-title {
+    animation: none !important;
   }
 }
-
-

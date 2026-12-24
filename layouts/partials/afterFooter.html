@@ -1,0 +1,74 @@
+{{- $site := .Site -}}
+{{- $params := .Site.Params -}}
+{{- $js := hugo.Data.vendor.js -}}
+{{- $isArticle := in .Site.Params.mainSections .Type -}}
+
+{{- partial "helpers/ts.html" (dict "source" "js/main.ts" "ctx" .) -}}
+
+{{- if $params.animation.enable -}}
+  {{- partial "helpers/ts.html" (dict "source" "js/aos.ts" "ctx" .) -}}
+  <script>
+    var aosInit = () => {
+      AOS.init({ duration: 400, easing: "ease-out", once: true, offset: 30 });
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", aosInit);
+    } else {
+      aosInit();
+    }
+  </script>
+{{- end -}}
+
+{{- partial "helpers/ts.html" (dict "source" "js/pjax_main.ts" "pjax" true "ctx" .) -}}
+
+<div id="lazy-script">
+  <div>
+    {{- if $isArticle -}}
+      {{- partial "helpers/ts.html" (dict "source" "js/insert_highlight.ts" "pjax" true "ctx" .) -}}
+      {{- partial "helpers/ts.html" (dict "source" "js/tabs.ts" "pjax" true "ctx" . "defer" true) -}}
+      {{- partial "post/comment.html" . -}}
+    {{- end -}}
+
+    {{- if .Params.math -}}
+      {{- if .Site.Params.math.katex.enable -}}
+        <script src="{{ "vendor/katex/katex.min.js" | relURL }}" defer data-pjax></script>
+        <script src="{{ "vendor/katex/contrib/auto-render.min.js" | relURL }}" defer data-pjax></script>
+        <script data-pjax>
+          var renderMath = () => {
+            if (!window.renderMathInElement) return;
+            var art = _$("article");
+            if (!art) return;
+            window.renderMathInElement(art, {
+              delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "\\[", right: "\\]", display: true },
+                { left: "$", right: "$", display: false },
+                { left: "\\(", right: "\\)", display: false },
+              ],
+            });
+            document.dispatchEvent(new CustomEvent("rana:math-rendered"));
+          };
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", renderMath, { once: true });
+          } else {
+            renderMath();
+          }
+        </script>
+      {{- end -}}
+    {{- end -}}
+  </div>
+</div>
+
+{{- if $params.footer.busuanzi -}}
+  {{- partial "helpers/cdnJs.html" (dict "name" "busuanzi" "ctx" . "async" true) -}}
+{{- end -}}
+
+{{- if not $params.service_worker.enable -}}
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const registration of registrations) registration.unregister();
+      });
+    }
+  </script>
+{{- end -}}

@@ -18,20 +18,11 @@ email: "hi.paraline@gmail.com"
 description: "数学笔记"
 subtitle:
   typing:
-    enable: true
+    enable: false
     strings:
       - "欢迎来到 Rana 的数学小屋"
       - "Baire、Banach 与一些证明细节"
       - "Rana祈祷中，数学整理中……"
-    typeSpeed: 90
-    backSpeed: 40
-    backDelay: 1800
-    startDelay: 300
-    loop: true
-    shuffle: true
-    showCursor: true
-    cursorChar: "|"
-    smartBackspace: false
   text: "欢迎来到 Rana 的数学小屋"
 
 banner: "images/home-banner.jpg"
@@ -47,6 +38,18 @@ sidebar:
 
 widgets:
   - recent_posts
+
+uppercase_capsule: false
+
+footer:
+  since: 2025
+  powered: true
+  count: true
+  busuanzi: false
+  icon:
+    url: "../images/taichi.png"
+    rotate: true
+    mask: true
 
 summary:
   enable: false
@@ -86,51 +89,25 @@ math:
 reimu_cursor:
   enable: true
 
+# 关闭强制 500ms 白屏预加载遮罩与阻塞进度条，切页零人工延迟
 preloader:
-  enable: true
-  text:
-    zh-CN: "和猫玩..."
+  enable: false
 
+pace:
+  enable: false
+
+# 关闭重型 AOS 1000ms 延迟动画与外链粒子特效，保持页面即开即显、丝滑跟手
 animation:
-  enable: true
-  options:
-    header:
-      title: slide-up
-      subTitle: slide-down
-    home:
-      post: fade-up
-      widget: fade-up
-      sidebar: fade-up
-    article:
-      whole: fade-up
-      date: zoom-in
-      category: zoom-in
-      tag: zoom-in
-      comment: zoom-in
-      reading: zoom-in
-      nav: fade-up
+  enable: false
 
 firework:
-  enable: true
-  disable_on_mobile: true
-  options:
-    excludeElements: ["a", "button", "input", "textarea"]
-    particles:
-      - shape: circle
-        move: ["emit"]
-        easing: easeOutExpo
-        colors: ["var(--red-1)", "var(--red-2)", "var(--red-3)", "var(--red-4)"]
-        number: 16
-        duration: [900, 1400]
-        shapeOptions:
-          radius: [10, 22]
-          alpha: [0.22, 0.42]
+  enable: false
 
 injector:
   head_end: |
-    <link rel="stylesheet" href="/myblog/css/rana-reimu.css?v=20260717-2">
+    <link rel="stylesheet" href="/myblog/css/rana-reimu.css?v=20261224-1">
   body_end: |
-    <script src="/myblog/js/rana-toc.js?v=20260626-2" defer></script>
+    <script src="/myblog/js/rana-toc.js?v=20261224-1" defer></script>
 
 material_theme:
   enable: false
