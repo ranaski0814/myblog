@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>交换代数与代数几何 · 知识卡片思维导图（参考许金兴讲义）</title>
+<title>交换代数前五章考纲 · 知识卡片思维导图（许金兴讲义）</title>
 <style>
   :root, html[data-theme="dark"] {
     --bg: #101318;
@@ -157,7 +157,7 @@
     max-height: calc(100% - 76px);
   }
   .dock-card {
-    background: var(--panel-glass); backdrop-filter: blur(10px);
+    background: var(--panel-glass); 
     border: 1px solid var(--border); border-radius: 10px;
     padding: 9px 10px; box-shadow: var(--shadow); pointer-events: auto;
     width: 248px;
@@ -220,7 +220,7 @@
   .bottom-dock {
     position: absolute; left: 12px; bottom: 12px; z-index: 20;
     display: flex; align-items: center; gap: 6px;
-    background: var(--panel-glass); backdrop-filter: blur(10px);
+    background: var(--panel-glass); 
     border: 1px solid var(--border); border-radius: 10px;
     padding: 6px 9px; box-shadow: var(--shadow);
   }
@@ -250,12 +250,13 @@
   .canvas-viewport {
     flex: 1; position: relative; overflow: hidden; cursor: grab;
     background-color: var(--bg);
-    background-image: radial-gradient(var(--bg-grid) 1.25px, transparent 1.25px);
-    background-size: 26px 26px;
+    background-image: radial-gradient(var(--bg-grid) 1.15px, transparent 1.15px);
+    background-size: 28px 28px;
     touch-action: none;
     overscroll-behavior: none;
     user-select: none;
     -webkit-user-select: none;
+    contain: strict;
   }
   .canvas-viewport.panning { cursor: grabbing; }
   .left-dock, .bottom-dock, .inspector { touch-action: auto; }
@@ -267,6 +268,8 @@
   .canvas-world {
     position: absolute; left: 0; top: 0; width: 0; height: 0;
     transform-origin: 0 0;
+    will-change: transform;
+    backface-visibility: hidden;
   }
 
   /* 章节背景泳道 */
@@ -288,11 +291,11 @@
     position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 3;
   }
   .edge-path {
-    fill: none; stroke-width: 2.1; pointer-events: stroke; cursor: pointer;
-    transition: stroke-width 0.15s, opacity 0.15s;
+    fill: none; stroke-width: 2; pointer-events: none;
+    shape-rendering: optimizeSpeed;
   }
   .edge-path:hover { stroke-width: 3.8; opacity: 1 !important; }
-  .edge-path.selected { stroke-width: 3.6; opacity: 1 !important; filter: drop-shadow(0 0 6px rgba(88,166,255,0.55)); }
+  .edge-path.selected { stroke-width: 3.4; opacity: 1 !important; }
   .edge-path.highlight { stroke-width: 3.2; opacity: 0.98 !important; }
   .edge-path.dimmed { opacity: 0.12 !important; }
   .edge-label-bg {
@@ -310,12 +313,25 @@
   .node {
     position: absolute; width: 276px; min-height: 92px;
     background: var(--panel); border: 1.5px solid var(--border);
-    border-radius: var(--radius); box-shadow: var(--card-shadow);
-    cursor: grab; transition: border-color 0.15s, box-shadow 0.15s, opacity 0.18s;
+    border-radius: var(--radius); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    cursor: grab; transition: border-color 0.14s, opacity 0.14s;
     display: flex; flex-direction: column;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
+    contain: layout style;
+  }
+  .canvas-viewport.is-interacting .node {
+    transition: none !important;
+    box-shadow: none !important;
+  }
+  .canvas-viewport.is-interacting .edge-label-g {
+    display: none;
+  }
+  .node.dragging {
+    cursor: grabbing; z-index: 20;
+    will-change: transform;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34) !important;
   }
   .node.dragging { cursor: grabbing; z-index: 20; box-shadow: 0 14px 36px rgba(0,0,0,0.45); }
   .node:hover { border-color: var(--border-light); z-index: 8; }
@@ -626,7 +642,7 @@
         <div id="dockBody">
           <input id="searchInput" class="search-box" placeholder="搜定理、概念、符号、几何直觉..." oninput="renderCanvas()" />
           <select id="chapterFilter" class="dock-select" onchange="onChapterFilterChange()">
-            <option value="all">全部章节（第1~11章 + 附录A）</option>
+            <option value="all">全部章节（第1~5章 考纲）</option>
           </select>
           <select id="masteryFilter" class="dock-select" onchange="renderCanvas()">
             <option value="all">全部学习状态</option>
@@ -742,7 +758,7 @@
     <div class="modal-body" style="line-height:1.75; font-size:13.5px; color:var(--text-dim);">
       <p style="margin-top:0">选择要执行的操作（建议先点顶部 <strong>备份JSON</strong> 保存你的个人随笔与打卡进度）：</p>
       <ul style="padding-left:18px; margin:8px 0;">
-        <li><strong>恢复默认讲义全景</strong>：恢复许金兴《交换代数讲义》全部 <strong>56 张核心知识卡片</strong>的默认布局与内容。</li>
+        <li><strong>恢复默认讲义全景</strong>：恢复交换代数前五章考纲（不含 §3.5 准素分解、§5.3 Zariski 主定理）全部 <strong>34 张核心知识卡片</strong>的默认布局与内容。</li>
         <li><strong>仅清空学习打卡</strong>：保留你的卡片位置与个人随笔，仅重置「已掌握 / 正在理解」状态。</li>
       </ul>
     </div>
@@ -758,6 +774,7 @@
 <script>
 const STORAGE_KEY = 'commutative_algebra_mindmap_xu_v1';
 const THEME_KEY = 'commutative_algebra_mindmap_theme';
+const SCHEMA_VERSION = 'exam_ch1_5_v2';
 
 const TYPE_META = {
   concept:   { label: '核心概念', icon: '◆', color: '#e2a447', arrow: 'url(#arrow-concept)' },
@@ -768,30 +785,26 @@ const TYPE_META = {
 };
 
 const CHAPTERS = [
-  { id: 'ch1',  label: '第一章 · 环及其局部化',       sub: '函数环、Spec A、局部化、B-层、Noether 环', col: 0 },
-  { id: 'ch2',  label: '第二章 · 模及其局部化',       sub: '向量丛截面、张量积、正合列、长度、支集', col: 1 },
+  { id: 'ch1',  label: '第一章 · 环及其局部化',       sub: '函数环、Spec A、局部化、导体理想、B-层、Noether 环', col: 0 },
+  { id: 'ch2',  label: '第二章 · 模及其局部化',       sub: '自由模、张量与纤维积、正合列、长度、支集', col: 1 },
   { id: 'ch3a', label: '第三章(上) · 局部核心技术',   sub: '行列式技巧、Nakayama、素避、Artin–Rees、完备化', col: 2 },
-  { id: 'ch3b', label: '第三章(下) · 伴随素理想与整扩张', sub: 'Ass(M)、准素分解、整扩张、零点定理、模 p 约化', col: 3 },
-  { id: 'ch4',  label: '第四章 · Dedekind 整环',      sub: 'DVR、分歧与剩余类域、Frobenius 元、理想类群', col: 4 },
-  { id: 'ch5',  label: '第五章 · 维数理论',           sub: '上升下降、Krull 主理想、纤维维数、Zariski 主定理、正则初步', col: 5 },
-  { id: 'ch6',  label: '第六章 · 同调工具',           sub: '复形同伦、标准单形与 Čech 复形、投射消解、Tor 与 Ext', col: 6 },
-  { id: 'ch7',  label: '第七章 · 平坦性',             sub: '局部判别法、忠实平坦、Amitsur 复形、平坦下降与 Galois 下降', col: 7 },
-  { id: 'ch8',  label: '第八章 · Cohen–Macaulay 环',  sub: 'Koszul 复形、正则序列、深度、奇迹平坦、Serre 整闭判据', col: 8 },
-  { id: 'ch9',  label: '第九章 · 正则局部环',         sub: '极小自由消解、Serre 同调刻画、正则局部环是 UFD', col: 9 },
-  { id: 'ch10', label: '第十章 · 微分模',             sub: 'Ω_{B/A}、两个基本正合列、Jacobian 判据、光滑/平展、相对 Frobenius', col: 10 },
-  { id: 'ch11', label: '第十一章 & 附录A · 联络与下降', sub: '可积联络、晶体/分层/D-模、Cartier 下降、p-曲率猜想', col: 11 }
+  { id: 'ch3b', label: '第三章(下) · Ass 与整扩张',   sub: 'Ass(M)、整扩张、Hensel、正规化、零点定理、不变子环', col: 3 },
+  { id: 'ch4',  label: '第四章 · Dedekind 整环',      sub: 'DVR、证 Dedekind 方法流、有限扩张、Pic=Cl=Cl′', col: 4 },
+  { id: 'ch5',  label: '第五章 · 维数理论',           sub: '上升下降、Krull 主理想、Hilbert–Samuel、纤维维数、正则初步', col: 5 }
 ];
 
 const TRACKS = [
-  { id: 'all', name: '🗺️ 全书全景导图', desc: '全书 11 章 + 附录 A 全览', filterFn: () => true },
-  { id: 'foundation', name: '🌱 入门基石 (1–3章)', desc: '从函数环到零点定理与完备化',
-    chapters: ['ch1', 'ch2', 'ch3a', 'ch3b'] },
-  { id: 'geo', name: '🔭 代数几何直觉线', desc: 'Spec → 层 → 纤维积 → 维数 → 平坦族 → 光滑平展',
-    ids: ['c1_func','c1_spec','c1_loc','c1_sheaf','c2_tensor','c2_supp','e3_node','c3_null','c4_pic','c5_fgdim','e5_blowup','c5_zmt','c5_reg0','c7_fflat','c8_miracle','c10_omega','c10_seq','c10_smooth','c10_etale','c11_crys'] },
-  { id: 'local', name: '🏛️ 局部环圣殿 (DVR→CM→正则)', desc: 'DVR、Dedekind、维数、CM 环到正则局部环 UFD',
-    ids: ['c1_loc','c3_nak','c3_pa','c3_comp','c4_dvr','c4_ded','c4_ext','c4_pic','c5_kpit','c5_reg0','c6_torext','c8_koszul','c8_depth','c8_miracle','c8_serre','c9_minres','c9_serre','c9_ufd'] },
-  { id: 'descent', name: '🔮 下降与算术线 (p-曲率)', desc: '层粘合 → Čech → Amitsur → 下降 → 晶体/D-模 → Cartier 下降 → p-曲率猜想',
-    ids: ['c1_sheaf','c2_supp','c3_modp','c6_cech','c7_fflat','c7_amitsur','c7_desc','c7_galois','c10_omega','c10_etale','c10_frob','c11_conn','c11_crys','c11_cartier','cA_gk','eA_ode'] }
+  { id: 'all', name: '🗺️ 考纲全景 (第1–5章)', desc: '前五章全部考纲内容（不含 §3.5 准素分解、§5.3 Zariski 主定理）', filterFn: () => true },
+  { id: 'local_global', name: '⚡ 局部推整体与正合性', desc: '导体理想、B-层粘合、逐点判正合、有限表示与 Ass 判零',
+    ids: ['c1_spec','c1_loc','c1_conductor','c1_sheaf','c2_mod','c2_exact','c2_homloc','c2_supp','c3_ass'] },
+  { id: 'comp_nak', name: '🧲 Nakayama 与完备化链', desc: '行列式技巧 → Nakayama → 素避 → Artin–Rees → 完备化 → Hensel',
+    ids: ['c3_nak','c3_pa','c3_comp','e3_node','c3_hensel','c4_dvr','c5_hs','c5_reg0'] },
+  { id: 'int_null', name: '🧭 整扩张与零点定理链', desc: '整扩张、有限群不变子环、Noether 正规化、零点定理、模 p 约化、上升下降',
+    ids: ['c1_loc','c2_tensor','c3_nak','c3_int','c3_hensel','c3_null','c3_modp','c5_gugd','c5_fgdim'] },
+  { id: 'dedekind', name: '💎 Dedekind 整环与类群', desc: 'DVR → 高度 1 整闭 → 证 Dedekind 三步模板 → ∑ e_i f_i → 三大同构',
+    ids: ['e1_specz','c3_ass','c3_int','c4_dvr','c4_method','c4_ded','c4_ext','c4_pic'] },
+  { id: 'dim_reg', name: '📐 维数三等价与正则局部环', desc: '上升下降、Krull 主理想、Hilbert–Samuel 三等价、纤维跳变、正则局部环判别',
+    ids: ['c2_jh','c3_pa','c3_comp','c5_gugd','c5_kpit','c5_hs','c5_fgdim','e5_blowup','c5_reg0','c5_jacobian'] }
 ];
 
 function getDefaultData() {
@@ -804,55 +817,65 @@ function getDefaultData() {
       statement: '对拓扑空间 `X` 上的函数环 `C(X)`：\n• 点 `a ∈ X` ↔ 极大理想 `m_a = {f | f(a) = 0}`\n• 函数取值 `f(a)` ↔ `f` 在剩余类域 `k(m_a) = C(X)/m_a` 中的像\n• 连续映射 `g: X → Y` ↔ 拉回环同态 `g^♯: C(Y) → C(X), f ↦ f ∘ g`',
       geometry: '复平面 `𝔸^1 = ℂ` 的多项式函数环是 `ℂ[x]`，点 `a` ↔ `(x-a)`，多项式自映射 ↔ `ℂ`-代数自同态。',
       proof: '检验 `g(a)=b ⇒ g^{♯-1}(m_a) = m_b`，正是素理想拉回的原型。',
-      example: '微分流形 ↔ 光滑函数环；复流形 ↔ 全纯函数环；仿射代数簇 ↔ 正则函数环。',
+      example: '微分流形 ↔ 光滑函数环；仿射代数簇 ↔ 正则函数环；`Spec ℤ` ↔ 算术曲线。',
       notes: ''
     },
     {
       id: 'c1_spec', type: 'concept', chapter: 'ch1', ref: '§1.2 命题 1.2.3–1.2.6', status: 'todo',
       title: '素谱空间 Spec A 与 Zariski 拓扑',
-      intuition: '为了保证环同态拉回后仍是“点”，必须把点集从极大理想扩大到全体素理想 `Spec A`。',
-      statement: '• 点集：`Spec A = {A 的全体素理想}`；`f ∈ A` 在 `P` 处取值 `f(P) ∈ k(P) = Frac(A/P)`\n• 主开集：`D(f) = {P | f ∉ P}` 构成开集基，且 `D(f) ∩ D(g) = D(fg)`\n• 闭集：`V(I) = {P | I ⊂ P}`，满足 `V(I)∩V(J)=V(I+J)`，`V(I)∪V(J)=V(IJ)`\n• 拟紧性：`Spec A = ⋃ D(f_j) ⇔ ∑(f_j) = A ⇔ ∃ 有限和 ∑ c_k f_{j_k} = 1`',
-      geometry: '环同态 `φ: A → B` 诱导连续映射 `φ*: Spec B → Spec A, Q ↦ φ^{-1}(Q)`，且 `φ*^{-1}(D(f)) = D(φ(f))`。Zariski 拓扑通常不是 Hausdorff 的！',
+      intuition: '为了保证环同态拉回后仍是“点”，必须把点集扩大到全体素理想 `Spec A`。',
+      statement: '• 点集：`Spec A = {A 的全体素理想}`；`f ∈ A` 在 `P` 处取值 `f(P) ∈ k(P) = Frac(A/P)`\n• 主开集：`D(f) = {P | f ∉ P}` 构成开集基，且 `D(f) ∩ D(g) = D(fg)`\n• 闭集：`V(I) = {P | I ⊂ P}`，满足 `V(∑ I_α)=⋂ V(I_α)`，`V(IJ)=V(I)∪V(J)`\n• 拟紧性：`Spec A = ⋃ D(f_j) ⇔ ∑(f_j) = A ⇔ ∃ 有限和 ∑ c_k f_{j_k} = 1`',
+      geometry: '环同态 `φ: A → B` 诱导连续映射 `φ*: Spec B → Spec A, Q ↦ φ^{-1}(Q)`，且 `φ*^{-1}(D(f)) = D(φ(f))`。',
       proof: '利用 `⋃ D(f_j)` 与 `V(∑(f_j))` 互为补集即可证明拟紧性与开闭集运算律。',
-      example: '主开集覆盖判定法 `∑ c_k f_k = 1` 会在层粘合和 Čech 复形中反复出现！',
+      example: '主开集覆盖判定法 `∑ c_k f_k = 1` 在层粘合、Hw4-1 中反复作为核心步骤出现！',
       notes: ''
     },
     {
-      id: 'c1_loc', type: 'concept', chapter: 'ch1', ref: '§1.3 命题 1.3.2–1.3.19', status: 'todo',
+      id: 'c1_loc', type: 'concept', chapter: 'ch1', ref: '§1.3 命题 1.3.2–1.3.17', status: 'todo',
       title: '环的局部化、纤维与 Krull 维数',
-      intuition: '在 `D(f)` 上允许除以 `f` 得到 `A_f`；在点 `P` 处允许除以 `A\\P` 得到局部环 `A_P`——用放大镜聚焦一点！',
-      statement: '• 局部化 `A_S = S^{-1}A`，满足万有性质：`φ(S) ⊂ B* ⇒ ∃! φ̄: A_S → B`\n• 同胚：`Spec A_f ≃ D(f)`，`Spec(A/I) ≃ V(I)`，纤维 `φ*^{-1}(P) ≃ Spec(B_P / PB_P)`\n• 根式理想 `√I = ⋂_{P⊇I} P` ↔ `Spec A` 闭集（1:1）；素理想 ↔ 不可约闭集\n• Krull 维数 `dim A` = 素理想链最大长度；高度 `ht P = dim A_P`\n• 局部决定整体：`f = 0 ⇔ ∀P, f = 0 ∈ A_P`；整环 `A = ⋂_P A_P`',
-      geometry: '取商 `A/I` 截取闭子空间 `V(I)`；局部化 `A_f` 截取主开集 `D(f)`；两者结合得到映射在点 `P` 处的纤维！约化环（无非零幂零元）上函数处处为零即恒零。',
-      proof: '用零化理想 `ann(f)` 放入极大理想 `m` 中导出矛盾，是“局部推整体”的标准论证模板。',
-      example: '注记 1.3.20：证明分式域元素属于 `A` 的理想 `I={a | ax ∈ A}` 手法在整闭环中反复出现。',
+      intuition: '在 `D(f)` 上允许除以 `f` 得 `A_f`；在点 `P` 处允许除以 `A\\P` 得局部环 `A_P`——聚焦一点！',
+      statement: '• 局部化 `A_S = S^{-1}A` 满足万有性质，与商交换 `(A/I)_{S̄} ≃ A_S/IA_S`，与多项式交换 `A_S[x] ≃ A[x]_S`\n• 同胚：`Spec A_f ≃ D(f)`，`Spec(A/I) ≃ V(I)`，纤维 `φ*^{-1}(P) ≃ Spec(B_P / PB_P)`\n• 根式理想 `√I = ⋂_{P⊇I} P` ↔ 闭集（1:1）；素理想 ↔ 不可约闭集；约化环 `√(0)=0`\n• Krull 维数 `dim A` = 素理想链最大长度；高度 `ht P = dim A_P`',
+      geometry: '取商 `A/I` 截取闭子空间 `V(I)`；局部化 `A_f` 截取主开集 `D(f)`；两者结合得到映射在点 `P` 处的纤维！',
+      proof: '利用万有性质与素理想对应 `Q ↔ i^{-1}(Q)` 统一建立所有交换律与同胚。',
+      example: '推论 1.3.4：`Frac(A/P) ≃ A_P/PA_P`；命题 1.3.5：局部化复合 `(A_{S_1})_{S_2} ≃ A_{S_1 S_2}`。',
       notes: ''
     },
     {
-      id: 'c1_sheaf', type: 'geometry', chapter: 'ch1', ref: '§1.4 命题 1.4.10–1.4.15', status: 'todo',
+      id: 'c1_conductor', type: 'technique', chapter: 'ch1', ref: '§1.3 命题 1.3.18–1.3.23', status: 'todo',
+      title: '导体理想法与局部化提升',
+      intuition: '“局部推整体”的最常用模板：造导体理想 `I`，若 `I ≠ A` 则放进极大理想 `m`，局部化到 `A_m` 立得矛盾！',
+      statement: '• 逐点判零（命题 1.3.18）：`f = 0 ∈ A ⇔ ∀ m ∈ Spec_m A, f/1 = 0 ∈ A_m`\n• 整环交（命题 1.3.19）：`A = ⋂_{P} A_P = ⋂_{m} A_m`\n• 有限生成代数局部提升（命题 1.3.21 / 引理 1.3.22–1.3.23）：若 `φ_P: B_P → C_P` 同构（或满/相等），可扩散到某主开邻域 `D(f)` 上成立！',
+      geometry: '一点 `P` 处成立的有限信息（有限个生成元、有限个关系式），只需把有限个分母乘起来记作 `f ∉ P`，就能扩散到整个开邻域 `D(f)`！',
+      proof: '设 `I = {a ∈ A | ax ∈ A}`（或 `ann(f)`）。若 `I ≠ A`，取极大理想 `m ⊇ I`，由 `A_m` 中条件得 `s ∉ m` 落入 `I`，矛盾！',
+      example: '习题 1.4（Hw2-1）：`I = J ⇔ ∀ m, I_m = J_m`；注记 1.3.20 提示此法在整闭整环（定理 4.1.9）中同样核心！',
+      notes: ''
+    },
+    {
+      id: 'c1_sheaf', type: 'geometry', chapter: 'ch1', ref: '§1.4 命题 1.4.1–1.4.15', status: 'todo',
       title: '层的观点：结构层 O_{Spec A} 与中国剩余定理',
       intuition: '把主开集上的局部函数 `A_f` 无缝粘合成整体函数 `A`，局部环 `A_P` 正是结构层在 `P` 点的“茎”！',
       statement: '• 开集基 `ℬ = {D(f)}` 上的 `ℬ`-层 `𝒪_X(D(f)) := A_f` 满足唯一性与粘合性\n• 茎的计算：`𝒪_{X,P} = lim_{→} A_f ≃ A_P`\n• 既开又闭子集 `Z ⊂ Spec A` 必为主开集 `D(f)`（在 `Z` 上取 1，补集上取 0 粘合！）\n• 零维有限谱环分解：`A ≃ A_{P_1} × … × A_{P_n}`\n• 中国剩余定理：`I_i + I_j = A ⇒ A/(⋂ I_i) ≃ ∏ A/I_i`',
-      geometry: '把中国剩余定理看成“互不相交闭集 `V(I_i)` 都是既开又闭的连通块，因此整体函数环拆成各块上的直积”，几何画面瞬间通透！',
-      proof: '对有限覆盖 `Spec A = ⋃ D(f_i)`，利用单位分解 `∑ c_i f_i^N = 1` 显式构造粘合截面 `s = ∑ c_i h_i`。第 6 章会用 Čech 复形给出更概念化的证明。',
-      example: '习题 1.7：`A ≃ A_1 × A_2`（非零直积）⇔ `Spec A` 不连通。',
+      geometry: '把中国剩余定理看成“互不相交闭集 `V(I_i)` 都是既开又闭的连通块，整体函数环拆成各块直积”，几何画面瞬间通透！',
+      proof: '对有限覆盖 `Spec A = ⋃ D(f_i)`，乘统一幂次使 `g_j b_i = g_i b_j` 并用 `∑ c_j g_j = 1` 拼出整体截面 `s = ∑ c_j b_j`。',
+      example: '习题 1.7：`A ≃ A_1 × A_2`（非零直积）⇔ `Spec A` 不连通 ⇔ 存在非平凡幂等元。',
       notes: ''
     },
     {
       id: 'c1_noeth', type: 'concept', chapter: 'ch1', ref: '§1.5 命题 1.5.1–1.5.5', status: 'todo',
       title: 'Noether 环与不可约分解',
       intuition: '“有限性”的黄金护栏：任意理想有限生成，保证几何空间不会无限细分下去！',
-      statement: '• 等价条件：理想升链稳定 ⇔ 任意非空理想集有极大元 ⇔ 任意理想有限生成\n• 保持性质：商环 `A/I`、多项式环 `A[x]`（Hilbert 基定理）、局部化 `A_S` 皆为 Noether 环\n• Noether 空间：`Spec A` 闭集降链稳定 ⇒ 任意开子集都拟紧\n• 不可约分解：`Spec A = F_1 ∪ … ∪ F_n` 唯一分解为有限个不可约分支 ⇒ 极小素理想只有有限个',
-      geometry: '任意代数簇都可以唯一拆成有限块“完整不可再分”的不可约分支（比如双曲线、直线加点等），且 `dim A = max dim F_i`。',
-      proof: '利用“反例集合必有极小元”的 Noether 归纳法（二叉树必有限步终止）证明不可约分解。',
-      example: '习题 1.15 引入可构造子集（有限个局部闭集之并），是 Chevalley 定理的基础。',
+      statement: '• 等价条件：理想升链稳定 ⇔ 非空理想集有极大元 ⇔ 任意理想有限生成\n• 保持性质：商环 `A/I`、多项式环 `A[x]`（Hilbert 基定理）、局部化 `A_S` 皆为 Noether 环\n• Noether 空间：`Spec A` 闭集降链稳定 ⇒ 任意开子集都拟紧\n• 不可约分解：`Spec A = F_1 ∪ … ∪ F_n` 唯一分解为有限个不可约分支 ⇒ 极小素理想只有有限个',
+      geometry: '任意代数簇都可以唯一拆成有限块不可约分支，且 `dim A = max dim F_i`。',
+      proof: '利用“反例集合必有极小元”的 Noether 归纳法证明不可约分解存在性；唯一性利用不可约集落入有限并必含于其一。',
+      example: 'Hw3-1（习题 1.9）：局部皆整环的 Noether 环拆成有限个整环的直积（极小素理想有限 + 互不相交 + CRT）！',
       notes: ''
     },
     {
       id: 'e1_specz', type: 'example', chapter: 'ch1', ref: '例 1.2.7 & 例 1.3.10', status: 'todo',
       title: '经典示例：Spec ℤ 与 ℤ → ℤ[i] 的纤维',
-      intuition: '算术与几何统一的第一眼：整数环 `ℤ` 就像一条一维算术曲线，每个素数 `p` 是一个闭点！',
-      statement: '• `Spec ℤ = {(0), (2), (3), (5), …}`\n• `(0)` 处剩余类域为 `ℚ`，闭包是全空间（一般点 generic point）\n• `(p)` 处剩余类域为 `𝔽_p`，整数 `n` 在 `(p)` 处取值为 `n mod p ∈ 𝔽_p`\n• `ℤ → ℤ[i] ≃ ℤ[x]/(x^2+1)` 在 `(p)` 处纤维为 `Spec(𝔽_p[x]/(x^2+1))`',
-      geometry: '当 `p ≡ 1 (mod 4)` 时纤维裂为 2 个点（完全分裂）；`p ≡ 3 (mod 4)` 时为 1 个点（惰性）；`p = 2` 时 `𝔽_2[x]/(x+1)^2` 出现二重根（分歧）！',
+      intuition: '算术与几何统一的第一眼：整数环 `ℤ` 像一条一维算术曲线，每个素数 `p` 是一个闭点！',
+      statement: '• `Spec ℤ = {(0), (2), (3), (5), …}`；`(0)` 为一般点（`k((0)) = ℚ`），`(p)` 为闭点（`k((p)) = 𝔽_p`）\n• `ℤ → ℤ[i] ≃ ℤ[x]/(x^2+1)` 在 `(p)` 处纤维为 `Spec(𝔽_p[x]/(x^2+1))`\n  – `p ≡ 1 (mod 4)`：裂为 2 点（分裂）\n  – `p ≡ 3 (mod 4)`：1 点，剩余类域二次扩域（惰性）\n  – `p = 2`：`𝔽_2[x]/(x+1)^2`，重根（分歧）',
+      geometry: '这正是第四章 Dedekind 整环分歧理论与 `∑ e_i f_i = [L:K]` 最直观的起点原型！',
       proof: '连续使用局部化与商环交换、局部化与多项式环交换即可算出纤维环。',
       example: '在一般点 `(0)` 处的纤维是 `Spec ℚ[x]/(x^2+1) = Spec ℚ(i)`，仅含一个一般点。',
       notes: ''
@@ -863,9 +886,9 @@ function getDefaultData() {
       id: 'c2_mod', type: 'concept', chapter: 'ch2', ref: '§2.1 命题 2.1.3–2.1.11', status: 'todo',
       title: '模、自由模与模的局部化 M_S',
       intuition: '环是空间上的函数，模就是空间上的“向量丛截面”（允许秩在不同点变化甚至出现挠元）。',
-      statement: '• `A`-模 `M` ⇔ Abel 群 + 环同态 `A → End(M)`\n• 自由模万有性质；有限自由模的基个数（秩 `rank M`）唯一不变（矩阵行列式技巧或模 `m` 约化到域）\n• 模的局部化 `M_S = S^{-1}M` 为 `A_S`-模，满足万有性质\n• 逐点判零：`s = 0 ∈ M ⇔ ∀ P ∈ Spec A, s = 0 ∈ M_P`',
-      geometry: '并不是所有模都有基（如 `ℚ` 作为 `ℤ`-模），就像不是所有空间上的层都是平凡向量丛一样。',
-      proof: '引理 2.1.5 展示了一个精妙的“万有多项式环技巧”：在整系数多项式环 `ℤ[x_{ij}, y_{kl}]` 上利用分式域证明 `det(QP)=0`，再代入一般环 `A`！',
+      statement: '• 自由模万有性质；有限自由模的基个数（秩）唯一不变（矩阵万有多项式引理 2.1.5 或模 `m` 约化到域）\n• 同态基本定理与子模对应（定理 2.1.6–2.1.9）\n• 模的局部化 `M_S = S^{-1}M` 满足万有性质（命题 2.1.10）\n• 逐点判零（命题 2.1.11）：`s = 0 ∈ M ⇔ ∀ P ∈ Spec A (或 ∀ m), s/1 = 0 ∈ M_P`',
+      geometry: '不是所有模都有基（如 `ℚ` 作为 `ℤ`-模），就像不是所有空间上的层都是平凡向量丛一样。',
+      proof: '逐点判零对 `ann_A(s)` 取极大理想 `m` 反证；局部化复合 `(M_{S_1})_{S_2} ≃ M_{S_1 S_2}` 直接解决 Hw4-1！',
       example: '`k`-线性空间 `V` 配线性变换 `φ` 构成 `k[x]`-模（线性代数标准型的根源）。',
       notes: ''
     },
@@ -873,124 +896,144 @@ function getDefaultData() {
       id: 'c2_tensor', type: 'concept', chapter: 'ch2', ref: '§2.2 命题 2.2.2–2.2.15', status: 'todo',
       title: '张量积与代数纤维积（卡式图）',
       intuition: '张量积把双线性映射线性化；对代数做张量积 `B ⊗_A C`，在几何上就是做“基变换 / 纤维积”！',
-      statement: '• 模张量积万有性质；`M ⊗_A (A/I) ≃ M/IM`；`M_S ≃ M ⊗_A A_S`\n• 伴随公式：`Hom_B(M ⊗_A B, N) ≃ Hom_A(M, N)`\n• 代数张量积 `B ⊗_A C` 对应卡式图（□），其素谱给出满射：\n  `Spec(B ⊗_A C) ↠ Spec B ×_{Spec A} Spec C`\n• 纤维刻画：`φ*^{-1}(P) ≃ Spec(B ⊗_A k(P)) ≃ Spec(B_P / PB_P)`',
-      geometry: '注意 `Spec(B ⊗_A C) → Spec B ×_{Spec A} Spec C` 一般不是单射！例如 `ℂ ⊗_ℝ ℂ ≃ ℂ × ℂ` 有两点，但集合纤维积仅 1 点。这说明在概型论中更应把点看作 `Hom(A, L)`。',
-      proof: '通过 `Hom(A, L)` 探测素理想 `Ker(A → L)`，用 `k(P_1) ⊗_{k(P)} k(P_2)` 商掉极大理想构造公共扩域 `L` 证明满射性。',
-      example: '基变换算多项式商环：`A[x_1,…,x_n]/(f_1,…,f_m) ⊗_A B ≃ B[x_1,…,x_n]/(f_1,…,f_m)`（例 2.3.11）。',
+      statement: '• 模张量积：`M ⊗_A (A/I) ≃ M/IM`；`M_S ≃ M ⊗_A A_S`；`(M ⊗_A B) ⊗_B N ≃ M ⊗_A N`\n• 两大伴随：`Hom_B(M ⊗_A B, N) ≃ Hom_A(M, N)`；`Hom_A(M_1 ⊗ M_2, M_3) ≃ Hom_A(M_1, Hom_A(M_2, M_3))`\n• 代数张量积与卡式图粘贴（命题 2.2.9–2.2.10）：`Spec(B ⊗_A C) ↠ Spec B ×_{Spec A} Spec C` **满射**\n• 纤维刻画（推论 2.2.13）：`φ*^{-1}(P) ≃ Spec(B ⊗_A k(P)) ≃ Spec(B_P / PB_P)`',
+      geometry: '注意 `Spec(B ⊗_A C) → Spec B ×_{Spec A} Spec C` 一般不是单射！如 `ℂ ⊗_ℝ ℂ ≃ ℂ × ℂ` 有 2 点，集合纤维积仅 1 点。',
+      proof: '对 `(Q_1, Q_2)`，非零域张量积 `k(Q_1) ⊗_{k(P)} k(Q_2)` 必含素理想，拉回即得原像。',
+      example: '多项式基变换：`A[x_1,…,x_n]/(f_1,…,f_m) ⊗_A B ≃ B[x_1,…,x_n]/(f_1,…,f_m)`（例 2.3.11）。',
       notes: ''
     },
     {
-      id: 'c2_exact', type: 'technique', chapter: 'ch2', ref: '§2.3 命题 2.3.2–2.3.10', status: 'todo',
-      title: '函子性、正合列与局部化交换律',
-      intuition: '局部化完美保正合（不破坏任何精确关系），`Hom` 保左正合，`⊗` 保右正合；这让“逐点检验”威力无穷！',
-      statement: '• 局部化 `S^{-1}(·)` 是**正合函子**（保核、像、商、单满同构）\n• `Hom_A(M, ·)` 与 `Hom_A(·, N)`（反变）为**左正合函子**\n• `M ⊗_A ·` 为**右正合函子**\n• 逐点检验：复形正合（或同态为单/满/同构，或子模相等）⇔ 对 `∀ P ∈ Spec A` 局部化后成立\n• 交换律：`(M ⊗_A N)_S ≃ M_S ⊗_{A_S} N_S`；`M` 有限表现时 `Hom_A(M, N)_S ≃ Hom_{A_S}(M_S, N_S)`',
-      geometry: '把一个代数关系拆成短正合列 `0 → M_1 → M_2 → M_3 → 0`，就可以在每一点 `P` 处局部检查它是否成立。',
-      proof: '证明 `⊗` 与 `Hom` 和局部化交换时，用右正合列 `F_1 → F_2 → M → 0`（约化到自由模 + 五引理特例命题 2.3.2），是极其常用的同调套路！',
-      example: '注意 `⊗` 不保单射（如 `0 → ℤ → ℤ → ℤ/2ℤ → 0` 张量 `ℤ/2ℤ`），这正是第 7 章引入“平坦性”的动机。',
+      id: 'c2_exact', type: 'technique', chapter: 'ch2', ref: '§2.3 命题 2.3.2–2.3.8', status: 'todo',
+      title: '三大函子正合性与逐点判定法',
+      intuition: '局部化完美保正合（不破坏任何精确关系），`Hom` 左正合，`⊗` 右正合；这让“逐点检验”威力无穷！',
+      statement: '• 局部化 `S^{-1}(·)` **正合**（保核、像、商、单满同构）\n• `Hom_A(M, ·)` 与 `Hom_A(·, N)`（反变）**左正合**\n• `M ⊗_A ·` **右正合**（由 Tensor–Hom 伴随瞬间导出！）\n• **逐点判定**（命题 2.3.6–2.3.8）：复形正合 / 同态单、满、同构 / 子模相等 ⇔ `∀ m ∈ Spec_m A` 局部化后成立',
+      geometry: '把一个整体代数关系写进正合列，就能逐点放大到局部环 `A_m` 上检查它是否成立！',
+      proof: '复形同调 `(Ker ψ / Im φ)_P ≃ Ker ψ_P / Im φ_P`，再套模的逐点判零（命题 2.1.11）即得！',
+      example: '反例警示：`⊗` 不保单射（如 `0 → ℤ → ℤ → ℤ/2ℤ → 0` 张量 `ℤ/2ℤ`）。',
+      notes: ''
+    },
+    {
+      id: 'c2_homloc', type: 'technique', chapter: 'ch2', ref: '§2.3 命题 2.3.9–2.3.10', status: 'todo',
+      title: '有限自由表示 + 正合性证函子交换',
+      intuition: '证“正合函子与 `Hom_A(M, -)` 交换”的万能模板：把 `M` 夹进有限自由表示 `A^p → A^q → M → 0`！',
+      statement: '• 张量积与局部化交换（命题 2.3.9）：`(M ⊗_A N)_S ≃ M_S ⊗_{A_S} N_S`（无有限性要求！）\n• `Hom` 与局部化交换（命题 2.3.10）：若 `M` 为**有限表示** `A`-模（Noether 环上即有限生成！），则\n  `Hom_A(M, N)_S ≃ Hom_{A_S}(M_S, N_S)`',
+      geometry: '同一套“有限自由表示 + 左正合 + 自由模上显然成立”的五引理骨架，在第三章还用来秒证 `M ⊗_A Â ≃ M̂` 与 `Hom_A(M, N) ⊗ Â ≃ Hom_{Â}(M̂, N̂)`（Hw6-1）！',
+      proof: '取 `A^p → A^q → M → 0`，套左正合函子 `Hom(-, N)_S` 与 `Hom_{A_S}((-)_S, N_S)`，在 `A^p, A^q` 上均为 `N_S^p, N_S^q`，故核自然同构。',
+      example: '习题 2.6（反例）：无限生成模局部秩 1 自由未必整体有限，`Hom` 也未必与局部化交换！',
       notes: ''
     },
     {
       id: 'c2_jh', type: 'theorem', chapter: 'ch2', ref: '§2.4 定理 2.4.5 & 命题 2.4.8', status: 'todo',
       title: 'Noether 模、Jordan–Hölder 与模的长度',
       intuition: '“长度 `ℓ_A(M)`”是线性空间维数在一般环上的推广——专门用来数“带重数的交点个数”！',
-      statement: '• Noether 环上的有限生成模都是 Noether 模；对短正合列 `0 → N → M → M/N → 0`，`M` Noether ⇔ `N` 和 `M/N` 皆 Noether\n• Jordan–Hölder 定理：存在合成列 `M = M_0 ⊊ … ⊊ M_n = 0`（商皆单模 `A/m`）时，长度与因子集（计重数）唯一\n• 可加性：`ℓ(M) = ℓ(N) + ℓ(M/N)`\n• 局部环计算公式：若 `m^a M = 0`，则 `ℓ_A(M) = ∑_{i≥0} dim_k(m^i M / m^{i+1} M)`',
-      geometry: '对域 `k`，`ℓ_k(V) = dim_k V`；对局部环上的“胖点” `k[x]/(x^n)`，长度就是重数 `n`！',
-      proof: '利用第二同构定理的菱形图归纳证明合成列可加细且因子集不变。',
-      example: '`ℓ_ℤ(ℤ/p^n ℤ) = n`；更一般地 `ℓ_ℤ(ℤ/mℤ)` 等于 `m` 的素因子重数之和（习题 2.5）。',
+      statement: '• 短正合列 `0 → N → M → Q → 0` 中 `M` Noether ⇔ `N, Q` 皆 Noether；Noether 环上有限模皆 Noether\n• **Jordan–Hölder 定理**（定理 2.4.5）：合成列长度 `ℓ_A(M)` 良定且对短正合列**可加** `ℓ(M) = ℓ(N) + ℓ(Q)`\n• **局部环长度公式**（命题 2.4.8）：Noether 局部环 `(A, m, k)` 上有限模若 `m^a M = 0`，则\n  `ℓ_A(M) = ∑_{i=0}^{a-1} dim_k(m^i M / m^{i+1} M) < ∞`',
+      geometry: '对域 `k`，`ℓ_k(V) = dim_k V`；对局部环上的“胖点” `k[x]/(x^n)`，长度就是重数 `n`！也是第五章 Hilbert–Samuel 多项式 `ℓ(M/m^n M)` 的基石。',
+      proof: '滤过 `M ⊇ mM ⊇ … ⊇ m^a M = 0` 每层商因子都是有限维 `k`-空间，单子商即一维空间，累加即得。',
+      example: 'Hw4-2（习题 2.10）：用 `I=(x,f)` 的滤过证明 `k[x,y]/(x^n,f)` 长度有限！',
       notes: ''
     },
     {
       id: 'c2_supp', type: 'geometry', chapter: 'ch2', ref: '§2.5 命题 2.5.1–2.5.11', status: 'todo',
       title: '拟凝聚模层 M̃、支集与相交重数',
-      intuition: '模 `M` 变成 `Spec A` 上的层 `M̃`，支集 `Supp(M)` 就是这个模“真正活着”的几何闭区域！',
-      statement: '• `M̃(D(f)) := M_f` 是 `ℬ`-层，在 `P` 处的茎 `M̃_P ≃ M_P`\n• 支集 `Supp(M) = {P | M_P ≠ 0}`；短正合列满足 `Supp(M_2) = Supp(M_1) ∪ Supp(M_3)`\n• 有限模闭性：`M` 有限 ⇒ `Supp(M) = V(ann M)`\n• 有限长度刻画（Noether 环）：`ℓ_A(M) < ∞` ⇔ `M` 有限且 `Supp(M)` 为有限个闭点（此时 `M ≃ ∏ M_{m_i}`）',
-      geometry: '两条平面曲线 `f=0, g=0` 的交点集就是 `Supp(k[x,y]/(f,g))`，长度 `ℓ(k[x,y]/(f,g))` 恰是计重数的总交点数，交点 `m_i` 处的局部相交重数是 `dim_k M_{m_i}`！',
-      proof: '当 `Supp(M) = {m_1,…,m_r}` 均为闭点时，用 `ℬ`-层粘合直接把 `M` 拆成局部化之积 `∏ M_{m_i}`。',
-      example: '例 2.5.11：代数闭域上两条不可约曲线相交重数的交换代数定义。',
+      intuition: '模 `M` 变成 `Spec A` 上的 `ℬ`-层 `M̃`，支集 `Supp(M)` 就是这个模“真正活着”的几何闭区域！',
+      statement: '• `M̃(D(f)) := M_f` 是 `ℬ`-层，茎 `M̃_P ≃ M_P`\n• 支集 `Supp(M) = {P | M_P ≠ 0}`；短正合列 `Supp(M_2) = Supp(M_1) ∪ Supp(M_3)`；有限模 `Supp(M) = V(ann M)`\n• 有限闭点拆直积（命题 2.5.4）：`Supp(M) = {m_1,…,m_r} ⇒ M ≃ ∏ M_{m_i}`\n• **有限长度刻画**（命题 2.5.10）：`ℓ_A(M) < ∞ ⇔ M` 有限且 `Supp(M)` 为有限个极大理想',
+      geometry: '例 2.5.11：两条平面曲线 `f=0, g=0` 的交点集就是 `Supp(k[x,y]/(f,g))`，长度恰为计重数的总交点数，局部相交重数为 `dim_k M_{m_i}`！',
+      proof: '当 `Supp(M) = {m_1,…,m_r}` 时由 `ℬ`-层粘合拆成直积 `∏ M_{m_i}`，在每个局部环上 `√(ann M_m) = mA_m` 得 `m^a M_m = 0`，由命题 2.4.8 有限长！',
+      example: '变式 2B：抛物线 `y=x^2` 与 `y=0` 交于原点，重数 `ℓ(k[x,y]/(y-x^2, y)) = dim_k k[x]/(x^2) = 2`。',
       notes: ''
     },
 
     // ==================== 第三章(上) 局部核心技术 ====================
     {
-      id: 'c3_nak', type: 'theorem', chapter: 'ch3a', ref: '§3.1 定理 3.1.1 & 引理 3.1.3', status: 'todo',
+      id: 'c3_nak', type: 'theorem', chapter: 'ch3a', ref: '§3.1 定理 3.1.1–例 3.1.7', status: 'todo',
       title: '行列式技巧与 Nakayama 引理',
-      intuition: '局部环上的“无敌魔杖”：想知道有限模是不是零、或找最少生成元？全都可以先模极大理想 `m` 降维成线性代数！',
-      statement: '• 行列式技巧：`(det P) I_n = P* P` ⇒ Cayley–Hamilton 定理 `det(φ I_n - P) = 0`\n• 推论：有限 `A`-模的满自同态必为同构（命题 3.1.2）\n• **Nakayama 引理**：`(A, m, k)` 局部环，`M` 有限 `A`-模：\n  ① `M = mM ⇒ M = 0`（即 `M ⊗_A k = 0 ⇒ M = 0`）\n  ② `M = mM + N ⇒ M = N`\n  ③ `x̄_1,…,x̄_n` 生成 `M/mM` ⇒ `x_1,…,x_n` 生成 `M`（极小生成元 ↔ `M/mM` 的基）',
-      geometry: '把一个局部环上的有限模限制到闭点纤维 `M ⊗_A k`，如果纤维为零，那么在这个点的整个局部邻域上模都是零！',
-      proof: '由 `M = mM` 得 `(I_n - P) e = 0`，乘伴随阵得 `det(I_n - P) M = 0`；因 `det(I_n - P) ∈ 1 + m ⊂ A*` 可逆，故 `M = 0`。',
-      example: '例 3.1.7 提醒：极小生成元未必线性无关！`ℤ_{(p)}^2 / (pe_1+pe_2)` 极小生成元有 2 个，但它不是自由模。',
+      intuition: '局部环上的“无敌魔杖”：判零、判满、找最少生成元，全都能先模极大理想 `m` 降维成域上线性代数！',
+      statement: '• **Cayley–Hamilton**（定理 3.1.1）：`(det P) I_n = P* P ⇒ φ^n + c_1 φ^{n-1} + … + c_n = 0`（`c_k ∈ I^k`）\n• 推论（命题 3.1.2）：有限 `A`-模的满自同态必为同构\n• **Nakayama 引理**（引理 3.1.3–推论 3.1.5）：局部环 `(A, m, k)` 上有限模 `M`：\n  ① `M = mM ⇒ M = 0`；② `M = mM + N ⇒ M = N`；③ 极小生成元个数 `= dim_k(M/mM)`',
+      geometry: '把局部环上的有限模限制到闭点纤维 `M ⊗_A k`：纤维为零则整块局部邻域为零！',
+      proof: '由 `M = mM` 得 `det(I_n - P) M = 0`，而 `1 + m ⊂ A*` 全可逆，故 `M = 0`。',
+      example: 'Hw5-1：行列式技巧 3 行直接证 `√(ann(M/IM)) = √(ann(M)+I)`；例 3.1.7 警示：极小生成元未必线性无关！',
       notes: ''
     },
     {
       id: 'c3_pa', type: 'technique', chapter: 'ch3a', ref: '§3.2 引理 3.2.1', status: 'todo',
       title: '素避引理 (Prime Avoidance)',
-      intuition: '想在理想 `I` 里挑一个元素同时避开有限个素理想 `P_1,…,P_r`？只要 `I` 没被任何一个完全吃掉就一定挑得到！',
-      statement: '设 `I, P_1,…,P_r` 为环 `A` 的理想，且 `P_3,…,P_r` 为素理想。\n若 `∀ i, I ⊄ P_i`，则 `I ⊄ ⋃_{i=1}^r P_i`。\n（注意：对 `r = 2` 甚至不需要素理想假设！）',
-      geometry: '几何上等价于：不可约闭集 `V(P_i)` 的有限交如果包含在 `V(I)` 中（或点集并），必有一个整块落入其中。',
-      proof: '对 `r` 归纳：`r=2` 取 `a_1+a_2`；`r≥3` 设 `a ∈ I\\⋃_{i<r} P_i` 且 `a ∈ P_r`，再取 `b ∈ I P_1…P_{r-1}\\P_r`，则 `a+b` 避开全部 `P_i`。',
-      example: '全书高频工具：用来找正则元（避开 `Ass(M)`）、找降维元（避开极小素理想）、找正则参数（避开 `m^2` 和极小素理想）！',
+      intuition: '想在理想 `I` 里挑一个元素同时避开有限个素理想 `P_1,…,P_r`？只要 `I` 没被任何一个吃掉就一定能挑到！',
+      statement: '设 `I, P_1,…,P_r` 为环 `A` 的理想，且 `P_3,…,P_r` 为素理想。\n若 `∀ i, I ⊄ P_i`，则 `I ⊄ ⋃_{i=1}^r P_i`。\n（注意：`r = 2` 时甚至不需要素理想假设！）',
+      geometry: '不可约闭集 `V(P_i)` 的有限交含于闭集 `V(I)` 时，必有某整块含于其中。',
+      proof: '归纳：取 `a_j ∈ I \\ ⋃_{i≠j} P_i`；若全有 `a_j ∈ P_j`，则 `a_r + a_1…a_{r-1} ∈ I \\ ⋃ P_i`。',
+      example: '考场高频三连用：① 避开 `Ass(M)` 找正则元；② 避开极小素理想找降维元（引理 5.1.8）；③ 避开 `m^2` 和极小素理想找正则参数（命题 5.5.3）！',
       notes: ''
     },
     {
-      id: 'c3_comp', type: 'theorem', chapter: 'ch3a', ref: '§3.3 引理 3.3.1 & 命题 3.3.6–3.3.12', status: 'todo',
+      id: 'c3_comp', type: 'theorem', chapter: 'ch3a', ref: '§3.3 引理 3.3.1–命题 3.3.12', status: 'todo',
       title: 'Artin–Rees 引理、Krull 交集与完备化',
-      intuition: '在 `I`-进完备化 `Â = lim← A/I^n` 里可以像泰勒级数一样做无穷展开，得到比 Zariski 开邻域更精细的“解析局部”！',
-      statement: '• **Artin–Rees 引理**：`A` Noether、`M` 有限、`N ⊂ M` ⇒ `∃c ≥ 1, ∀i ≥ c`, `N ∩ I^i M = I^{i-c}(N ∩ I^c M)`\n• **Krull 交集定理**：Noether 局部环 `(A, m)` 上有限模满足 `⋂_{i≥0} m^i M = 0`\n• **完备化正合性**：在有限 `A`-模上，`M ↦ M̂ = lim← M/I^n M` 是正合函子，且 `M̂ ≃ M ⊗_A Â`（从而 `A → Â` 平坦！）\n• `Â` 仍是 Noether 环；`(A, m, k)` 局部环 ⇒ `(Â, mÂ, k)` 仍是局部环',
-      geometry: 'Krull 交集定理说：在一点各阶泰勒展开全为零的正则函数必恒为零。Artin–Rees 保证了子空间诱导的拓扑与自身 `I`-进拓扑一致。',
-      proof: '构造 Rees 代数 `S = ⨁_{i≥0} I^i`（是 `A[x_1,…,x_n]` 商环故 Noether），把 `⨁ (N ∩ I^i M)` 看作有限 `S`-模即得 Artin–Rees！',
-      example: '`ℂ[x]` 在 `(x)` 处完备化为 `ℂ[[x]]`；`ℤ` 在 `(p)` 处完备化为 `p`-进整数环 `ℤ_p`。',
+      intuition: '在 `I`-进完备化 `Â = lim← A/I^n` 里可以做泰勒级数展开，得到比 Zariski 开邻域更精细的“解析局部”！',
+      statement: '• **Artin–Rees**（引理 3.3.1）：`∃ c ≥ 1, ∀ i ≥ c, N ∩ I^i M = I^{i-c}(N ∩ I^c M)`（源于 Rees 代数 `⨁ I^k` Noether！）\n• **Krull 交集**（定理 3.3.2）：Noether 局部环有限模 `⋂_{i≥0} m^i M = 0`\n• **完备化正合性与张量同构**（命题 3.3.6–3.3.8）：有限模上完备化正合，且 `M ⊗_A Â ≃ M̂`（从而 `Â` 平坦！）\n• `Â` 仍 Noether；局部环完备化 `(Â, mÂ, k)` 仍局部；极大理想处 `M̂^{(m)} ≃ (M_m)^∧`',
+      geometry: 'Krull 交集说：在一点各阶泰勒展开全为零的函数必恒为零。扫雷：正合性与 `M ⊗ Â ≃ M̂` 都严格要求 `M` **有限生成**！',
+      proof: 'Artin–Rees 保证子模诱导拓扑与自身 `I`-进拓扑一致，从而推完备化正合；有限自由表示推 `M ⊗ Â ≃ M̂`。',
+      example: 'Hw5-3（逐阶模 `m^i` 推正合）靠 Krull 交集；Hw6-2 证完备化幂等 `Â^∧ ≃ Â`；`ℤ_{(p)}^∧ = ℤ_p`。',
       notes: ''
     },
     {
-      id: 'e3_node', type: 'example', chapter: 'ch3a', ref: '例 3.3.14 & 推论 3.6.12', status: 'todo',
-      title: '完备化的魔力：节点曲线与 Hensel 引理',
-      intuition: 'Zariski 开集太大，切不开自交曲线的两个分支；完备化就像换上欧氏小圆盘，一下子把两个分支拆开了！',
-      statement: '• 节点曲线 `A = ℂ[x,y]/(y^2 - x^2 - x^3)`（整环！）与两直线交 `B = ℂ[x,y]/(xy)`（非整环）在原点处：\n  Zariski 局部环 `A_m ≄ B_n`，但完备化 `Â_m ≃ ℂ[[x,y]]/(y^2 - x^2 - x^3) ≃ ℂ[[x,y]]/(xy) ≃ B̂_n`！\n• **Hensel 引理**（推论 3.6.12）：完备 Noether 局部环上，模 `m` 后的互素多项式分解 `f̄ = ḡ h̄` 可以唯一提升到 `A[x]` 中！',
-      geometry: '在 `ℂ[[x,y]]` 中 `√(1+x)` 存在，于是 `y^2 - x^2(1+x) = (y-ux)(y+ux)` 分裂成两条切线分支。同理完备化把有限扩张在纤维上的不同点拆成直积 `B̂ ≃ ∏ B̂_{m_i}`！',
-      proof: 'Hensel 引理通过完备局部环上有限代数直积分解 `B ≃ B_1 × … × B_s` 给出极其优美的概念性证明。',
-      example: '这也解释了为何需要“平展拓扑（étale）”来充当介于 Zariski 和完备化之间的桥梁！',
+      id: 'e3_node', type: 'example', chapter: 'ch3a', ref: '§3.3 例 3.3.13–3.3.14', status: 'todo',
+      title: '完备化的魔力：节点曲线与 p-进整数',
+      intuition: 'Zariski 开集太大，切不开自交曲线的两个分支；完备化像换上欧氏小圆盘，瞬间把两个分支拆开！',
+      statement: '• 节点曲线 `A = ℂ[x,y]/(y^2 - x^2 - x^3)`（整环！）与两直线交 `B = ℂ[x,y]/(xy)`（非整环）：\n  Zariski 局部环 `A_m ≄ B_n`，但完备化 `Â_m ≃ ℂ[[X,Y]]/(XY) ≃ B̂_n`！\n• 警示：整环的完备化**未必是整环**！\n• 算术例：`ℤ` 在 `(p)` 处完备化得 `p`-进整数环 `ℤ_p`（DVR，见例 4.1.2）。',
+      geometry: '在 `ℂ[[x,y]]` 中 `u = √(1+x)` 存在，于是 `y^2 - x^2(1+x) = (y-ux)(y+ux)` 分裂成两条光滑切线分支！',
+      proof: '利用广义二项级数构造 `u ∈ ℂ[[x]]*`，令 `X = y - ux, Y = y + ux` 给出同构。',
+      example: '与第五章对照：正则局部环完备化仍正则（Hw13-2），且等特征时同构于幂级数环 `k[[x_1,…,x_d]]`（习题 5.12）！',
       notes: ''
     },
 
-    // ==================== 第三章(下) 伴随素理想与整扩张 ====================
+    // ==================== 第三章(下) Ass 与整扩张 ====================
     {
-      id: 'c3_ass', type: 'concept', chapter: 'ch3b', ref: '§3.4–3.5 定理 3.4.6 & 3.5.6', status: 'todo',
-      title: '伴随素理想 Ass(M)、符号幂与准素分解',
-      intuition: '伴随素理想把“零因子”和“嵌入分支”全部抓出来，是极小素理想的精细升级版！',
-      statement: '• 定义：`P ∈ Ass(M) ⇔ ∃ x ∈ M, P = ann(x) ⇔ ∃ A/P ↪ M`\n• 零因子全体 `= ⋃_{P ∈ Ass(M)} P` ⇒ `a` 为 `M`-正则元 ⇔ `a ∉ ⋃ Ass(M)`\n• 基本定理（`A` Noether, `M` 有限）：\n  ① 存在素滤过 `0 = M_0 ⊊ … ⊊ M_n = M` 使 `M_i/M_{i-1} ≃ A/P_i`\n  ② `Ass(M)` 有限，且 `Ass(M) ⊂ Supp(M)`，两者极小元相同\n• 符号幂 `P^{(s)} = Ker(A → A_P / P^s A_P)`；极小准素分解 `I = J_1 ∩ … ∩ J_m` 存在，且极小分支 `J_i` 唯一',
-      geometry: '若 `V(I)` 是带“嵌入点”的概形（如 `I = (x^2, xy) = (x) ∩ (x^2, y)`），`Supp` 只看到直线 `x=0`，而 `Ass` 能敏锐捕捉到藏在直线上的嵌入原点 `(x,y)`！',
-      proof: '利用 `S = {ann(x) | x ≠ 0}` 的极大元必为素理想（命题 3.4.2）+ 局部化交换 `Ass(M_S) = Ass(M) ∩ Spec A_S`。',
-      example: '命题 3.4.7 加强了逐点判零：`x = 0 ⇔ ∀ P ∈ Ass(M), x = 0 ∈ M_P`（只需检查有限个伴随素理想！）。',
+      id: 'c3_ass', type: 'concept', chapter: 'ch3b', ref: '§3.4 定理 3.4.1–命题 3.4.8', status: 'todo',
+      title: '伴随素理想 Ass(M) 与零因子刻画',
+      intuition: '伴随素理想把“零因子”和“嵌入分支”全部抓出来，只需检查有限个 `P ∈ Ass(M)` 就能判零与判整闭！',
+      statement: '• 定义：`P ∈ Ass(M) ⇔ ∃ x ∈ M, P = ann(x) ⇔ ∃ A/P ↪ M`；`{ann(x) | x≠0}` 极大元必属 `Ass(M)`\n• **零因子并**（推论 3.4.3）：`M` 的零因子全体 `= ⋃_{P ∈ Ass(M)} P`\n• 短正合列与局部化：`Ass(M_1) ⊂ Ass(M_2) ⊂ Ass(M_1) ∪ Ass(M_3)`；`Ass(M_S) = Ass(M) ∩ Spec A_S`\n• **有限模素滤过**（定理 3.4.6）：`0 = M_0 ⊊ … ⊊ M_n = M` 使 `M_i/M_{i-1} ≃ A/P_i` ⇒ `Ass(M)` 有限且与 `Supp(M)` 极小元相同\n• **Ass 判零 & 整环分式判据**（命题 3.4.7–3.4.8）：`x = b/a ∈ A ⇔ ∀ P ∈ Ass(A/(a)), x ∈ A_P`',
+      geometry: '注：按本课考纲，§3.5 符号幂与准素分解不考；聚焦 §3.4 的 `Ass(M)` 性质、零因子刻画与命题 3.4.8（第四章整闭刻画的关键跳板！）',
+      proof: '利用 `Ass(A/(a))` 局部化与导体理想 `I={c | cx ∈ A}`，若 `I≠A` 则 `I/(a)` 含于某 `P ∈ Ass(A/(a))`，导出矛盾。',
+      example: 'Hw6-3（习题 3.7）：`φ*(Ass_B(M)) = Ass_A(M)`；变式 3C 实战计算 `k[x,y]/(x^2, xy)` 的嵌入素理想 `(x,y)`！',
       notes: ''
     },
     {
       id: 'c3_int', type: 'concept', chapter: 'ch3b', ref: '§3.6–3.7 命题 3.6.2–3.7.9', status: 'todo',
       title: '整扩张、整闭整环与有限群不变子环',
-      intuition: '整扩张是“域的代数扩张”在环上的推广，几何上是纤维零维且没有无穷远“漏点”的闭覆盖！',
-      statement: '• `b ∈ B` 在 `A` 上整 ⇔ 满足首一多项式方程 ⇔ `A[b]` 为有限 `A`-模\n• **有限扩张** ⇔ 整扩张 + 有限生成代数\n• 整扩张性质：保持极大理想；纤维中素理想互不包含；单整扩张诱导 `Spec B ↠ Spec A` 满射且为**闭映射**\n• 整闭整环（正规整环）：`A` 在 `Frac(A)` 中整闭；UFD 必整闭；整闭性是局部性质\n• 有限群 `G` 作用：`B^G ↪ B` 是整扩张，`G` 在每条纤维上**传递作用**，且 `G_Q ↠ Gal(k(Q)/k(P))` 满射',
-      geometry: '整扩张把闭集映成闭集（闭映射），每条纤维都是离散闭点集；若 `G` 有限作用在 `Spec B` 上，商空间就是 `Spec B^G`！',
-      proof: '利用行列式技巧证明整元构成子环（整闭包 `Ã`）；利用 `∏_{g∈G}(x - gb) ∈ B^G[x]` 证明 `B^G ↪ B` 整。',
-      example: '对有限 Galois 扩张 `L/K` 与整闭环 `A`，整闭包 `B` 满足 `B^G = A`，且纤维点数 `≤ [L:K]`（命题 3.7.9）。',
+      intuition: '整扩张是域的代数扩张在环上的推广：纤维离散且没有无穷远“漏点”的满闭覆盖！',
+      statement: '• 整元等价刻画：满足首一方程 ⇔ `A[b]` 有限 `A`-模；**有限扩张** ⇔ 整扩张 + 有限生成代数\n• 四大几何性质：整环单整扩张 **域 ⇔ 域**（推极大理想对应）；纤维**不可比**；`Spec B ↠ Spec A` **满射且为闭映射**\n• 整闭整环（正规环）：UFD 必整闭；整闭性是局部性质（命题 3.7.8；Hw9-1 三等价刻画）\n• 有限群 `G` 作用（§3.7）：`B^G ↪ B` 整扩张，`G` 在每条纤维上**传递作用**，且分解群 `G_Q ↠ Aut_{k(P)}(k(Q))` 满射',
+      geometry: '有限群作用 `Spec B → Spec B^G` 就是几何商空间；Galois 扩张中分解群满射直接用于构造 Frobenius 元（命题 4.3.5）！',
+      proof: '行列式技巧证整元构成子环；`∏_{g∈G}(x - gb) ∈ B^G[x]` 证 `B^G ↪ B` 整；素避引理证 `G` 传递。',
+      example: 'Hw7-1：整环单整扩张中非零素理想收缩必非零（反证取最低次首一方程常数项）。',
+      notes: ''
+    },
+    {
+      id: 'c3_hensel', type: 'theorem', chapter: 'ch3b', ref: '§3.6 命题 3.6.11 & 推论 3.6.12', status: 'todo',
+      title: '完备局部环有限扩张分解与 Hensel 引理',
+      intuition: '完备局部环上的有限扩张会按剩余类域上的极大理想彻底拆成直积——直接把多项式模 `m` 的互素分解抬升回 `A[x]`！',
+      statement: '• **有限扩张拆直积**（命题 3.6.11）：完备 Noether 局部环 `(A, m)` 上有限扩张 `B`，设极大理想为 `m_1,…,m_r`，则\n  `B ≃ ∏_{i=1}^r B_{m_i}`（每块仍为完备局部环！）\n• **Hensel 引理**（推论 3.6.12）：设 `f ∈ A[x]` 首一，模 `m` 分解为互素首一因子 `f̄ = ḡ h̄ ∈ k[x]`，则存在唯一首一 `g, h ∈ A[x]` 使 `f = gh` 且模 `m` 还原为 `ḡ, h̄`！',
+      geometry: '把纤维上分离开的点直接抬升成整块环的直积分解（幂等元从 `B/mB` 一阶阶抬升到完备环 `B`）！',
+      proof: '对 `B = A[x]/(f)` 应用 CRT 拆出幂等元并沿 `m^n` 完备性取逆向极限得 `B ≃ B_1 × B_2`，由 Nakayama 证自由模与特征多项式得 `g, h`！',
+      example: '判断 `x^2 - 2` 在 `ℤ_7` 中有根：模 7 下 `3^2 ≡ 2` 无重根，Hensel 立即抬升出 `√2 ∈ ℤ_7`！',
       notes: ''
     },
     {
       id: 'c3_null', type: 'theorem', chapter: 'ch3b', ref: '§3.6 定理 3.6.14–3.6.23', status: 'todo',
       title: 'Noether 正规化与 Hilbert 零点定理',
-      intuition: '任何仿射代数簇都能投影成仿射空间 `𝔸^n` 的有限覆盖！由此瞬间打通“多项式理想”与“几何零点集”的字典！',
-      statement: '• **Noether 正规化**：非零有限生成 `k`-代数 `A`，存在代数无关元 `t_1,…,t_n` 使 `k[t_1,…,t_n] ↪ A` 为**有限扩张**（另有整环版本 `R_f ↪ R_f[x_1,…,x_n] ↪ A_f`）\n• **零点定理（剩余类域版）**：`P ∈ Spec A` 为极大理想 ⇔ `k(P)/k` 为有限扩张\n• **零点定理（弱形式）**：`k` 代数闭 ⇒ `k[x_1,…,x_n]` 极大理想恰形如 `(x_1-a_1,…,x_n-a_n)`\n• **零点定理（强形式）**：在 `k̄^n` 中 `V(I)` 上恒零的多项式 `f` 必属于 `√I`',
-      geometry: '几何意义：对 `𝔸_k^m` 的闭子簇 `X`，存在坐标变换使其到某个坐标子空间 `𝔸_k^n` 的投影为满有限态射！且在 `Spec A` 中闭点集 `Spec_m A` 稠密，足以完全恢复拓扑空间！',
-      proof: '核心是精妙的可逆变量代换 `x_i = y_i + y_m^{N_i}` 制造首一多项式，把变元个数不断减一归纳！',
-      example: '推论 3.6.18（闭点局部性）：对有限生成 `k`-代数，开子集 `D(f)` 中的闭点也是全空间 `Spec A` 的闭点。',
+      intuition: '任何仿射代数簇都能投影成仿射空间 `𝔸^n` 的有限覆盖！一举打通多项式理想与几何零点集！',
+      statement: '• **Noether 正规化**（定理 3.6.15 / 3.6.23）：有限生成 `k`-代数 `A` 存在代数无关元使 `k[t_1,…,t_n] ↪ A` 有限（整环版局部化 `R_f` 后成立）\n• **零点定理（剩余类域版）**：`P ∈ Spec A` 极大 ⇔ `k(P)/k` 有限扩张\n• **弱形式**（`k` 代数闭）：`k[x_1,…,x_n]` 极大理想恰为 `(x_1-a_1,…,x_n-a_n)`\n• **强形式** & **Jacobson 性质**：`I(V(I)) = √I`；任意理想根 `√I` 等于包含 `I` 的全部极大理想之交（闭点稠密！）',
+      geometry: '可逆剪切代换 `z_i = y_i - y_m^{d^{i-1}}` 制造首一多项式，是整个正规化与维数理论最核心的代数引擎！',
+      proof: '正规化 + 整扩张“域 ⇔ 域”立得剩余类域有限；强形式由 Rabinowitsch 技巧 `A[x_0]/(1 - x_0 f)` 秒证！',
+      example: 'Hw8 专题（习题 3.17）：把零点定理推广到一般 Jacobson 环；变式 3B：分类 `ℝ[x,y]` 与 `ℤ[x]` 的极大理想！',
       notes: ''
     },
     {
       id: 'c3_modp', type: 'technique', chapter: 'ch3b', ref: '§3.6 命题 3.6.24 & 定理 3.6.25', status: 'todo',
-      title: '模 p 约化技巧（从 ℂ 走向有限域）',
-      intuition: '把复数域 `ℂ` 上涉及有限个系数的命题先限制到有限生成 `ℤ`-代数 `R`，再模极大理想落入有限域 `𝔽_q`！',
-      statement: '设 `R` 为有限生成 `ℤ`-代数（命题 3.6.24）：\n• 极大理想 `m` 必满足 `m ∩ ℤ = (p)` 且剩余类域 `k(m)` 为**有限域**\n• 极大理想在 `Spec R` 中稠密（非幂零元 `f` 总存在 `m` 使 `f ∉ m`）\n• 若 `R ⊗_ℤ ℚ ≠ 0`，则对除有限个素数外的所有 `p`，均存在 `m` 使 `m ∩ ℤ = (p)`',
-      geometry: '有限生成 `ℤ`-代数给出一个到算术曲线 `Spec ℤ` 的“算术族”，几乎所有闭纤维都是有限域上的几何对象！',
-      proof: '用整环版 Noether 正规化把 `ℤ_N ↪ ℤ_N[x_1,…,x_r] ↪ R_N` 拆开即可。',
-      example: '定理 3.6.25（Kolchin 定理）：幂幺矩阵群可同时上三角化——先对有限域用 Sylow `p`-子群证完，再用模 `p` 约化推广到任意域！附录 A 也用它研究 `p`-曲率猜想！',
+      title: '有限生成 ℤ-代数与模 p 约化技巧',
+      intuition: '把复数域 `ℂ` 上涉及有限个元素的命题限制到有限生成 `ℤ`-代数 `R`，再模极大理想落入有限域 `𝔽_q`！',
+      statement: '设 `R` 为有限生成 `ℤ`-代数（命题 3.6.24）：\n• 极大理想 `m` 必满足 `m ∩ ℤ = (p)` 且剩余类域 `k(m)` 为**有限域**\n• 极大理想在 `Spec R` 中稠密（非幂零元不被所有极大理想包含）\n• 若 `R ⊗_ℤ ℚ ≠ 0`，则对除有限个素数外的所有 `p`，存在 `m` 使 `m ∩ ℤ = (p)`',
+      geometry: '有限生成 `ℤ`-代数给出到算术曲线 `Spec ℤ` 的算术族，几乎所有闭纤维都是有限域上的几何对象！',
+      proof: '对 `R` 应用整环版 Noether 正规化（定理 3.6.23）拆出 `ℤ_N[x_1,…,x_r] ↪ R_N` 即可。',
+      example: '定理 3.6.25（Kolchin 定理）：幂幺矩阵群可同时上三角化——先对有限域用 Sylow `p`-子群证完，再用模 `p` 约化推广到任意域！',
       notes: ''
     },
 
@@ -998,41 +1041,51 @@ function getDefaultData() {
     {
       id: 'c4_dvr', type: 'concept', chapter: 'ch4', ref: '§4.1 定义 4.1.1 & 定理 4.1.6–4.1.12', status: 'todo',
       title: '离散赋值环 (DVR) 与高度 1 整闭刻画',
-      intuition: 'DVR 是最完美的一维局部环：只有一个不可约素元 `π`（局部一致化参数），一切非零元都写成 `u·π^k`！',
-      statement: '• 定义：`(A, m)` 为 Noether 局部整环且 `m = (π) ≠ 0` 为主理想 ⇒ PID ⇒ UFD\n• **核心等价**（定理 4.1.6）：局部环 `A` 是 DVR ⇔ 一维 Noether 整闭整环\n• **Noether 整环整闭刻画**（定理 4.1.9 / 4.1.12）：\n  ① 对每个 `ht P = 1` 的素理想，`A_P` 是 DVR\n  ② `A = ⋂_{ht P=1} A_P`（等价于 `∀a≠0, Ass(A/aA)` 中素理想高度皆为 1）',
-      geometry: 'DVR 对应光滑代数曲线在一点处的局部函数环，`v(a) = k` 就是函数在该点的零点阶数！定理 4.1.9 的 `A = ⋂_{ht P=1} A_P` 在几何上就是代数版 Hartogs 延拓定理（习题 4.6）！',
-      proof: '若 `A` 一维 Noether 整闭，取 `m = ann(b̄)` 考察 `m·(b/a)`：若 `⊂ m` 则行列式技巧导矛盾，故 `m·(b/a) = A`，得 `m = (π)`。',
-      example: '`ℂ[[x]]`、`ℤ_p`、`ℤ_{(p)}`；推论：`A` 整闭 ⇒ `A[x]` 整闭。',
+      intuition: 'DVR 是最完美的一维局部环：只有一个一致化参数 `π`，一切非零元都写成 `u·π^k`！',
+      statement: '• 定义：Noether 局部整环 `(A, m)` 且 `m = (π) ≠ 0` 主理想 ⇒ PID ⇒ UFD，赋值 `v(uπ^n)=n`\n• **核心等价**（定理 4.1.6）：局部环 `A` 是 DVR ⇔ **一维 Noether 整闭整环**\n• **Noether 整闭刻画**（定理 4.1.9 / 4.1.12）：`A` 整闭 ⇔ ① `∀ ht P = 1, A_P` 为 DVR 且 ② `A = ⋂_{ht P=1} A_P`（等价于 `∀ a≠0, Ass(A/(a))` 素理想高度皆 1）\n• 推论（命题 4.1.11）：`A` 整闭 ⇒ `A[x]` 整闭',
+      geometry: 'DVR 对应光滑曲线在一点的局部函数环，`v(f)` 就是零/极点阶数；`A = ⋂_{ht P=1} A_P` 是代数版 Hartogs 延拓定理！',
+      proof: '定理 4.1.6 右推左：取最小 `n` 使 `m^n ⊂ (a)`，取 `b ∈ m^{n-1} \\ (a)` 令 `π=a/b`，用行列式技巧 + 整闭证 `π^{-1} m = A`！',
+      example: '`ℂ[[x]]`、`ℤ_p`、`ℤ_{(p)}`；结合命题 3.4.8 与高度 1 刻画即可秒证整闭性！',
+      notes: ''
+    },
+    {
+      id: 'c4_method', type: 'technique', chapter: 'ch4', ref: '§4.1–4.2 命题 4.1.4 & 例 4.2.3–4.2.5', status: 'todo',
+      title: '证 Dedekind 整环三步模板（考试核心！）',
+      intuition: '把整环搭桥到 PID：绝大多数好素数用“无重根判据”一招秒杀，只剩有限个坏素数手算商环 `B/(a)`！',
+      statement: '• **Step 1 搭桥**：找 PID `A`（`ℤ` 或 `k[x]`）与满同态 `A[x]/(f) ↠ B`，设 `Q ∩ A = (a)`\n• **Step 2 好素数秒杀（命题 4.1.4）**：若 `f̄ ∈ (A/(a))[x]` **无重根**（`gcd(f̄, f̄′)=1`），则 `QB_Q = aB_Q` 主理想 ⇒ `B_Q` 必为 DVR！\n• **Step 3 坏素数分析**：仅剩整除判别式的有限个坏素数 `a`；算 `B/(a)` 的素理想得 `Q=(a, π)`，利用 **`B_Q` 中不在 `Q` 的元皆可逆** 验证 `a ∈ πB_Q` ⇒ `QB_Q = πB_Q`！',
+      geometry: '在光滑平面曲线 `k[x,y]/(f)` 中，平移奇点到原点，由非零偏导 `∂f/∂y(0,0) ≠ 0` 局部反解出 `y ∈ xB_m`，即 `mB_m = (x)`！',
+      proof: '命题 4.1.4 核心：无重根使 `k[x]/(f̄) ≃ ∏ k[x]/(f̄_i)` 为域直积，故 `B_Q/mB_Q` 是域，迫使 `mB_Q = QB_Q`！',
+      example: '例 4.2.3 `ℤ[i]`；命题 4.2.4 `ℤ[ζ_N]`；Hw10 `ℤ[∛5]`（`p=3` 处 `2 ∉ Q` 可逆，一行出 `3 ∈ (∛5+1)A_Q`）！',
       notes: ''
     },
     {
       id: 'c4_ded', type: 'theorem', chapter: 'ch4', ref: '§4.2 定理 4.2.2 & 命题 4.2.4–4.2.5', status: 'todo',
       title: 'Dedekind 整环：一维光滑曲线与数域整数环',
       intuition: '整体上是“一维 Noether 整闭整环”，局部上“每一点都是 DVR”——代数数论与代数曲线的共同主角！',
-      statement: '• 等价定义：`A` 是 Dedekind 整环 ⇔ Noether 整环且 `∀ m ∈ Spec_m A, A_m` 为 DVR ⇔ 一维 Noether 整闭整环\n• 局部验证套路（命题 4.1.4）：对无重根首一多项式 `f̄(x) ∈ k[x]` 与满同态 `A[x]/(f) ↠ B`，有 `Q B_Q = m B_Q`',
-      geometry: '在代数几何里是**一维光滑仿射曲线**的正则函数环；在代数数论里是**代数数域的代数整数环 `𝒪_K`**！',
-      proof: '利用整闭性的局部刻画（命题 3.7.8）与 DVR 等价定理 4.1.6 直接整体化。',
-      example: '• 分圆整数环 `ℤ[ζ_N]` 是 Dedekind 整环（命题 4.2.4）\n• 光滑平面曲线：`f = ∂f/∂x = ∂f/∂y = 0` 无解 ⇒ `k[x,y]/(f)` 是 Dedekind 整环（命题 4.2.5）',
+      statement: '• 等价定义（定理 4.2.2）：`A` 是 Dedekind 整环 ⇔ Noether 整环且 `∀ P ≠ 0, A_P` 为 DVR ⇔ **一维 Noether 整闭整环**\n• 算术典范（命题 4.2.4）：任意分圆整数环 `ℤ[ζ_N]` 是 Dedekind 整环\n• 几何典范（命题 4.2.5）：代数闭域上光滑平面曲线坐标环 `k[x,y]/(f)` 是 Dedekind 整环',
+      geometry: '在代数几何里是**一维光滑仿射曲线**；在代数数论里是**代数数域的整数环 `𝒪_K`**！',
+      proof: '直接合并定理 4.1.6（DVR 等价）与命题 3.7.8（整闭的局部刻画）。',
+      example: '反例（变式 4A/4B）：`ℤ[√-3]` 在 `p=2` 处非整闭（少 `(1+√-3)/2`）；尖点曲线 `y^2=x^3` 在原点非 DVR！',
       notes: ''
     },
     {
-      id: 'c4_ext', type: 'theorem', chapter: 'ch4', ref: '§4.3 定理 4.3.2 & 命题 4.3.5–4.3.6', status: 'todo',
-      title: 'Dedekind 整环有限扩张、分歧与 Frobenius 元',
-      intuition: '研究光滑曲线的分歧覆盖和数域素理想分解：一个素理想 `P` 上去分裂成若干 `Q_i^{e_i}`，度数守恒 `[L:K] = ∑ e_i f_i`！',
-      statement: '设 `A` Dedekind，`L/K` 有限扩张，`B` 为 `A` 在 `L` 中整闭包（有限 `A`-模，可分扩张或有限生成 `k`-代数时自动满足）：\n• `B` 仍为 Dedekind 整环，且 `PB = Q_1^{e_1} … Q_t^{e_t}`\n• **基本恒等式**：`[L:K] = ∑_{i=1}^t e_i f_i`（`e_i` 分歧指数，`f_i = [k(Q_i):k(P)]`）\n• Galois 情形：`G` 传递作用，所有 `e_i` 相等、所有 `f_i` 相等，`[L:K] = efg`\n• **Frobenius 元** `F_Q ∈ Gal(K/ℚ)`（不分歧处唯一满足 `F_Q(x) ≡ x^p mod Q`）',
-      geometry: '把 `Spec B → Spec A` 看作黎曼面之间的 `n` 叶分歧覆盖：一般点上有 `n` 个原像，在分歧点处有 `e_i` 片叶粘在一起！',
-      proof: '局部化到 DVR 后 `B` 是秩 `n` 自由模，利用 `B/mB ≃ ∏ B_{Q_i}/(π_i)^{e_i}` 计算两边 `k`-维数即得 `n = ∑ e_i f_i`。',
-      example: '命题 4.3.6 用 Frobenius 元优雅证明 `Gal(ℚ(ζ_N)/ℚ) ≃ (ℤ/Nℤ)*`；习题 4.9 用它证二次互反律！',
+      id: 'c4_ext', type: 'theorem', chapter: 'ch4', ref: '§4.3 定理 4.3.2 & 命题 4.3.3–4.3.6', status: 'todo',
+      title: 'Dedekind 有限扩张、∑ e_i f_i 与 Frobenius 元',
+      intuition: '一个素理想 `P` 抬升到有限扩张后分裂为 `Q_1^{e_1} … Q_r^{e_r}`，度数严格守恒 `∑ e_i f_i = [L:K]`！',
+      statement: '设 `A` Dedekind，`L/K` 有限可分扩张，`B` 为整闭包：\n• 迹对偶法（命题 4.3.3）：`B` 是有限 `A`-模，且仍为 **Dedekind 整环**\n• **基本恒等式**（定理 4.3.2）：`PB_{Q_i} = (Q_i B_{Q_i})^{e_i}`，`f_i = [k(Q_i):k(P)]`，则 `∑_{i=1}^r e_i f_i = [L:K]`\n• Galois 情形（命题 4.3.5）：`e_i = e, f_i = f` 全等，`efg = [L:K]`；未分歧处唯一 **Frobenius 元** `F_Q ∈ G_Q` 满足 `F_Q(x) ≡ x^p mod Q`',
+      geometry: '把 `Spec B → Spec A` 看作黎曼面的 `n` 叶分歧覆盖：一般点有 `n` 个原像，分歧点处有 `e_i` 片叶粘在一起！',
+      proof: '局部化到 DVR `A_P` 后 `B_P` 为秩 `n` 自由模，利用 `B_P/πB_P ≃ ∏ B_{Q_i}/(π_i)^{e_i}` 对比两侧 `k(P)`-维数即得 `∑ e_i f_i = n`。',
+      example: '命题 4.3.6 用 Frobenius 元证 `Gal(ℚ(ζ_N)/ℚ) ≃ (ℤ/Nℤ)*`；Hw9-2 用可分张量积分解 + Frobenius 抬升全解！',
       notes: ''
     },
     {
-      id: 'c4_pic', type: 'geometry', chapter: 'ch4', ref: '§4.4 命题 4.4.4–4.4.13', status: 'todo',
-      title: 'Picard 群、理想类群与除子类群',
-      intuition: '三个看似截然不同的视角——线丛（可逆模）、分式理想、零极点除子——在 Dedekind 整环上居然完全同构！',
-      statement: '• **Picard 群 `Pic(A)`**：可逆模（局部秩 1 自由模）在 `⊗_A` 下成群，逆元 `Hom_A(M, A)`\n• **理想类群 `Cl(A)`**：分式理想在乘法下模去主分式理想 `fA`\n• **除子类群 `Cl\'(A)`**：自由 Abel 群 `Div(A) = ⨁ ℤ·P` 模去主除子 `div(f) = ∑ v_P(f) P`\n• **三大同构**：`Pic(A) ≃ Cl(A) ≃ Cl\'(A)`\n• **推论**：非零理想唯一分解为素理想乘积；`Cl(A) = 0 ⇔ A` 为 PID',
-      geometry: '可逆模 = 曲线上的代数线丛；亚纯截面 `s ∈ M ⊗_A K` 的零极点除子 `[div(s)]` 建立了线丛与除子类的一一对应！',
-      proof: '核心桥梁：`I ↦ [I]` 给出 `Cl(A) ≃ Pic(A)`，而 `I ↦ -div(I)` 给出分式理想群 `Cl̃(A) ≃ Div(A)`（逐点局部化检查相等！）。',
-      example: '对代数数域 `K`，`Cl(𝒪_K)` 是有限 Abel 群（衡量离唯一因子分解有多远）。',
+      id: 'c4_pic', type: 'geometry', chapter: 'ch4', ref: '§4.4 命题 4.4.1–4.4.13', status: 'todo',
+      title: 'Picard 群、理想类群与除子类群三大同构',
+      intuition: '线丛（可逆模）、分式理想、零极点除子——三个不同视角在 Dedekind 整环上完美同构！',
+      statement: '• **Picard 群 `Pic(A)`**：可逆模（局部秩 1 自由，命题 4.4.2 局部平凡）在 `⊗_A` 下成群，逆元 `Hom_A(M, A)`\n• **理想类群 `Cl(A)`**：分式理想乘积模主分式理想 `xA`，`I^{-1} = {x ∈ K | xI ⊂ A}`\n• **除子类群 `Cl′(A)`**：`Div(A) = ⨁ ℤ·P` 模主除子 `div(f) = ∑ v_P(f) P`\n• **三大同构**（命题 4.4.8 & 4.4.11）：`Pic(A) ≃ Cl(A) ≃ Cl′(A)`\n• **推论**：非零理想唯一分解为素理想乘积；`Cl(A) = 0 ⇔ A` 为 PID',
+      geometry: '可逆模 = 曲线上的代数线丛；在每点 DVR 处读零极点阶数 `v_P(I)` 即建立理想与除子的双射！',
+      proof: '`I ↦ [I]` 给出 `Cl(A) ≃ Pic(A)`（命题 4.4.5–4.4.8）；`I ↦ -div(I)` 逐点在 DVR 局部化比阶数给出 `Cl(A) ≃ Cl′(A)`！',
+      example: 'Hw11（`ℤ[√-5]`）：用范数 `N(a+b√-5)=a^2+5b^2` 判非主理想，算出 `Cl(ℤ[√-5]) ≃ ℤ/2ℤ`！',
       notes: ''
     },
 
@@ -1040,462 +1093,140 @@ function getDefaultData() {
     {
       id: 'c5_gugd', type: 'theorem', chapter: 'ch5', ref: '§5.1 定理 5.1.1–5.1.6', status: 'todo',
       title: '上升定理、下降定理与理想链正规化',
-      intuition: '整扩张下素理想链可以自由“向上爬”（上升定理）；底环整闭时还能“向下走”（下降定理），保维数不变！',
-      statement: '• **上升定理 (Going-Up)**：整扩张 `A → B`，`P_1 ⊊ P_2` 与 `Q_1 ∩ A = P_1` ⇒ `∃ Q_2 ⊋ Q_1` 使 `Q_2 ∩ A = P_2`\n• 推论：单整扩张保维数 `dim A = dim B`\n• **下降定理 (Going-Down)**：整环单整扩张且 `A` 整闭，`P_1 ⊊ P_2` 与 `Q_2 ∩ A = P_2` ⇒ `∃ Q_1 ⊊ Q_2` 使 `Q_1 ∩ A = P_1`\n• **理想链版 Noether 正规化**：给定 `I_1 ⊂ … ⊂ I_r`，可选代数无关元使 `I_i ∩ k[t_1,…,t_n] = (t_1,…,t_{h(i)})`',
-      geometry: '下降定理的几何解释（推论 5.1.5）：对正规簇的有限满态射 `f: Y → X`，不可约闭集 `W` 原像的每个不可约分支 `Z` 都满射到 `W` 且 `dim Z = dim W`！',
-      proof: '下降定理通过 5 步优美约化：整闭包 → 有限（Zorn）→ 正规 → 可分 → Galois 群传递作用（命题 3.7.1）。',
-      example: '理想链版 Noether 正规化把一串嵌套子簇通过有限投影同时映成一串线性坐标子空间降链！',
+      intuition: '整扩张下素理想链可以自由“向上爬”（上升）；底环整闭时还能“向下走”（下降），维数与高度完美保持！',
+      statement: '• **上升定理**（定理 5.1.1）：整扩张 `A → B`，`P_1 ⊊ P_2` 与 `Q_1 ∩ A = P_1` ⇒ `∃ Q_2 ⊋ Q_1` 使 `Q_2 ∩ A = P_2`\n• 推论（命题 5.1.2）：单整扩张保维数 `dim A = dim B`\n• **下降定理**（定理 5.1.3）：整环单整扩张且 `A` **整闭**，`P_1 ⊊ P_2` 与 `Q_2 ∩ A = P_2` ⇒ `∃ Q_1 ⊊ Q_2`（推 `ht Q = ht(Q∩A)`）\n• **理想链版 Noether 正规化**（定理 5.1.6）：使 `I_i ∩ k[t_1,…,t_n] = (t_1,…,t_{h(i)})`',
+      geometry: '下降定理几何意义（推论 5.1.5）：正规簇的有限满态射下，闭子簇原像每个不可约分支都满射且同维！',
+      proof: '上升定理模去 `Q_1, P_1` 用 Lying-Over；下降定理利用 `A` 整闭推极小多项式系数落入 `P_1`，或通过 Galois 群传递作用证明。',
+      example: '理想链版正规化 + 下降定理直接推出有限生成域代数等维公式 `ht P + dim(A/P) = dim A`！',
       notes: ''
     },
     {
-      id: 'c5_kpit', type: 'theorem', chapter: 'ch5', ref: '§5.1 & §5.4 定理 5.1.10–5.1.11 & 5.4.7', status: 'todo',
-      title: 'Krull 主理想定理与局部环维数基本定理',
-      intuition: 'Noether 局部环维数有“三位一体”的惊人等价：最长素理想链 = 最少参数个数 = Hilbert–Samuel 多项式次数！',
-      statement: '• **Krull 主理想定理**：Noether 环中，包含单个元素 `x` 的极小素理想高度 `ht P ≤ 1`\n• **参数系**：满足 `m^i ⊂ (x_1,…,x_r)` 的最少元素个数记为 `δ(A)`\n• **Hilbert–Samuel 多项式**：对充分大的 `n`，`ℓ(A/m^n) = F(n)` 为多项式，次数记为 `d(A)`\n• **维数基本定理**：对任意 Noether 局部环 `(A, m)`，\n  `dim A = δ(A) = d(A)`\n• **纤维维数不等式**（推论 5.1.12）：局部同态 `(A,m) → (B,n)` 满足 `dim B/mB ≥ dim B - dim A`',
-      geometry: '用一个方程 `f=0` 切空间，维数最多降 1（Krull 主理想定理）；纤维维数永远不会小于“期望维数 `dim B - dim A`”！',
-      proof: '讲义给了两种证法：① 用符号幂降链 + 有限长度模直接证 Krull 主理想定理，再归纳得 `dim A = δ(A)`；② 通过 `dim A ≥ δ(A) ≥ d(A) ≥ dim A` 闭环一步到位！',
-      example: '由此立得 Noether 局部环维数有限（`≤ dim_k m/m^2`），且素理想降链必有限步稳定！',
+      id: 'c5_kpit', type: 'theorem', chapter: 'ch5', ref: '§5.1 定义 5.1.7–推论 5.1.12', status: 'todo',
+      title: '参数系、Krull 主理想定理与局部维数不等式',
+      intuition: '一个方程切空间，维数最多降 1（Krull 主理想定理）；局部环最少参数个数 `δ(A)` 恰等于维数 `dim A`！',
+      statement: '• **富余参数系**（定义 5.1.7）：`√(x_1,…,x_r) = m` 的最小个数记为 `δ(A)`\n• **Krull 主理想定理**（定理 5.1.10）：Noether 环中含 `x` 的极小素理想 `ht P ≤ 1`；一般地含 `(x_1,…,x_r)` 的极小素理想 `ht P ≤ r`\n• **定理 5.1.11**：Noether 局部环 `dim A = δ(A) < +∞`\n• **局部同态维数不等式**（推论 5.1.12）：局部同态 `(A, m) → (B, n)` 满足 `dim B ≤ dim A + dim(B/mB)`',
+      geometry: '纤维维数 `dim(B/mB)` 永远不小于“期望维数 `dim B - dim A`”！',
+      proof: '局部维数不等式极简证法：把 `A` 的参数系与 `B/mB` 的参数系拼一起即得 `B` 的富余参数系，故 `δ(B) ≤ δ(A) + δ(B/mB)`！',
+      example: 'Hw12-1：用局部维数不等式 5 行推出有限生成整环同态维数相等与单射！',
+      notes: ''
+    },
+    {
+      id: 'c5_hs', type: 'theorem', chapter: 'ch5', ref: '§5.4 定理 5.4.2–5.4.7', status: 'todo',
+      title: 'Hilbert–Samuel 多项式与维数三等价',
+      intuition: 'Noether 局部环维数“三位一体”闭环：素理想链长 `dim A` = 参数个数 `δ(A)` = Hilbert–Samuel 多项式次数 `d(A)`！',
+      statement: '• **Hilbert–Serre & Hilbert–Samuel**（定理 5.4.2 / 推论 5.4.3）：大 `n` 时 `ℓ_A(M/m^n M) = P_M(n)` 为有理多项式，记 `d(A) := deg P_A`\n• **正则元降次**（命题 5.4.4）：`x ∈ m` 为 `M`-正则元 ⇒ `deg P_{M/xM} ≤ deg P_M - 1`\n• **维数三等价定理**（定理 5.4.7）：对任意 Noether 局部环 `(A, m)`，\n  `dim A = δ(A) = d(A)`',
+      geometry: '分工神器：估维数上界用 `δ(A)`；比较完备化维数 `dim Â = dim A`（Hw13-2）或分次环 `gr(A)`（Hw13-3）直接算 `d(A)`！',
+      proof: '三元闭环：`dim A ≥ δ(A)`（引理 5.1.8 素避降维）`≥ d(A)`（命题 5.4.5 参数系分次环）`≥ dim A`（命题 5.4.6 正则元降次归纳）！',
+      example: 'Hw13-2：`A/m^n ≃ Â/m^n Â` 推出 `P_A = P_{Â}`，一步秒杀 `dim Â = dim A`！',
       notes: ''
     },
     {
       id: 'c5_fgdim', type: 'theorem', chapter: 'ch5', ref: '§5.2 定理 5.2.1–5.2.11', status: 'todo',
       title: '有限生成代数维数、正则序列与纤维上半连续',
-      intuition: '在域上有限生成代数里，一切几何直觉都严格成立：维数就是自由度（超越次数），纤维维数在特殊点只会“往上跳”！',
-      statement: '设 `A` 为有限生成 `k`-代数整环，`K = Frac(A)`：\n• `dim A = trdeg_k K`；任意素理想链可扩成饱和链，且所有饱和链等长；`dim A = dim A_m`\n• 截超曲面：`k[x_1,…,x_n]/(f_1,…,f_r)` 每分支维数 `≥ n - r`；若 `(f_1,…,f_r)` 为**正则序列**则恰为 `n - r`\n• 映射纤维维数（定理 5.2.6 / 5.2.8）：存在非空开集 `U ⊂ f(Y)` 上纤维维数恰等于 `dim Y - dim X`，其余处 `≥ dim Y - dim X`\n• **上半连续性**（定理 5.2.11）：`{y ∈ Y | dim_y Y/X ≥ n}` 是 `Y` 的闭子集！',
-      geometry: '多项式环 `dim k[x_1,…,x_n] = n`；单个非零方程定义的超曲面每分支都是 `n-1` 维。映射的像集是可构造集（Chevalley 定理，习题 5.5）。',
-      proof: '用理想链版 Noether 正规化 + 上升/下降定理证明饱和链等长；用 Noether 空间逐层剥离相对开集 `V^{(m)}` 证明上半连续性。',
-      example: '每个非空开集上的纤维维数稳定，但在退化闭子集上纤维维数可能突增（见吹起例子）。',
+      intuition: '在域上有限生成代数里，维数就是自由度（超越次数），纤维维数在特殊点只会“往上跳”！',
+      statement: '设 `A` 为有限生成 `k`-代数整环，`K = Frac(A)`：\n• **超越次数公式**（定理 5.2.1）：`dim A = trdeg_k K`，且 `ht P + dim(A/P) = dim A`（极大理想处 `dim A_m = dim A`）\n• **正则序列降维**（定义 5.2.4 / 推论 5.2.5）：`(f_1,…,f_r)` 为 `k[x_1,…,x_n]` 正则序列 ⇒ 商环维数 `= n - r`\n• **纤维维数定理**（定理 5.2.6 / 推论 5.2.8）：各纤维分支维数 `≥ dim Y - dim X`，且存在非空开集 `U` 上**恰取等号**\n• **上半连续性**（定理 5.2.11）：`{y ∈ Y | dim_y f^{-1}(f(y)) ≥ m}` 皆为闭子集！',
+      geometry: '注：按本课考纲 §5.3 Zariski 主定理不考；聚焦 §5.2 维数计算、正则序列完全交与纤维维数跳变分析！',
+      proof: '维数下界由局部维数不等式 `ht Q ≤ ht P` + `ht + dim = dim` 一步得出；一般纤维等号由整环版 Noether 正规化给出。',
+      example: 'Hw12-2：求多项式映射的像集（可构造集）并逐点分析一般纤维与特殊纤维维数！',
       notes: ''
     },
     {
-      id: 'e5_blowup', type: 'example', chapter: 'ch5', ref: '例 5.2.9', status: 'todo',
+      id: 'e5_blowup', type: 'example', chapter: 'ch5', ref: '§5.2 例 5.2.9', status: 'todo',
       title: '纤维维数跳变示例：平面吹起 (Blow-up)',
-      intuition: '亲眼看见纤维维数如何“上半连续”地跳高：在一般点是一一对应（0 维纤维），在原点突然爆出一条 1 维直线！',
-      statement: '设 `A = k[x, y]`，`B = k[x, y, z]/(x - zy)`，同态 `A → B` 为 `x ↦ x, y ↦ y`。\n• 像集包含所有 `y ≠ 0` 的点以及原点 `(x, y)`（注意 `y=0, x≠0` 不在像中，像集非开非闭但**可构造**！）\n• 当 `P ≠ (x, y)` 时 `z = x/y` 唯一确定，纤维维数 `= 0`\n• 当 `P = (x, y)` 时 `z` 任意，纤维为 `Spec k[z] = 𝔸^1`，维数跳变为 `1`！',
-      geometry: '这就是代数几何大名鼎鼎的“吹起（Blow-up）”的仿射片：把原点的不同斜率方向 `z = x/y` 展开成一整条直线！',
-      proof: '直接计算纤维环 `B ⊗_A k(P)`：当 `P=(x,y)` 时得 `k[z]`（1 维），其余像点处得 `k`（0 维）。',
-      example: '对比定理 5.3.14（Zariski 主定理）：正规簇的双有理态射若不是局部同构，其纤维维数必然 `≥ 1`！',
+      intuition: '亲眼看见纤维维数“上半连续”地跳高：一般点是一一对应（0 维纤维），原点处突然爆出 1 维直线！',
+      statement: '设 `A = k[x, y]`，`B = k[x, y, z]/(x - zy) ≃ k[y, z]`，映射 `(y, z) ↦ (zy, y)`：\n• 一般点 `(a, b)`（`b ≠ 0`）：`z = a/b` 唯一确定，纤维 0 维\n• 直线 `y = 0, x ≠ 0`：纤维为**空集**（像集非开非闭，但为可构造集！）\n• 原点 `(0, 0)`：`z` 任意，纤维为 `Spec k[z] = 𝔸^1`，维数从 0 **跳变到 1**！',
+      geometry: '代数几何大名鼎鼎的“平面原点吹起（Blow-up）”仿射片：把原点的不同斜率方向 `z = x/y` 展开成一条直线！',
+      proof: '直接计算纤维环 `B ⊗_A k(P)`：`P=(x,y)` 时得 `k[z]`（1 维），其余像点得 `k`（0 维）。',
+      example: '变式 5B 进一步实战分析吹胀映射的可构造像与各分支纤维维数！',
       notes: ''
     },
     {
-      id: 'c5_zmt', type: 'theorem', chapter: 'ch5', ref: '§5.3 定理 5.3.13–5.3.14', status: 'todo',
-      title: 'Zariski 主定理 (拟有限 = 有限里的开集)',
-      intuition: '只要一条映射在某点纤维是孤立点（拟有限），那它本质上就不过是一个“有限扩张”再挖掉一些闭集！',
-      statement: '• 拟有限：`Q` 是纤维 `Spec(B ⊗_A k(P))` 的孤立点\n• **Zariski 主定理**（定理 5.3.13）：对有限生成 `A`-代数 `B`：\n  ① 拟有限点集 `U ⊂ Spec B` 是开集\n  ② 若 `U` 拟紧，则存在有限 `A`-子代数 `C ⊂ B`，使 `∀ Q ∈ U, ∃ s ∈ C\\Q` 满足 `C_s = B_s`\n• **经典几何版**（定理 5.3.14）：`A ⊂ B` 双有理（`Frac A = Frac B`）且 `A` 整闭 ⇒ 对像中闭点 `x`，要么纤维每分支维数 `≥ 1`，要么在 `x` 附近 `A_g = B_g` 局部同构！',
-      geometry: '拟有限态射虽然未必有限（比如开嵌入 `𝔸^1\\{0} ↪ 𝔸^1`），但 Zariski 主定理告诉你：在局部上，所有拟有限态射都可以先有限覆盖再取开子集！',
-      proof: '从单生成元 `B = A[b]` 出发，用导体理想 `(A[b]:B)` 证明不存在超越元，再对生成元个数归纳。',
-      example: '第 10 章证明“平展同态的局部结构定理”（命题 10.3.9）的关键一步就是先用 Zariski 主定理化为有限扩张！',
-      notes: ''
-    },
-    {
-      id: 'c5_reg0', type: 'concept', chapter: 'ch5', ref: '§5.5 定义 5.5.2 & 命题 5.5.3–5.5.5', status: 'todo',
+      id: 'c5_reg0', type: 'concept', chapter: 'ch5', ref: '§5.5 命题 5.5.1–命题 5.5.3', status: 'todo',
       title: '余切空间与正则局部环初步',
-      intuition: '几何上“光滑无奇点”的代数灵魂：一点处切空间（余切空间 `m/m^2`）的维数恰好等于空间本身的维数！',
-      statement: '• 余切空间：`k`-线性空间 `m/m^2`，维数等于 `m` 的极小生成元个数，恒有 `dim A ≤ dim_k m/m^2`\n• **正则局部环**：`dim A = dim_k m/m^2`；此时 `m/m^2` 的基提升称为**正则参数系**\n• 命题 5.5.3：正则局部环必为**整环**\n• 命题 5.5.5：设 `A` 正则局部环，`I ⊂ m`，则 `A/I` 正则 ⇔ `I` 可由在 `m/m^2` 中线性无关的元生成',
-      geometry: '若点是奇点（如尖点 `y^2 = x^3` 或节点 `y^2 = x^2 + x^3`），`m = (x,y)` 极小生成元有 2 个，但曲线维数仅 1，`dim_k m/m^2 = 2 > 1`！',
-      proof: '对 `dim A` 归纳，素避取 `x ∈ m\\m^2` 使 `A/(x)` 仍正则（整环），从而 `(x)` 是素理想再推出 `A` 整环。',
-      example: '一维正则局部环 ⇔ DVR！习题 5.11–5.12：`A` 正则 ⇔ `gr(A) ≃ k[x_1,…,x_n]` ⇔ `Â ≃ k[[x_1,…,x_d]]`。',
-      notes: ''
-    },
-
-    // ==================== 第六章 同调工具 ====================
-    {
-      id: 'c6_hom', type: 'concept', chapter: 'ch6', ref: '§6.1 定义 6.1.1 & 命题 6.1.2–6.1.4', status: 'todo',
-      title: '复形、同调群与链同伦',
-      intuition: '复形满足 `d² = 0`，同调群 `H_n = Ker d / Im d` 精确度量“离正合还差多少”！同伦则给了我们自由形变复形的弹性。',
-      statement: '• 复形 `K_•`：`d_n ∘ d_{n+1} = 0`；同调 `H_n(K_•) = Ker d_n / Im d_{n+1}`\n• 链同伦 `f ∼ g`：`∃ h_n: K_n → K\'_{n+1}` 使 `f_n - g_n = h_{n-1} d + d\' h_n`\n• 同伦性质：`⊗ M` 和 `Hom(·, M)` 保持同伦；同伦同态诱导相同同调同态 `f_* = g_*`\n• **蛇引理/长正合列**：复形短正合列 `0 → M_• → N_• → K_• → 0` 诱导同调长正合列 `… → H_n(M_•) → H_n(N_•) → H_n(K_•) →^{δ_n} H_{n-1}(M_•) → …`',
-      geometry: '如果一个复形存在 `id ∼ 0` 的链同伦（可缩），那不仅它本身零调，对它做任何加性函子（`⊗`、`Hom`）后依然零调！',
-      proof: '连接同态 `δ_n` 通过经典图表追踪构造（满射拉回 → 应用微分 `d` → 单射拉回）。',
-      example: '第 6~9 章的 Tor、Ext、Koszul 复形、Čech 复形与 Amitsur 复形全建立于此。',
+      intuition: '几何上“光滑无奇点”的代数灵魂：一点处余切空间 `m/m^2` 的维数恰好等于空间本身的维数！',
+      statement: '• **维数上界**（命题 5.5.1）：任意 Noether 局部环恒有 `dim A ≤ dim_k(m/m^2)`\n• **正则局部环**（定义 5.5.2）：`dim A = dim_k(m/m^2)`；`m/m^2` 的基提升称为**正则参数系**（定义 5.5.6）\n• **必为整环**（命题 5.5.3）：正则局部环一定是整环！\n• 一维正则局部环 ⇔ **DVR**！',
+      geometry: '奇点（如尖点 `y^2=x^3` 或节点 `y^2=x^2+x^3`）处 `m=(x,y)` 需 2 个生成元，但曲线维数仅 1，故 `dim_k m/m^2 = 2 > 1` 非正则！',
+      proof: '命题 5.5.3 对 `dim A` 归纳：素避取 `x ∈ m \\ (m^2 ∪ ⋃ P_i)`，使 `A/(x)` 仍为低维正则局部环（故为整环），于是 `(x)` 素理想，反推 `A` 整环！',
+      example: 'Hw13-3（习题 5.11）：`A` 正则 ⇔ 分次环 `gr(A) ≃ k[T_1,…,T_d]`；完备化保持正则性（Hw13-2）！',
       notes: ''
     },
     {
-      id: 'c6_cech', type: 'technique', chapter: 'ch6', ref: '§6.2 定理 6.2.1 & 命题 6.2.3–6.2.4', status: 'todo',
-      title: '标准单形、锥构造与 Čech 复形',
-      intuition: '许金兴讲义的独门亮点！把 Čech 复形和 Koszul 复形都看成标准单形衍生复形，用一根“锥构造”同伦一招秒杀零调性！',
-      statement: '• 增广标准单形 `(C_•(Δ_I), ∂)` 处处正合：固定顶点 `i`，**锥构造** `h_m(⟨i_0…i_m⟩) = ⟨i i_0…i_m⟩` 给出 `id ∼ 0`\n• 增广 Čech 复形 `C^•(𝒰, ℱ)` 形式上是 `Hom(C_•(Δ_I), ℱ)`\n• 命题 6.2.3：若开覆盖 `𝒰` 包含全空间 `X ∈ 𝒰`，锥构造转移给出 `C^•(𝒰, ℱ)` 零调\n• **命题 6.2.4**：主开集有限覆盖 `Spec A = ⋃ D(f_i)` 下，`H^m(𝒰, M̃) = 0 (∀ m)` ⇒ 瞬间重证 `M̃` 是 `ℬ`-层！',
-      geometry: '把 Čech 复形局部化到每个主开集 `D(f_i)` 上，覆盖就自动包含了“全空间 `D(f_i)`”，于是局部上立刻可缩零调，再由局部化正合推出整体零调！',
-      proof: '这一“基变换/局部化后出现全空间 → 锥构造零调”的思想，在第 7 章直接升华为 Amitsur 复形的正合性证明！',
-      example: '命题 6.2.6 说明交替 Čech 复形与全 Čech 复形同伦等价。',
-      notes: ''
-    },
-    {
-      id: 'c6_proj', type: 'concept', chapter: 'ch6', ref: '§6.3 命题 6.3.1–6.3.10', status: 'todo',
-      title: '投射模与投射消解',
-      intuition: '一般模关系复杂，所以我们用一串“自由/投射模”从左边不断逼近它（投射消解），把复杂模拆成简单积木！',
-      statement: '• 投射模等价刻画：`Hom_A(P, ·)` 正合 ⇔ 所有 `0 → M_1 → M_2 → P → 0` 分裂 ⇔ 自由模的直和项\n• 投射模 ⇒ 平坦模（`· ⊗_A P` 正合）\n• 存在性与唯一性：任意模 `M` 存在投射消解 `P_• → M → 0`，且任意两个投射消解**同伦等价**\n• 马蹄引理（命题 6.3.10）：模短正合列可提升为投射消解的短正合列',
-      geometry: '在几何上，有限投射模恰好就是代数向量丛的整体截面模（第 7 章命题 7.1.9：有限投射 = 有限局部自由）！',
-      proof: '利用提升性质归纳构造链映射与链同伦，证明消解在同伦意义下唯一。',
-      example: '自由消解中第 `n` 步的核叫合冲模（syzygy），引出第 9 章的极小自由消解与 Hilbert 合冲定理。',
-      notes: ''
-    },
-    {
-      id: 'c6_torext', type: 'theorem', chapter: 'ch6', ref: '§6.4 命题 6.4.3–6.4.5', status: 'todo',
-      title: 'Tor 函子与 Ext 函子',
-      intuition: '`Tor` 专门修补 `⊗` 丢失的左正合性（控制平坦性！），`Ext` 专门修补 `Hom` 丢失的右正合性（控制深度！）。',
-      statement: '取 `M` 的投射消解 `P_• → M`：\n• `Tor_n^A(M, N) := H_n(P_• ⊗_A N)`，`Tor_0 ≃ M ⊗_A N`，满足对称性 `Tor_n(M, N) ≃ Tor_n(N, M)`\n• `Ext_A^n(M, N) := H^n(Hom_A(P_•, N))`，`Ext^0 ≃ Hom_A(M, N)`\n• 投射模的高阶 `Tor_n`、`Ext^n (n > 0)` 全为零\n• 两个变元的短正合列均诱导 `Tor` 与 `Ext` 的长正合列\n• 乘 `a` 同态 `M → M` 在 `Ext^i(M, N)` 上也诱导乘 `a` 同态（命题 6.4.5）',
-      geometry: '`Tor_1` 为零正是局部环上检验平坦性（无几何退化）的探针；`Ext^i(k, M)` 首次非零的次数正是深度 `depth M`！',
-      proof: '由投射消解同伦唯一 + 命题 6.1.2 保证 `Tor`/`Ext` 不依赖消解选取；对称性通过把长正合列拆成一串首尾相接短正合列（维数移位）证明。',
-      example: '例 6.4.2：`Tor_1^ℤ(ℤ/mℤ, ℤ/nℤ) ≃ ℤ/(m,n)ℤ`，`Ext_ℤ^1(ℤ/mℤ, ℤ/nℤ) ≃ ℤ/(m,n)ℤ`。',
-      notes: ''
-    },
-
-    // ==================== 第七章 平坦性 ====================
-    {
-      id: 'c7_flat', type: 'concept', chapter: 'ch7', ref: '§7.1 命题 7.1.2–7.1.12', status: 'todo',
-      title: '平坦模、局部自由与完备化平坦性',
-      intuition: '“平坦”是代数几何中最神秘却最核心的概念：它代表一族几何纤维“连续平滑地变化”，不会突然多出或少掉维数！',
-      statement: '• 定义：`· ⊗_A M` 是正合函子 ⇔ 对任意理想 `I`，`I ⊗_A M ↪ M` ⇔ `∀ 有限模 N, Tor_1^A(N, M) = 0`\n• 性质：局部性质；对局部化、复合、基变换封闭；`A → Â` 平坦\n• **DVR 上**：平坦 ⇔ 无 `π`-挠（命题 7.1.5）\n• **Noether 局部环有限模**：自由 ⇔ 投射 ⇔ 平坦 ⇔ `Tor_1^A(k, M) = 0`\n• **Noether 环有限模**：有限局部自由 ⇔ 投射 ⇔ 平坦（此时纤维维数在连通分支上局部常值！）',
-      geometry: '对有限模来说，平坦就是向量丛（纤维维数处处相等）！整局部环上，甚至只需闭点纤维维数 = 一般点纤维维数即自由（命题 7.1.11）。',
-      proof: '在局部环上取极小生成元 `A^r ↠ M`，用 `Tor_1(k, M) = 0` + Nakayama 引理即证 `Ker = 0` 从而自由！',
-      example: '对曲线族 `k[t] → B`，因为 `k[t]` 局部皆 DVR，平坦等价于没有被 `t - a` 零化的分量（无垂直接出分量）！',
-      notes: ''
-    },
-    {
-      id: 'c7_loccrit', type: 'theorem', chapter: 'ch7', ref: '§7.2 定理 7.2.1 & 命题 7.2.4', status: 'todo',
-      title: '平坦性的局部判别法',
-      intuition: '即便 `M` 不是有限 `A`-模（比如 `A → B` 是无限秩多项式商代数），检验平坦仍然只需看闭点的一个 `Tor_1`！',
-      statement: '设 `(A, m, k) → (B, n)` 为 Noether 局部同态，`M` 为有限 `B`-模，以下等价：\n① `M` 是平坦 `A`-模\n② `m ⊗_A M → M` 单射\n③ `Tor_1^A(k, M) = 0`\n④ `∀ i ≥ 1, M/m^i M` 是平坦 `A/m^i`-模\n• **正则序列判平坦**（命题 7.2.4）：`(b_1,…,b_r)` 为 `M`-正则序列且 `M/(b_1,…,b_r)M` 平坦 ⇔ `(b̄_1,…,b̄_r)` 为纤维 `M ⊗_A k`-正则序列且 `M` 平坦！',
-      geometry: '把平坦性彻底简化到“只需检查无穷小邻域 `A/m^i` 上平坦”，甚至只看纤维上的正则序列！',
-      proof: '`(iii) ⇒ (v)` 对有限长度模滤过消去 `Tor_1`；`(v) ⇒ (i)` 绝妙地结合了 Artin–Rees 引理与 Krull 交集定理！',
-      example: '例 7.2.5：验证 `k[t_1,t_2] → k[t_1,t_2,x_1,x_2]/(f, g)` 平坦，只需检验代入任意 `(a_1,a_2)` 后 `f̄, ḡ` 在 `k[x_1,x_2]` 中互素！',
-      notes: ''
-    },
-    {
-      id: 'c7_fflat', type: 'geometry', chapter: 'ch7', ref: '§7.3 命题 7.3.2–7.3.10', status: 'todo',
-      title: '忠实平坦性：开覆盖的广义化身',
-      intuition: '平坦 + 素谱满射 = 忠实平坦！它在 Grothendieck 拓扑里完美扮演了“开覆盖”的角色，保正合也反推正合！',
-      statement: '• 忠实平坦：复形正合 ⇔ `⊗_A M` 后正合 ⇔ 平坦且 `∀ m, mM ⊊ M` ⇔ 平坦且 `Spec B ↠ Spec A` 满射\n• 忠实平坦环同态必为**单同态**；局部环平坦局部同态、`A → Â` 皆忠实平坦\n• **下降性质**：平坦同态满足素理想链的 Going-Down！\n• **维数公式**（命题 7.3.8）：Noether 局部平坦同态满足 `dim B = dim A + dim B/mB`\n• **Grothendieck 一般自由引理**：`A` Noether 整环、`B` 有限生成、`M` 有限 `B`-模 ⇒ `∃ 0 ≠ a ∈ A` 使 `M_a` 自由（平坦）`A_a`-模',
-      geometry: '平坦态射诱导的 `Spec B → Spec A` 甚至是**开映射**（习题 7.5），且纤维维数精确等于 `dim B - dim A`（没有跳变）！',
-      proof: '利用局部环维数不等式 `dim B ≤ dim A + dim B/mB` 加上平坦同态的 Going-Down 给出反向不等式。',
-      example: '推论 7.3.10：利用一般自由引理 + 维数公式，瞬间给出第 5 章一般纤维维数定理的全新证明！',
-      notes: ''
-    },
-    {
-      id: 'c7_amitsur', type: 'technique', chapter: 'ch7', ref: '§7.4.1 命题 7.4.1–7.4.3', status: 'todo',
-      title: 'Amitsur 复形：广义开覆盖的 Čech 复形',
-      intuition: '把主开集交集 `D(f_i) ∩ D(f_j)` 替换成代数张量积 `B ⊗_A B`，Čech 复形就自然变身成了 Amitsur 复形！',
-      statement: '对忠实平坦同态 `A → B` 与 `A`-模 `M`，**Amitsur 复形**处处正合：\n`0 → M → M ⊗_A B →^{d_0} M ⊗_A B ⊗_A B →^{d_1} M ⊗_A B^{⊗3} → …`\n其中 `d_n` 是在第 `i` 个位置交替插 `1` 的交错和。',
-      geometry: '如果取 `B = A_{f_1} × … × A_{f_n}`（主开集覆盖的无交并），Amitsur 复形就是第 6 章的增广 Čech 复形！',
-      proof: '神来之笔（命题 7.4.2）：将整个复形沿 `A → B` 基变换（`⊗_A B`）！此时 `B → B ⊗_A B` 拥有左逆乘法同态 `x ⊗ y ↦ xy` ⇒ 锥构造立即给出零调 ⇒ 再由忠实平坦反推原复形处处正合！',
-      example: '这就是忠实平坦下降定理的引擎：正合性保证了“在交集上相等的局部截面唯一来自底空间”！',
-      notes: ''
-    },
-    {
-      id: 'c7_desc', type: 'theorem', chapter: 'ch7', ref: '§7.4.2 定理 7.4.5 & 定理 7.4.14', status: 'todo',
-      title: '模的忠实平坦下降定理 (粘合大定理)',
-      intuition: '在盖子 `Spec B` 上有一个模 `M`，如果附带满足三重相容性的“胶水”（下降资料），就能把它唯一压回底空间 `Spec A`！',
-      statement: '设 `A → B` 忠实平坦，`M` 为 `B`-模。若给定 `B ⊗_A B`-模同构（**下降资料**）\n`φ: i_{1*}M ≃ i_{2*}M`\n满足三重相容性（上循环条件）：`i_{13*}φ = (i_{23*}φ) ∘ (i_{12*}φ)`，\n则存在同构意义下唯一的 `A`-模 `N` 使 `N ⊗_A B ≃ M` 与 `φ` 相容！\n具体构造：`N = {x ∈ M | φ(x ⊗ 1) = x ⊗ 1 ∈ i_{2*}M}`。',
-      geometry: '把主开集上的模粘合（定理 7.4.5：`φ_{ik} = φ_{jk} ∘ φ_{ij}`）无缝推广到了任意忠实平坦覆盖（如平展覆盖、完备化、Galois 扩张）！',
-      proof: '讲义采用极具视野的两步法：① 由 `φ` 将 `M` 扩张为 `ℐ_{B/A}`-模层 `ℱ`；② 借助 Amitsur 复形正合性与张量立方体图表（封面那张立体交换图！）证明 `N ⊗_A B ≃ ℱ(B)`！',
-      example: '快看讲义封面！那张立体的 `A → B → B⊗B → B⊗B⊗B` 立方体交换图正是定理 7.4.13 证明的核心图！',
-      notes: ''
-    },
-    {
-      id: 'c7_galois', type: 'example', chapter: 'ch7', ref: '§7.4.3 定理 7.4.17–7.4.20', status: 'todo',
-      title: 'Galois 下降、Hilbert 定理 90 与 Weil 限制',
-      intuition: '把抽象的平坦下降落到域的 Galois 扩张上，立刻变成熟悉而优美的半线性群作用、Hilbert 90 和复变实！',
-      statement: '• 关键同构：`L ⊗_K L ≃ ∏_{σ ∈ Gal(L/K)} L`（中国剩余定理）\n• **Galois 下降**：`L`-空间 `V` 带满足 `φ_{τσ} = φ_τ ∘ φ_σ` 的 `σ`-线性同构族 ⇒ 唯一 `K`-空间 `W = V^{Gal(L/K)}` 使 `W ⊗_K L ≃ V`\n• **Hilbert 定理 90**：`a_{τσ} = a_τ · τ(a_σ)` ⇒ `∃ t ∈ L*` 使 `a_σ = σ(t)/t`（取 `V = L` 即可！）\n• **Weil 限制 `Res_{L/K} A`**：满足 `Hom_{L-alg}(A, B ⊗_K L) ≃ Hom_{K-alg}(Res_{L/K} A, B)`',
-      geometry: 'Weil 限制把复流形/复代数簇看作两倍维数的实代数簇：比如 `Res_{ℂ/ℝ} ℂ[x] ≃ ℝ[x_1, x_2]`（复直线变成实平面）！',
-      proof: '将 `L`-代数 `A` 的共轭张量积 `⨂_σ A^{(σ)}` 上赋予 Galois 置换作用，取不动点子环即得 `Res_{L/K} A`。',
-      example: '例 7.4.21：`Res_{ℂ/ℝ} ℂ[x, x^{-1}] ≃ ℝ[x_{11}, x_{12}, 1/(x_{11}^2 + x_{12}^2)]`（挖掉原点的实平面 `ℝ^2\\{0}`）。',
-      notes: ''
-    },
-
-    // ==================== 第八章 Cohen–Macaulay 环 ====================
-    {
-      id: 'c8_koszul', type: 'technique', chapter: 'ch8', ref: '§8.1 定理 8.1.3 & 推论 8.1.4', status: 'todo',
-      title: 'Koszul 复形与正则序列顺序无关性',
-      intuition: '给标准单形的边缘算子按元素 `(a_1,…,a_n)` 做一点扭曲就是 Koszul 复形——它精准探测正则序列，还证明正则序列可以随便调换顺序！',
-      statement: '• 序列 `a = (a_1,…,a_n)` 的 Koszul 复形 `K_•(a, M) = K_•(a) ⊗_A M`，与 `a_i` 排列顺序无关；`H_0 = M/(a)M`\n• 若 `a_1 ∈ A*`，锥构造给出 `K_•(a, M)` 零调 ⇒ `H_m(K_•(a, M))_{a_i} = 0`\n• **定理 8.1.3**：\n  ① `a` 为 `M`-正则序列 ⇒ `H_m(K_•(a, M)) = 0 (∀ m ≥ 1)`\n  ② 局部环 `(A,m)` 上 `a_i ∈ m`，有限模 `M ≠ 0`：`H_1(K_•(a, M)) = 0` ⇔ `a` 为 `M`-正则序列！\n• **惊人推论**：局部环上正则序列任意置换后仍是正则序列！',
-      geometry: '当 `(a_1,…,a_n)` 是正则序列时，Koszul 复形就是商模 `A/(a_1,…,a_n)` 的极小自由消解（代数几何里完全交的核心工具）！',
-      proof: '利用乘 `a_1` 的复形短正合列 + 局部化零调证 (i)；利用 `H_1 = 0` 展开关系 + Nakayama 引理证 (ii)。',
-      example: '注意：在非局部环上，正则序列换序后可能不再是正则序列！',
-      notes: ''
-    },
-    {
-      id: 'c8_depth', type: 'concept', chapter: 'ch8', ref: '§8.2–8.3 定理 8.2.2 & 8.3.4–8.3.9', status: 'todo',
-      title: '深度 depth 与 Cohen–Macaulay 环',
-      intuition: '深度衡量“最多能连续切几刀正则元”，它永远不超过维数；当深度追平维数时，就是性质极其优良的 CM 环！',
-      statement: '• **深度** `depth(I, M) = min{i | Ext_A^i(A/I, M) ≠ 0}` = 任意 `I`-极大 `M`-正则序列长度\n• 基本不等式（命题 8.3.2）：`∀ P ∈ Ass(M), depth M ≤ dim A/P`，特别地 `depth M ≤ dim Supp(M)`\n• **CM 模 / CM 环**：`depth M = dim Supp(M)`；若 `∀ m, A_m` 为 CM 局部环则称 `A` 为 CM 环\n• **四大良性**：\n  ① 无嵌入素理想（`Ass(M)` 全是极小元且等维）\n  ② 正则序列商、局部化、多项式环 `A[x_1,…,x_n]`、完备化皆保持 CM\n  ③ 正则局部环 ⇒ CM 环；CM 环 ⇒ 万有悬链环（饱和链等长）',
-      geometry: 'CM 簇比光滑簇宽泛得多（允许超曲面奇点、完全交奇点），却保留了无嵌入分支、等维、饱和链等长等极佳性质！',
-      proof: '用 `Ext^i(A/I, ·)` 长正合列和“乘 `a ∈ I` 诱导零同态”证明所有极大正则序列等长；CM 性质大量使用对维数/深度的归纳法。',
-      example: '例 8.3.10：域或 Dedekind 整环上的多项式环商掉正则序列 `A[x_1,…,x_n]/(f_1,…,f_r)` 必为 CM 环！命题 8.4.8：有限群不变子环 `B^G`（特征不整除 `|G|`）也保 CM！',
-      notes: ''
-    },
-    {
-      id: 'c8_miracle', type: 'theorem', chapter: 'ch8', ref: '§8.4 定理 8.4.1 & 推论 8.4.3 & 定理 8.4.6', status: 'todo',
-      title: '奇迹平坦定理 (Miracle Flatness)',
-      intuition: '判断平坦性最震撼的几何利器：只要目标光滑、源头 CM，那么“每条纤维维数都一样”竟然就自动保证平坦！',
-      statement: '• **奇迹平坦定理**（定理 8.4.1）：设 `(A,m) → (B,n)` 局部同态，若 `A` 正则、`B` 为 CM 局部环，且维数公式 `dim B = dim A + dim B/mB` 成立 ⇒ `A → B` **平坦**！\n• **几何版**（推论 8.4.3）：不可约簇态射 `X → Y`，`X` 为 CM、`Y` 正则，若每个非空纤维各分支维数皆为 `dim X - dim Y` ⇒ 平坦！\n• **平坦与 CM 传递**（定理 8.4.6）：若 `A → B` 平坦，则 `B` 为 CM ⇔ `A` 与纤维 `F = B/mB` 均为 CM！',
-      geometry: '把抽象的同调条件 `Tor_1 = 0` 彻底还原成纯几何的“看纤维维数是否稳定”！',
-      proof: '先证 CM 环任意参数系都是极大正则序列；把 `A` 的正则参数系补成 `B` 的参数系（故是 `B`-正则序列），用 Koszul 复形算 `Tor_1^A(k, B) = H_1(K_•(a, B)) = 0`，再用局部判别法收尾！',
-      example: '注记 8.4.5 用奇迹平坦重新秒杀例 7.2.5！习题 9.6：有限生成整环 `A` 是 CM ⇔ 存在多项式环 `k[x_1,…,x_n] ↪ A` 的平坦有限扩张！',
-      notes: ''
-    },
-    {
-      id: 'c8_serre', type: 'theorem', chapter: 'ch8', ref: '§8.5 定理 8.5.1', status: 'todo',
-      title: 'Serre 整闭性判据 (R₁ + S₂)',
-      intuition: '检验一个局部环（甚至无需事先假设它是整环！）是不是整闭整环，只需检查“余维 1 光滑 (`R_1`)”+“余维 ≥2 无浅坑 (`S_2`)”！',
-      statement: 'Noether 局部环 `A` 是整闭整环 ⇔ 同时满足：\n• `(R_1)` 在极小素理想处局部化为域，在任意 `ht P = 1` 处局部化为 DVR\n• `(S_2)` 对任意 `ht P ≥ 2`，有 `depth(P, A) ≥ 2`\n• **CM 环特惠**：CM 环自动满足 `(S_2)`！故检验 CM 整环整闭，只需验证所有 `ht P = 1` 处是 DVR！',
-      geometry: '几何口诀：“正规簇（normal）在余维 1 处无奇点！”比如三维空间中的二次锥面 `z^2 = xy` 只有原点（余维 2）是奇点，所以它是正规的！',
-      proof: '由 `(S_2)` 知伴随素理想全极小，全分式环 `K = ∏ K_i`；用 `A` 在 `K` 中整闭得幂等元 `e_i ∈ A`，再由局部环知 `n = 1` 从而 `A` 是整环！',
-      example: '例 9.2.6：用 Serre 判据优雅证明费马超曲面 `ℂ[x,y,z]/(x^n + y^n + z^n)` 是整闭整环（仅原点奇点，余维 2 ≥ 2）！',
-      notes: ''
-    },
-
-    // ==================== 第九章 正则局部环 ====================
-    {
-      id: 'c9_minres', type: 'concept', chapter: 'ch9', ref: '§9.1 命题 9.1.1–9.1.6 & 习题 9.4', status: 'todo',
-      title: '极小自由消解与投射维数',
-      intuition: '每一步都取“最少生成元”构造出的自由消解叫极小自由消解——它不仅唯一，长度还精确衡量模离自由模有多远！',
-      statement: 'Noether 局部环 `(A, m, k)` 上有限模 `M` 的**极小自由消解** `… → F_1 → F_0 → M → 0` 满足 `d_i(F_i) ⊂ m F_{i-1}`：\n• 在同构意义下唯一；长度称为**投射维数 `proj dim M`**\n• 关键公式（命题 9.1.5）：\n  `proj dim M = sup{i | Tor_i^A(M, k) ≠ 0} ≤ proj dim k`\n• 命题 9.1.6：`0 < proj dim M < ∞ ⇒ depth A ≥ 1`\n• **Auslander–Buchsbaum 公式**（习题 9.4）：`proj dim M < ∞ ⇒ proj dim M + depth M = depth A`',
-      geometry: '因为所有微分矩阵系数全落在 `m` 中，模掉 `m`（即 `⊗_A k`）后微分全变成零，所以 `Tor_i(M, k) = F_i ⊗_A k` 直接读出每一阶自由模的秩（Betti 数）！',
-      proof: '由投射消解同伦等价 + `d̄ = 0` 导出 `F_i ⊗ k ≃ F\'_i ⊗ k`，再由 Nakayama 得 `F_i ≃ F\'_i`。',
-      example: '若 `A` 正则且 `a_1,…,a_n` 为正则参数系，Koszul 复形给出 `k` 的长度为 `dim A` 的极小自由消解！',
-      notes: ''
-    },
-    {
-      id: 'c9_serre', type: 'theorem', chapter: 'ch9', ref: '§9.2 定理 9.2.1 & 推论 9.2.2–命题 9.2.5', status: 'todo',
-      title: 'Serre 正则局部环同调刻画',
-      intuition: '交换代数史上最辉煌的同调胜利之一：纯粹几何的“正则性”竟完全等价于同调的“所有模有限消解”！一举攻克局部化保持正则难题！',
-      statement: '**Serre 定理**（定理 9.2.1）：对 Noether 局部环 `(A, m, k)`，以下等价：\n① `A` 是正则局部环\n② `proj dim k < ∞`\n③ 对任意有限 `A`-模 `M`，`proj dim M < ∞`\n• **辉煌推论 9.2.2**：正则局部环在任意素理想处的局部化 `A_P` 仍是正则局部环！（从而正则环只需检验极大理想）\n• **命题 9.2.3 & 9.2.5**：平坦局部态射下 `B` 正则 ⇒ `A` 正则；`A` 与纤维 `B/mB` 正则 ⇒ `B` 正则；`A` 正则 ⇒ `A[X], A[[X]]` 皆正则！',
-      geometry: '如果一个光滑点在某个不可约子簇上，那沿整个子簇的“一般点”也必然是光滑的！此前纯环论长期攻不下的难题被同调代数一剑封喉！',
-      proof: '`(iii) ⇒ (i)` 对 `dim_k m/m^2` 归纳：取正则元 `x ∈ m\\m^2`，证明 `m/xA` 是 `m/xm` 的直和项，从而 `proj dim_{A/xA} k < ∞`！',
-      example: '例 9.2.4 避坑：`B` 正则且平坦推不出纤维正则！如二重分歧覆盖 `ℂ[y]_{(y)} → ℂ[x]_{(x)} (y ↦ x^2)`，纤维 `ℂ[x]/(x^2)` 非正则。',
-      notes: ''
-    },
-    {
-      id: 'c9_ufd', type: 'theorem', chapter: 'ch9', ref: '§9.3 定理 9.3.3 & 引理 9.3.4–9.3.5', status: 'todo',
-      title: '正则局部环是唯一因子分解整环 (UFD)',
-      intuition: '在光滑局部环上，每个余维 1 的子簇（高度 1 素理想）都可以由**单个方程**切出来——这就是 UFD 的几何意义！',
-      statement: '**Auslander–Buchsbaum–Serre 定理**（定理 9.3.3）：任意正则局部环 `A` 都是 UFD！\n关键引理链：\n• `A` Noether 整环为 UFD ⇔ 所有 `ht P = 1` 的素理想为主理想\n• Nagata 判据（命题 9.3.2）：`x` 为素元 ⇒ `A` 是 UFD ⇔ `A_x` 是 UFD\n• 投射模有有限自由消解 ⇒ 稳定自由 `M ⊕ A^{n_1} ≃ A^{n_2}`；整环非零理想 `I ⊕ A^n ≃ A^{n+1}` 必为主理想！',
-      geometry: '几何翻译：在光滑点附近，任何余维 1 的 Weil 除子都是局部主除子（Cartier 除子），即光滑簇上 `Cl = Pic`！',
-      proof: '对 `dim A` 归纳：取素元 `x ∈ m\\m^2`，只需证 `A_x` 是 UFD。对 `P A_x (ht P=1)`：归纳假设得局部主理想（故投射），Serre 定理得有限自由消解（故稳定自由），引理 9.3.5（Cauchy–Binet 公式）得主理想！',
-      example: '习题 9.3：Hilbert 合冲定理（`k[x_1,…,x_n]` 上有限模必有长度 `≤ n` 的有限自由消解）。',
-      notes: ''
-    },
-
-    // ==================== 第十章 微分模 ====================
-    {
-      id: 'c10_omega', type: 'concept', chapter: 'ch10', ref: '§10.1 命题 10.1.3–10.1.12', status: 'todo',
-      title: '导子、Kähler 微分模 Ω_{B/A} 与形式光滑',
-      intuition: '微分流形上光滑 1-形式的纯代数化身！用“一阶加厚 `C → C/N (N²=0)` 的提升问题”把光滑、不分歧、平展一网打尽！',
-      statement: '• 导子 `Der_A(B, M)`：满足 Leibniz 法则 `D(b_1b_2) = b_1 D(b_2) + b_2 D(b_1)` 且 `D(A) = 0`\n• **微分模 `Ω_{B/A}`** 万有性质：`Hom_B(Ω_{B/A}, M) ≃ Der_A(B, M)`\n• 对角理想刻画（命题 10.1.8）：设 `I = Ker(B ⊗_A B → B)`，则 `Ω_{B/A} ≃ I/I^2, db ↔ 1⊗b - b⊗1`\n• 一阶加厚 `C → C/N (N^2=0)` 提升之差 ↔ 导子 `Der_A(B, N)`\n• **形式光滑 / 形式不分歧 / 形式平展**：提升存在 / 至多唯一 / 存在唯一；形式不分歧 ⇔ `Ω_{B/A} = 0`',
-      geometry: '`B ⊗_A B / I^2` 是一阶无穷小对角邻域；两个提升之差给出切向量（导子）；`Ω_{B/A}` 在闭点处纤维正是余切空间 `m/m^2`（推论 10.1.19）！',
-      proof: '用平方零扩张 `C = B ⊕ Ω_{B/A}` 配合一阶加厚的万有性质直接证明 `I/I^2 ≃ Ω_{B/A}`。',
-      example: '多项式环 `Ω_{A[x_1,…,x_n]/A} = ⨁ A[x] dx_i`；局部化 `A → A_S` 是形式平展的。',
-      notes: ''
-    },
-    {
-      id: 'c10_seq', type: 'theorem', chapter: 'ch10', ref: '§10.1 定理 10.1.13 & 定理 10.1.15', status: 'todo',
-      title: '微分模的两个基本正合列',
-      intuition: '微分几何里“淹没的余切丛正合列”和“闭子流形的余法丛正合列”，在交换代数中一丝不差地重现！',
-      statement: '• **第一基本正合列**（`A → B → C`）：\n  `Ω_{B/A} ⊗_B C → Ω_{C/A} → Ω_{C/B} → 0`\n  若 `B → C` 形式光滑则左端单射且**分裂**；若 `A → C` 形式光滑则“分裂短正合 ⇔ `B → C` 形式光滑”\n• **第二基本正合列**（`A → B ↠ B̄ = B/I`）：\n  `I/I^2 → Ω_{B/A} ⊗_B B̄ → Ω_{B̄/A} → 0`\n  若 `A → B` 形式光滑则“分裂短正合 ⇔ `A → B̄` 形式光滑”',
-      geometry: '第一列 ↔ 淹没 `f: X → Y` 的 `0 → f*T*_Y → T*_X → T*_{X/Y} → 0`；第二列 ↔ 闭嵌入 `X ↪ Y` 的 `0 → N*_{X/Y} → j*T*_Y → T*_X → 0`！',
-      proof: '右正合性通过 `Hom(·, M)` 转成导子左正合列瞬间证毕；分裂性与形式光滑的等价性通过构造平方零扩张提升直接互推！',
-      example: '例 10.1.17：`B = A[x_1,…,x_n]/(f_1,…,f_m)` 时，`Ω_{B/A} ≃ (⨁ B dx_i) / (df_1,…,df_m)`，立刻通向 Jacobian 判据！',
-      notes: ''
-    },
-    {
-      id: 'c10_smooth', type: 'theorem', chapter: 'ch10', ref: '§10.2 定理 10.2.7 & 命题 10.2.11 & 定理 10.2.13', status: 'todo',
-      title: '光滑同态的三大等价刻画与 Jacobian 判据',
-      intuition: '光滑 = 形式光滑（可提升）= 雅可比矩阵行满秩（可算）= 平坦 + 几何纤维正则（几何族光滑）！',
-      statement: '对 Noether 环 `A` 上有限生成代数 `C = A[x_1,…,x_n]/I`，以下三大定义等价：\n① `C/A` **光滑**（形式光滑 + 本质有限生成）\n② **Jacobian 判据**（定理 10.2.7）：每点 `Q` 处 `I_Q` 有生成元 `f_1,…,f_m` 使 Jacobian 矩阵 `(∂f_i/∂x_j(Q))` 在 `k(Q)` 上**行满秩**\n③ **平坦 + 几何纤维正则**（定理 10.2.13）：`A → C` 平坦，且 `∀ P ∈ Spec A`, `C ⊗_A k̄(P)` 为正则环\n• 光滑点集是开集；`C/A` 光滑 ⇒ `Ω_{C/A}` 为有限局部自由模',
-      geometry: '代数闭域上“光滑 ⇔ 正则”（命题 10.2.11），但非完美域上“正则 ≠ 光滑”！必须检查基变换到代数闭包 `k̄` 后的“几何纤维”是否正则！',
-      proof: '利用局部环上右正合列（中间项自由）分裂 ⇔ 模 `m` 单射（引理 10.2.6）把第二基本正合列直接翻译成 Jacobian 行满秩！',
-      example: '例 10.2.12 经典反例：`k = 𝔽_p(t)`，`K = k[x]/(x^p - t)` 是域（故正则），但 `d(x^p-t)/dx = 0`，故 `K/k` **不光滑**！',
-      notes: ''
-    },
-    {
-      id: 'c10_etale', type: 'geometry', chapter: 'ch10', ref: '§10.3 定理 10.3.4 & 定理 10.3.8 & 命题 10.3.9', status: 'todo',
-      title: '平展同态 (Étale) 与平展坐标系',
-      intuition: '平展同态就是微分几何里“局部微分同胚 / 无分歧覆盖”的代数版——任何光滑态射在局部上都只是“仿射空间 + 平展同态”！',
-      statement: '**平展的等价刻画**（定理 10.3.4）：\n① 平展（光滑 + 不分歧）⇔ ② 平坦 + `Ω_{B/A} = 0` ⇔ ③ 平坦 + 纤维 `B ⊗_A k(P) ≃ ∏ L_i`（有限可分扩域直积）⇔ ④ 光滑 + 纤维 0 维\n• **平展坐标系**（定理 10.3.8）：`B/A` 光滑 ⇒ 局部存在 `b_1,…,b_n`（`db_i` 为 `Ω` 之基）使 `A → A[x_1,…,x_n] → B_f` 后一段为**平展同态**！\n• **平展局部模型**（命题 10.3.9）：任意平展同态局部形如 `A → (A[x]/(F(x)))_{F\'(x)}`',
-      geometry: '平展同态把局部几何性质原封不动地传递过去（保持维数、深度、CM、正则、整闭——习题 10.11），弥补了 Zariski 拓扑开集太粗的缺陷！',
-      proof: '有限生成域扩张平展 ⇔ 有限可分扩张（引理 10.3.2）；局部模型综合运用了 Zariski 主定理 + 中国剩余定理 + Nakayama 引理。',
-      example: '例 10.3.10：有限群 `G` 自由作用在闭点上 ⇒ `B^G ↪ B` 平展（如覆盖空间商映射）。',
-      notes: ''
-    },
-    {
-      id: 'c10_frob', type: 'concept', chapter: 'ch10', ref: '§10.4 命题 10.4.1–10.4.7', status: 'todo',
-      title: '相对 Frobenius 同态 F_{B/A}',
-      intuition: '特征 `p` 世界独有的神奇同态！利用平展坐标系，任何光滑代数上的相对 Frobenius 都能化归到最简单的 `x_i ↦ x_i^p`！',
-      statement: '设 `char A = p`，`F_A(a) = a^p`，令 `B^{(p)} := A ⊗_{F_A, A} B`（扭曲系数！），万有性质诱导出 `A`-代数同态：\n`F_{B/A}: B^{(p)} → B`（多项式环中把 `X_i ↦ X_i^p`）\n• `Ω_{B/A} ≃ Ω_{B/B^{(p)}}`；`F_{B/A}^*` 是素谱同胚\n• 若 `A → B` **平展** ⇒ `F_{B/A}` 是**同构**！\n• **光滑局部模型**（命题 10.4.6）：取平展坐标 `b_1,…,b_r`，得卡式图把 `F_{B/A}` 与多项式的 `x_i ↦ x_i^p` 经平展同态相连！故 `F_{B/A}` 忠实平坦且 `B^{(p)} ≃ A[b^p | b∈B]`',
-      geometry: '把绝对 Frobenius `F_B` 拆成“底空间拉回 `B^{(p)}`”与“相对几何映射 `F_{B/A}`”，后者在光滑时是阶为 `p^r` 的纯不可分有限忠实平坦覆盖！',
-      proof: '命题 10.4.1（平展 + 谱双射 + 剩余类域同构 ⇒ 同构）结合 `F_{B/A}` 既平展又纯不可分，秒证平展情形 `F_{B/A}` 为同构！',
-      example: '它是第 11 章特征 `p` 下 Cartier 下降和 `F`-可除模的舞台核心！',
-      notes: ''
-    },
-
-    // ==================== 第十一章 可积联络与下降 & 附录 A ====================
-    {
-      id: 'c11_conn', type: 'concept', chapter: 'ch11', ref: '§11.1 定义 11.1.2–命题 11.1.12', status: 'todo',
-      title: '可积联络 ∇ 与特征 p 的 p-曲率',
-      intuition: '在模 `M` 上定义“沿着切向量求导”就是联络；曲率 `∇² = 0` 代表偏导可交换；而在特征 `p` 下，还多出一个纯粹算术的障碍——`p`-曲率！',
-      statement: '• **联络** `∇: M → M ⊗_B Ω_{B/A}` 满足 Leibniz 法则 `∇(bx) = b∇x + x ⊗ db`\n• **可积联络**：曲率 `∇^2 = 0` ⇔ 平展坐标对偶导子下 `∇(∂_1),…,∇(∂_r)` 两两交换\n• **`p`-曲率**（`char A = p`）：对导子 `∂`，定义 `ψ_∇(∂) := ∇(∂)^p - ∇(∂^p) ∈ End_B(M)`\n• 可积时 `ψ_∇` 是 **`p`-线性**同态：`ψ_∇(gD) = g^p ψ_∇(D)`，且 `ψ_∇ = 0 ⇔ ∀ i, ∇(∂_i)^p = 0`！',
-      geometry: '联络就是微分几何中沿曲线做平行移动的法则；在自由模中选基，水平截面 `∇(s) = 0` 恰是一阶线性偏/常微分方程组的解！',
-      proof: '特征 `p` 下二项式系数中间项全模 `p` 为 0，故 `∇(∂)^p(fx) = (∂^p f)x + f ∇(∂)^p(x)`，相减消掉求导项竟变成 `B`-线性自同态！',
-      example: '对 `∂_i`，因 `∂_i^p = 0`，`p`-曲率其实就是算子 `∇(∂_i)` 的 `p` 次幂！',
-      notes: ''
-    },
-    {
-      id: 'c11_crys', type: 'geometry', chapter: 'ch11', ref: '§11.2–11.3.3 定理 11.3.18 & 命题 11.3.21', status: 'todo',
-      title: '晶体、分层、微分算子与 D-模大统一',
-      intuition: 'Grothendieck 的绝美比喻：晶体具有“刚性”与“沿无穷小邻域生长的能力”——它、分层与 `D`-模其实是同一枚宝石的四面！',
-      statement: '设 `B/A` 光滑，存在平展坐标 `b_1,…,b_r`，对任意 `B`-模 `M`，以下四类结构**一一对应**（定理 11.3.18）：\n① **`B/A`-晶体 `ℱ`**（在所有幂零加厚 `C ↠ B` 上相容且刚性生长的模）\n② **分层 `ε_n`**（各阶无穷小邻域 `(B⊗_A B)/I^{n+1}` 上的相容下降资料）\n③ **Taylor 算子族 `θ_K`**（满足 `θ_{K\'} ∘ θ_K = C(K+K\',K) θ_{K+K\'}` 与推广 Leibniz 律）\n④ **`D`-模结构** `Diff_{B/A} → End_A(M)`（微分算子环的表示）\n• **特征 0 简化**（命题 11.3.21）：因为 `K!` 可逆，以上全部等价于**可积联络 `∇`**！且有限 `B`-模带分层/可积联络必为**有限局部自由**（推论 11.3.22）！',
-      geometry: '为什么有限模带可积联络自动局部自由（向量丛）？因为分层可以把模沿着 `k → B/m^i` 做忠实平坦下降，从而用局部判别法推出平坦 = 自由（命题 11.3.5）！',
-      proof: '第 11.2 节建立了通用的“幂零基展开 `ε(x⊗1) = ∑ θ_K(x) ⊗ ξ^K`”框架，同时一举处理了无穷小分层和特征 `p` 的 Frobenius 下降！',
-      example: '在特征 `p` 下 `p! = 0`，所以一个可积联络只给出 `Diff^{<1}`（1 阶截断），无法自动给出全部 `D`-模结构！',
-      notes: ''
-    },
-    {
-      id: 'c11_cartier', type: 'theorem', chapter: 'ch11', ref: '§11.3.4 推论 11.3.32 & 定理 11.3.34', status: 'todo',
-      title: 'Cartier 下降与 Katz F-可除模等价',
-      intuition: '特征 `p` 的点睛之笔：可积联络的 `p`-曲率为零，恰恰等价于它可以沿着相对 Frobenius 忠实平坦下降到 `B^{(p)}` 上！',
-      statement: '设 `char A = p`，`B/A` 光滑，记 `B_n = A[b^{p^n}]`（忠实平坦子代数）：\n• **Cartier 下降定理**（推论 11.3.32）：\n  `M` 上 `p`-曲率为零的可积联络 `∇` ↔ `B_1`-模 `N` 及同构 `N ⊗_{B_1} B ≃ M`\n  （对应方式：`N = M^∇ = {x ∈ M | ∇(x) = 0}` 水平截面模！）\n• **Katz 定理**（定理 11.3.34，令 `n → ∞`）：\n  `B/A`-晶体 ↔ 分层 ↔ `D`-模结构 ↔ **`F`-可除模结构** `(M_n, φ_n: M_{n+1} ⊗_{B_{n+1}} B_n ≃ M_n)`！',
-      geometry: '特征 `p` 下，光滑空间上微分方程有“满秩多项式/有理解”（充分多水平截面）的充要条件，就是其联络的 `p`-曲率为零（命题 A.2.2）！',
-      proof: '用命题 11.3.23 验证 `B ⊗_{B_n} B` 满足 11.2 节框架，得到 `B_n` 下降资料 ↔ `Diff^{<n}`-模；取 `n=1` 即 Cartier 下降，取 `n → ∞` 即 Katz 定理！',
-      example: '习题 11.7：`𝔽_p[x]` 上 ODE `df/dx = -A(x)f` 存在满秩多项式基本解系 ⇔ `(d/dx + A(x))^p = 0`（`p`-曲率为零）！',
-      notes: ''
-    },
-    {
-      id: 'cA_gk', type: 'theorem', chapter: 'ch11', ref: '附录 A 猜想 A.1.1 & A.4.2–A.4.4', status: 'todo',
-      title: 'Grothendieck–Katz p-曲率猜想',
-      intuition: '全书的终极算术高峰！微分方程有没有“代数函数解”？猜想说：只需看它模几乎所有素数 `p` 后 `p`-曲率是不是全为零！',
-      statement: '设 `A` 为光滑有限生成 `ℂ`-代数，`(M, ∇)` 为自由模上可积联络（对应线性 ODE `df/dt + P f = 0`）：\n• **已证方向**（命题 A.4.1）：若 `∇` 存在充分多代数解（经有限平展覆盖出现充分多水平截面），则对几乎所有 `p`，其模型约化的 **`p`-曲率为零**！\n• **Grothendieck–Katz 猜想（逆命题，至今未完全解决！）**：\n  若对几乎所有 `p`，`(A, M, ∇)` 的 `p`-曲率为零（等价于模 `m` 约化 ODE 存在 `n` 个 `k(m)(t^p)`-线性无关有理解），则原方程必有 `n` 个 `ℂ`-线性无关的**代数解**！',
-      geometry: '这是微分方程领域的“局部-整体原则”：把全书的**模 `p` 约化**（第 3 章）、**平展覆盖**（第 10 章）和**Cartier 下降**（第 11 章）完美熔铸于一个著名未解猜想中！',
-      proof: '正向证明：给 `(A, M, ∇)` 造有限生成 `ℤ`-代数模型 `(A_R, M_R, ∇_R)`，把有限平展覆盖和水平截面一起下降到 `R_f`，再模 `p` 用 Cartier 下降 + 平展拉回保 `p`-曲率零（推论 A.3.3）即证！',
-      example: '猜想 A.4.4 表明，该猜想竟然等价于仅针对 `df/dt + (P/t + Q/(t-1)) f = 0`（三点穿孔球面 `ℙ^1\\{0,1,∞}`）的情形！',
-      notes: ''
-    },
-    {
-      id: 'eA_ode', type: 'example', chapter: 'ch11', ref: '附录 A 例 A.1.2 & 命题 A.1.4–A.1.5', status: 'todo',
-      title: '算术示例：df/dt = (a/t)f 与 Kronecker 定理',
-      intuition: '亲手验证 `n = 1` 时的 `p`-曲率猜想：一个极简的微分方程，背后竟藏着代数数论的 Kronecker 定理！',
-      statement: '考虑 `df/dt = (a/t) f` (`a ∈ ℚ̄`)：\n• 复数解 `c·t^a` 是代数函数 ⇔ `a ∈ ℚ`\n• 模 `m`（特征 `p`）后方程 `df/dt = (ā/t) f` 有非零有理解 `t^k` ⇔ `ā ∈ 𝔽_p`\n• **Kronecker 定理**（定理 A.1.3）：若代数数 `a ∈ K` 对几乎所有极大理想 `m` 都满足 `ā ∈ 𝔽_p`，则必有 `a ∈ ℚ`！',
-      geometry: '把一个“微分方程是否有代数解”的分析问题，丝滑地翻译成了“模几乎所有素数落在 `𝔽_p` 中的代数数必是有理数”的纯数论定理！',
-      proof: '一般 `n = 1` 情形 `f\' = a(t)f` 化归为留数 `a(t) = ∑ r_i/(t - z_i)`，分别在特征 0（`r_i ∈ ℚ`）和特征 `p`（`r_i ∈ 𝔽_p`）刻画后应用 Kronecker 定理。',
-      example: '讲义的收官之笔：从第 1 章的 `Spec ℤ` 一路走来，最后在 `p`-曲率猜想里看到代数、几何、数论、微分方程四海归一！',
+      id: 'c5_jacobian', type: 'technique', chapter: 'ch5', ref: '§5.5 命题 5.5.5 & Hw13', status: 'todo',
+      title: '正则局部环判别法（商环与 Jacobian 实战）',
+      intuition: '判断商环 `A/I` 在某闭点是否光滑（正则）？平移到原点，模 `m^2` 只看一次项（Jacobian 行向量）是否线性无关！',
+      statement: '• **商环正则判据**（命题 5.5.5）：设 `(A, m, k)` 为正则局部环，`I ⊂ m`，则\n  `A/I` 为正则局部环 ⇔ `I` 可由一组在 `m/m^2` 中 `k`-线性无关的元素生成（此时 `dim A/I = dim A - r`）\n• **实战三步**（Hw13-1 / 变式 5A）：\n  ① 平移坐标 `y_i = x_i - a_i` 使闭点变原点 `m = (y_1,…,y_n)`；\n  ② 将生成元 `f_1,…,f_r` 模 `m^2` 提取一次线性部分（即 Jacobian 矩阵）；\n  ③ 满秩 ⇔ `m/m^2` 中线性无关 ⇔ 该点光滑正则！',
+      geometry: '这正是多元微积分“隐函数定理 / Jacobian 满秩判光滑流形”在任意域上交换代数中的精确化身！',
+      proof: '设 `r = dim_k((I+m^2)/m^2)`，可把 `r` 个元扩充为 `A` 的正则参数系，商去后得维数 `d - r` 的正则局部环；对比维数与余切维数即得充要性！',
+      example: 'Hw13-1：检验曲线/曲面在给定点处的正则性；变式 5A：一键扫出代数簇的全部奇点！',
       notes: ''
     }
   ];
 
   const edges = [
-    // Ch1 内部与向 Ch2
-    { id: 'e1',  from: 'c1_func',   to: 'c1_spec',    label: '推广到任意环', kind: 'geometry' },
-    { id: 'e2',  from: 'c1_spec',   to: 'c1_loc',     label: '开集函数', kind: 'concept' },
-    { id: 'e3',  from: 'c1_loc',    to: 'c1_sheaf',   label: '粘合成层', kind: 'geometry' },
-    { id: 'e4',  from: 'c1_spec',   to: 'c1_noeth',   label: '有限链条件', kind: 'concept' },
-    { id: 'e5',  from: 'c1_loc',    to: 'e1_specz',   label: '纤维计算', kind: 'example' },
+    // Ch1 内部
+    { id: 'e1',  from: 'c1_func',      to: 'c1_spec',      label: '推广到任意环', kind: 'geometry' },
+    { id: 'e2',  from: 'c1_spec',      to: 'c1_loc',       label: 'D(f)与点局部化', kind: 'concept' },
+    { id: 'e3',  from: 'c1_loc',       to: 'c1_conductor', label: '局部推整体', kind: 'technique' },
+    { id: 'e4',  from: 'c1_loc',       to: 'c1_sheaf',     label: 'A_f粘合为层', kind: 'geometry' },
+    { id: 'e5',  from: 'c1_spec',      to: 'c1_noeth',     label: '有限不可约分支', kind: 'concept' },
+    { id: 'e6',  from: 'c1_loc',       to: 'e1_specz',     label: '纤维计算', kind: 'example' },
 
     // Ch1 -> Ch2
-    { id: 'e6',  from: 'c1_loc',    to: 'c2_mod',     label: '环→模局部化', kind: 'concept' },
-    { id: 'e7',  from: 'c1_sheaf',  to: 'c2_supp',    label: '推广为模层', kind: 'geometry' },
-    { id: 'e8',  from: 'c1_noeth',  to: 'c2_jh',      label: '有限模皆Noether', kind: 'theorem' },
+    { id: 'e7',  from: 'c1_loc',       to: 'c2_mod',       label: '环→模局部化', kind: 'concept' },
+    { id: 'e8',  from: 'c1_conductor', to: 'c2_mod',       label: '模逐点判零', kind: 'technique' },
+    { id: 'e9',  from: 'c1_sheaf',     to: 'c2_supp',      label: '推广为模层', kind: 'geometry' },
+    { id: 'e10', from: 'c1_noeth',     to: 'c2_jh',        label: '有限模皆Noether', kind: 'theorem' },
 
     // Ch2 内部
-    { id: 'e9',  from: 'c2_mod',    to: 'c2_tensor',  label: '双线性化', kind: 'concept' },
-    { id: 'e10', from: 'c2_tensor', to: 'c2_exact',   label: '正合性研究', kind: 'technique' },
-    { id: 'e11', from: 'c2_exact',  to: 'c2_supp',    label: '局部化正合', kind: 'geometry' },
-    { id: 'e12', from: 'c2_jh',     to: 'c2_supp',    label: '有限长度刻画', kind: 'theorem' },
+    { id: 'e11', from: 'c2_mod',       to: 'c2_tensor',    label: '双线性与纤维积', kind: 'concept' },
+    { id: 'e12', from: 'c2_tensor',    to: 'c2_exact',     label: '伴随推右正合', kind: 'technique' },
+    { id: 'e13', from: 'c2_exact',     to: 'c2_homloc',    label: '自由表示+正合', kind: 'technique' },
+    { id: 'e14', from: 'c2_exact',     to: 'c2_supp',      label: '局部化正合', kind: 'geometry' },
+    { id: 'e15', from: 'c2_jh',        to: 'c2_supp',      label: '有限长度刻画', kind: 'theorem' },
 
     // Ch2 -> Ch3
-    { id: 'e13', from: 'c2_mod',    to: 'c3_nak',     label: '矩阵技巧', kind: 'theorem' },
-    { id: 'e14', from: 'c2_exact',  to: 'c3_comp',    label: '完备化正合', kind: 'theorem' },
-    { id: 'e15', from: 'c2_supp',   to: 'c3_ass',     label: '极小元相同', kind: 'concept' },
+    { id: 'e16', from: 'c2_mod',       to: 'c3_nak',       label: '行列式矩阵技巧', kind: 'theorem' },
+    { id: 'e17', from: 'c2_homloc',    to: 'c3_comp',      label: 'M⊗Â≃M̂同套路', kind: 'technique' },
+    { id: 'e18', from: 'c2_supp',      to: 'c3_ass',       label: '极小元相同', kind: 'concept' },
 
     // Ch3 内部
-    { id: 'e16', from: 'c3_nak',    to: 'c3_comp',    label: '证Krull交集', kind: 'technique' },
-    { id: 'e17', from: 'c3_comp',   to: 'e3_node',    label: '解析分支分裂', kind: 'example' },
-    { id: 'e18', from: 'c3_pa',     to: 'c3_ass',     label: '避开零因子', kind: 'technique' },
-    { id: 'e19', from: 'c3_nak',    to: 'c3_int',     label: '行列式证整', kind: 'technique' },
-    { id: 'e20', from: 'c3_comp',   to: 'c3_int',     label: 'Hensel引理', kind: 'theorem' },
-    { id: 'e21', from: 'c3_int',    to: 'c3_null',    label: '整扩张推极大', kind: 'theorem' },
-    { id: 'e22', from: 'c3_null',   to: 'c3_modp',    label: '整环正规化', kind: 'technique' },
+    { id: 'e19', from: 'c3_nak',       to: 'c3_comp',      label: '证Krull交集', kind: 'technique' },
+    { id: 'e20', from: 'c3_comp',      to: 'e3_node',      label: '解析分支分裂', kind: 'example' },
+    { id: 'e21', from: 'c3_pa',        to: 'c3_ass',       label: '避开零因子', kind: 'technique' },
+    { id: 'e22', from: 'c3_nak',       to: 'c3_int',       label: '行列式证整', kind: 'technique' },
+    { id: 'e23', from: 'c3_comp',      to: 'c3_hensel',    label: '完备化拆直积', kind: 'theorem' },
+    { id: 'e24', from: 'c3_int',       to: 'c3_hensel',    label: '有限扩张抬升', kind: 'theorem' },
+    { id: 'e25', from: 'c3_int',       to: 'c3_null',      label: '域⇔域推零点', kind: 'theorem' },
+    { id: 'e26', from: 'c3_null',      to: 'c3_modp',      label: '整环正规化', kind: 'technique' },
 
     // Ch3 -> Ch4
-    { id: 'e23', from: 'c3_comp',   to: 'c4_dvr',     label: 'Krull交集→π^k', kind: 'concept' },
-    { id: 'e24', from: 'c3_ass',    to: 'c4_dvr',     label: 'ht P=1判据', kind: 'theorem' },
-    { id: 'e25', from: 'c3_int',    to: 'c4_dvr',     label: '整闭局部环', kind: 'concept' },
-    { id: 'e26', from: 'e1_specz',  to: 'c4_ded',     label: 'ℤ[i]→ℤ[ζ_N]', kind: 'example' },
+    { id: 'e27', from: 'c3_comp',      to: 'c4_dvr',       label: 'Krull交集→π^k', kind: 'concept' },
+    { id: 'e28', from: 'c3_ass',       to: 'c4_dvr',       label: '命题3.4.8→ht=1', kind: 'theorem' },
+    { id: 'e29', from: 'c3_int',       to: 'c4_dvr',       label: '整闭局部环', kind: 'concept' },
+    { id: 'e30', from: 'e1_specz',     to: 'c4_method',    label: 'ℤ[i]原型推广', kind: 'example' },
 
     // Ch4 内部
-    { id: 'e27', from: 'c4_dvr',    to: 'c4_ded',     label: '局部皆DVR', kind: 'theorem' },
-    { id: 'e28', from: 'c4_ded',    to: 'c4_ext',     label: '素理想分裂', kind: 'theorem' },
-    { id: 'e29', from: 'c4_ded',    to: 'c4_pic',     label: '整体不变量', kind: 'geometry' },
+    { id: 'e31', from: 'c4_dvr',       to: 'c4_method',    label: '局部皆DVR判据', kind: 'technique' },
+    { id: 'e32', from: 'c4_method',    to: 'c4_ded',       label: '三步证Dedekind', kind: 'theorem' },
+    { id: 'e33', from: 'c4_ded',       to: 'c4_ext',       label: '素理想分裂', kind: 'theorem' },
+    { id: 'e34', from: 'c3_int',       to: 'c4_ext',       label: 'G传递→Frobenius', kind: 'technique' },
+    { id: 'e35', from: 'c4_ded',       to: 'c4_pic',       label: '整体不变量', kind: 'geometry' },
 
     // Ch3/4 -> Ch5
-    { id: 'e30', from: 'c3_int',    to: 'c5_gugd',    label: '上升与下降', kind: 'theorem' },
-    { id: 'e31', from: 'c3_null',   to: 'c5_gugd',    label: '理想链加强', kind: 'theorem' },
-    { id: 'e32', from: 'c3_ass',    to: 'c5_kpit',    label: '符号幂证法', kind: 'technique' },
-    { id: 'e33', from: 'c3_pa',     to: 'c5_kpit',    label: '选降维元', kind: 'technique' },
-    { id: 'e34', from: 'c4_dvr',    to: 'c5_reg0',    label: '1维正则=DVR', kind: 'geometry' },
+    { id: 'e36', from: 'c3_int',       to: 'c5_gugd',      label: '上升与下降', kind: 'theorem' },
+    { id: 'e37', from: 'c3_null',      to: 'c5_gugd',      label: '理想链加强', kind: 'theorem' },
+    { id: 'e38', from: 'c3_pa',        to: 'c5_kpit',      label: '选降维元', kind: 'technique' },
+    { id: 'e39', from: 'c2_jh',        to: 'c5_hs',        label: '长度函数ℓ(M/m^n)', kind: 'concept' },
+    { id: 'e40', from: 'c3_comp',      to: 'c5_hs',        label: 'dim Â = dim A', kind: 'technique' },
+    { id: 'e41', from: 'c4_dvr',       to: 'c5_reg0',      label: '1维正则=DVR', kind: 'geometry' },
 
     // Ch5 内部
-    { id: 'e35', from: 'c5_gugd',   to: 'c5_fgdim',   label: '饱和链等长', kind: 'theorem' },
-    { id: 'e36', from: 'c5_kpit',   to: 'c5_fgdim',   label: '超曲面与纤维', kind: 'theorem' },
-    { id: 'e37', from: 'c5_fgdim',  to: 'e5_blowup',  label: '跳变反例', kind: 'example' },
-    { id: 'e38', from: 'c5_gugd',   to: 'c5_zmt',     label: '排除超越元', kind: 'theorem' },
-    { id: 'e39', from: 'c5_kpit',   to: 'c5_reg0',    label: 'dim≤余切维数', kind: 'concept' },
-
-    // Ch6 同调工具
-    { id: 'e40', from: 'c2_exact',  to: 'c6_hom',     label: '复形与同调', kind: 'concept' },
-    { id: 'e41', from: 'c6_hom',    to: 'c6_cech',    label: '锥构造同伦', kind: 'technique' },
-    { id: 'e42', from: 'c2_supp',   to: 'c6_cech',    label: '重证M̃是层', kind: 'geometry' },
-    { id: 'e43', from: 'c6_hom',    to: 'c6_proj',    label: '同伦唯一消解', kind: 'concept' },
-    { id: 'e44', from: 'c6_proj',   to: 'c6_torext',  label: '导出函子', kind: 'theorem' },
-
-    // Ch6 -> Ch7 平坦性
-    { id: 'e45', from: 'c6_torext', to: 'c7_flat',    label: 'Tor_1=0判平坦', kind: 'theorem' },
-    { id: 'e46', from: 'c4_pic',    to: 'c7_flat',    label: '可逆→局部自由', kind: 'geometry' },
-    { id: 'e47', from: 'c7_flat',   to: 'c7_loccrit', label: '约化到Tor_1(k,M)', kind: 'theorem' },
-    { id: 'e48', from: 'c3_comp',   to: 'c7_loccrit', label: 'Artin–Rees', kind: 'technique' },
-    { id: 'e49', from: 'c7_flat',   to: 'c7_fflat',   label: '+素谱满射', kind: 'geometry' },
-    { id: 'e50', from: 'c5_kpit',   to: 'c7_fflat',   label: '维数等式', kind: 'theorem' },
-    { id: 'e51', from: 'c6_cech',   to: 'c7_amitsur', label: '推广到覆盖', kind: 'technique' },
-    { id: 'e52', from: 'c7_fflat',  to: 'c7_amitsur', label: '基变换得左逆', kind: 'technique' },
-    { id: 'e53', from: 'c7_amitsur',to: 'c7_desc',    label: '驱动下降证明', kind: 'theorem' },
-    { id: 'e54', from: 'c7_desc',   to: 'c7_galois',  label: '特化到域扩张', kind: 'example' },
-
-    // Ch6/7 -> Ch8 CM 环
-    { id: 'e55', from: 'c6_cech',   to: 'c8_koszul',  label: '单形扭曲衍生', kind: 'technique' },
-    { id: 'e56', from: 'c8_koszul', to: 'c8_depth',   label: '正则序列', kind: 'concept' },
-    { id: 'e57', from: 'c6_torext', to: 'c8_depth',   label: 'Ext刻画深度', kind: 'theorem' },
-    { id: 'e58', from: 'c5_reg0',   to: 'c8_depth',   label: '正则⇒CM', kind: 'theorem' },
-    { id: 'e59', from: 'c8_depth',  to: 'c8_miracle', label: '参数系=正则列', kind: 'theorem' },
-    { id: 'e60', from: 'c7_loccrit',to: 'c8_miracle', label: 'Koszul算Tor_1', kind: 'theorem' },
-    { id: 'e61', from: 'c8_depth',  to: 'c8_serre',   label: 'CM自动S_2', kind: 'theorem' },
-    { id: 'e62', from: 'c4_dvr',    to: 'c8_serre',   label: '加强整闭判据', kind: 'theorem' },
-
-    // Ch8 -> Ch9 正则局部环
-    { id: 'e63', from: 'c6_proj',   to: 'c9_minres',  label: '局部极小化', kind: 'concept' },
-    { id: 'e64', from: 'c8_koszul', to: 'c9_minres',  label: 'k的极小消解', kind: 'technique' },
-    { id: 'e65', from: 'c9_minres', to: 'c9_serre',   label: 'proj dim k < ∞', kind: 'theorem' },
-    { id: 'e66', from: 'c5_reg0',   to: 'c9_serre',   label: '同调刻画正则', kind: 'theorem' },
-    { id: 'e67', from: 'c9_serre',  to: 'c9_ufd',     label: 'P_x有限消解', kind: 'theorem' },
-
-    // Ch9/7/5 -> Ch10 微分模
-    { id: 'e68', from: 'c2_tensor', to: 'c10_omega',  label: '对角理想I/I²', kind: 'concept' },
-    { id: 'e69', from: 'c10_omega', to: 'c10_seq',    label: '导子正合列', kind: 'theorem' },
-    { id: 'e70', from: 'c10_seq',   to: 'c10_smooth', label: '分裂⇔满秩', kind: 'theorem' },
-    { id: 'e71', from: 'c9_serre',  to: 'c10_smooth', label: '几何纤维正则', kind: 'theorem' },
-    { id: 'e72', from: 'c7_loccrit',to: 'c10_smooth', label: '光滑⇒平坦', kind: 'theorem' },
-    { id: 'e73', from: 'c10_smooth',to: 'c10_etale',  label: '+Ω=0 / 0维纤维', kind: 'geometry' },
-    { id: 'e74', from: 'c5_zmt',    to: 'c10_etale',  label: '平展局部模型', kind: 'theorem' },
-    { id: 'e75', from: 'c10_etale', to: 'c10_frob',   label: '平展坐标系约化', kind: 'concept' },
-
-    // Ch10 -> Ch11 & 附录 A
-    { id: 'e76', from: 'c10_omega', to: 'c11_conn',   label: '∇:M→M⊗Ω', kind: 'concept' },
-    { id: 'e77', from: 'c10_etale', to: 'c11_crys',   label: '无穷小邻域基', kind: 'geometry' },
-    { id: 'e78', from: 'c7_desc',   to: 'c11_crys',   label: '幂零加厚下降', kind: 'geometry' },
-    { id: 'e79', from: 'c11_conn',  to: 'c11_crys',   label: '特征0等价', kind: 'geometry' },
-    { id: 'e80', from: 'c10_frob',  to: 'c11_cartier',label: '沿B^(p)下降', kind: 'theorem' },
-    { id: 'e81', from: 'c11_conn',  to: 'c11_cartier',label: 'p-曲率=0', kind: 'theorem' },
-    { id: 'e82', from: 'c11_crys',  to: 'c11_cartier',label: '特征p→F-可除', kind: 'theorem' },
-    { id: 'e83', from: 'c11_cartier',to: 'cA_gk',     label: '模p水平截面', kind: 'theorem' },
-    { id: 'e84', from: 'c3_modp',   to: 'cA_gk',      label: '模型模p约化', kind: 'technique' },
-    { id: 'e85', from: 'cA_gk',     to: 'eA_ode',     label: 'n=1验证', kind: 'example' }
+    { id: 'e42', from: 'c5_kpit',      to: 'c5_hs',        label: '三元等价闭环', kind: 'theorem' },
+    { id: 'e43', from: 'c5_gugd',      to: 'c5_fgdim',     label: 'ht+dim=dim', kind: 'theorem' },
+    { id: 'e44', from: 'c5_kpit',      to: 'c5_fgdim',     label: '局部维数不等式', kind: 'theorem' },
+    { id: 'e45', from: 'c5_fgdim',     to: 'e5_blowup',    label: '纤维跳变反例', kind: 'example' },
+    { id: 'e46', from: 'c5_hs',        to: 'c5_reg0',      label: 'dim≤余切维数', kind: 'concept' },
+    { id: 'e47', from: 'c5_reg0',      to: 'c5_jacobian',  label: '商环与Jacobian', kind: 'technique' }
   ];
 
   // 计算默认清晰排布（按章节列）
@@ -1511,7 +1242,8 @@ function getDefaultData() {
   });
 
   return {
-    title: '交换代数与代数几何 · 知识导图（许金兴讲义）',
+    schemaVersion: SCHEMA_VERSION,
+    title: '交换代数前五章考纲 · 知识导图',
     nodes,
     edges
   };
@@ -1535,23 +1267,25 @@ let isPanning = false;
 let panStart = { x: 0, y: 0 };
 let dragNode = null;
 let dragOffset = { x: 0, y: 0 };
-let connecting = null;
 
-function uid(prefix = 'n') {
-  return prefix + '_' + Math.random().toString(36).slice(2, 9);
-}
+// 性能优化缓存：避免在 pointermove 中触发任何 reflow 或整块 innerHTML 重建
+const nodeElMap = new Map();
+const nodeSizeCache = new Map();
+const edgeDomList = [];
+let vpRectCache = null;
+let rafCamId = 0;
+let rafDragId = 0;
+let pendingDragPos = null;
+let lastZoomPct = -1;
 
 function escapeHtml(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-// 轻量离线数学排版渲染器：将 `...` 转为精致衬线数学样式并支持上下标
 function formatMathInner(expr) {
   let out = escapeHtml(expr);
-  // 括号包裹的上标/下标
   out = out.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
   out = out.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
-  // 单字符上标/下标
   out = out.replace(/\^([A-Za-z0-9*′+\-♯])/g, '<sup>$1</sup>');
   out = out.replace(/_([A-Za-z0-9pnmijkPQM])/g, '<sub>$1</sub>');
   return `<span class="math-inline">${out}</span>`;
@@ -1581,6 +1315,7 @@ function showToast(msg) {
 
 function saveState() {
   try {
+    state.schemaVersion = SCHEMA_VERSION;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     document.getElementById('saveStatus').textContent = '已自动保存 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
   } catch (e) {}
@@ -1588,21 +1323,37 @@ function saveState() {
 }
 
 function loadState() {
+  const fresh = getDefaultData();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
-        return parsed;
+        if (parsed.schemaVersion === SCHEMA_VERSION) {
+          return parsed;
+        }
+        // 自动从旧版（含第6~11章）平滑迁移：保留用户对前五章已有卡片的掌握状态与随笔！
+        const savedById = new Map(parsed.nodes.map(n => [n.id, n]));
+        let migrated = 0;
+        fresh.nodes.forEach(n => {
+          const old = savedById.get(n.id);
+          if (old) {
+            if (old.status && old.status !== 'todo') { n.status = old.status; migrated++; }
+            if (old.notes && old.notes.trim()) { n.notes = old.notes; migrated++; }
+          }
+        });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); } catch (_) {}
+        if (migrated > 0) setTimeout(() => showToast('已切换为前五章考纲版，并保留你的学习进度与随笔'), 350);
+        return fresh;
       }
     }
   } catch (e) {}
-  return getDefaultData();
+  return fresh;
 }
 
 function pushUndoSnapshot() {
   undoStack.push(JSON.stringify(state));
-  if (undoStack.length > 50) undoStack.shift();
+  if (undoStack.length > 40) undoStack.shift();
   redoStack = [];
 }
 
@@ -1644,9 +1395,8 @@ function toggleTheme() {
 // ==================== 筛选与路线 ====================
 function initControls() {
   const chSel = document.getElementById('chapterFilter');
-  chSel.innerHTML = `<option value="all">全部章节（第1~11章 + 附录A）</option>` +
+  chSel.innerHTML = `<option value="all">全部考纲章节（第1~5章）</option>` +
     CHAPTERS.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
-
   renderTrackList();
 }
 
@@ -1703,8 +1453,8 @@ function setFilter(type) {
   renderCanvas();
 }
 
-function toggleDockCollapse() {
-  dockCollapsed = !dockCollapsed;
+function toggleDockCollapse(forceState) {
+  dockCollapsed = typeof forceState === 'boolean' ? forceState : !dockCollapsed;
   document.getElementById('dockBody').style.display = dockCollapsed ? 'none' : 'block';
   document.getElementById('trackDockCard').style.display = dockCollapsed ? 'none' : 'block';
   document.getElementById('hintDockCard').style.display = dockCollapsed ? 'none' : 'block';
@@ -1720,15 +1470,40 @@ function updateProgress() {
   document.getElementById('progressText').textContent = `${mastered}/${total} 已掌握`;
 }
 
-// ==================== 相机与坐标 ====================
-function applyCamera() {
+// ==================== 相机与坐标（rAF GPU 合成优化） ====================
+function applyCameraImmediate() {
   const w = document.getElementById('world');
-  w.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.scale})`;
-  document.getElementById('zoomLabel').textContent = Math.round(cam.scale * 100) + '%';
+  w.style.transform = `translate3d(${cam.x.toFixed(1)}px, ${cam.y.toFixed(1)}px, 0) scale(${cam.scale.toFixed(4)})`;
+  const pct = Math.round(cam.scale * 100);
+  if (pct !== lastZoomPct) {
+    lastZoomPct = pct;
+    document.getElementById('zoomLabel').textContent = pct + '%';
+  }
 }
 
+function scheduleCameraApply() {
+  if (rafCamId) return;
+  rafCamId = requestAnimationFrame(() => {
+    rafCamId = 0;
+    applyCameraImmediate();
+  });
+}
+
+function applyCamera() {
+  applyCameraImmediate();
+}
+
+function getViewportRect() {
+  if (!vpRectCache) {
+    vpRectCache = document.getElementById('viewport').getBoundingClientRect();
+  }
+  return vpRectCache;
+}
+
+window.addEventListener('resize', () => { vpRectCache = null; });
+
 function screenToWorld(clientX, clientY) {
-  const rect = document.getElementById('viewport').getBoundingClientRect();
+  const rect = getViewportRect();
   return {
     x: (clientX - rect.left - cam.x) / cam.scale,
     y: (clientY - rect.top - cam.y) / cam.scale
@@ -1736,23 +1511,22 @@ function screenToWorld(clientX, clientY) {
 }
 
 function zoomBy(delta, cx, cy) {
-  const vp = document.getElementById('viewport');
-  const rect = vp.getBoundingClientRect();
+  const rect = getViewportRect();
   const pivotX = cx !== undefined ? cx - rect.left : rect.width / 2;
   const pivotY = cy !== undefined ? cy - rect.top : rect.height / 2;
   const oldScale = cam.scale;
-  const newScale = Math.min(1.85, Math.max(0.22, oldScale + delta));
+  const newScale = Math.min(1.85, Math.max(0.24, oldScale + delta));
   cam.x = pivotX - (pivotX - cam.x) * (newScale / oldScale);
   cam.y = pivotY - (pivotY - cam.y) * (newScale / oldScale);
   cam.scale = newScale;
-  applyCamera();
+  scheduleCameraApply();
 }
 
 function fitView(targetNodes = null) {
   const list = (targetNodes && targetNodes.length) ? targetNodes : state.nodes;
   if (!list.length) return;
-  const vp = document.getElementById('viewport');
-  const rect = vp.getBoundingClientRect();
+  vpRectCache = null;
+  const rect = getViewportRect();
   if (!rect.width || !rect.height) return;
 
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -1764,14 +1538,14 @@ function fitView(targetNodes = null) {
   });
   const bw = Math.max(300, maxX - minX);
   const bh = Math.max(220, maxY - minY);
-  const padLeft = dockCollapsed ? 40 : 270;
-  const availW = Math.max(240, rect.width - padLeft - 40);
+  const padLeft = (dockCollapsed || rect.width < 920) ? 28 : 270;
+  const availW = Math.max(240, rect.width - padLeft - 32);
   const availH = Math.max(200, rect.height - 90);
   const scale = Math.min(1.05, Math.max(0.24, Math.min(availW / bw, availH / bh)));
   cam.scale = scale;
   cam.x = padLeft + (availW - bw * scale) / 2 - minX * scale;
   cam.y = 32 + (availH - bh * scale) / 2 - minY * scale;
-  applyCamera();
+  applyCameraImmediate();
 }
 
 function focusNode(nodeId) {
@@ -1782,16 +1556,15 @@ function focusNode(nodeId) {
   selectedEdgeId = null;
   document.getElementById('inspector').classList.remove('collapsed');
 
-  const vp = document.getElementById('viewport');
-  const rect = vp.getBoundingClientRect();
+  vpRectCache = null;
+  const rect = getViewportRect();
   const targetScale = Math.max(cam.scale, 0.92);
   cam.scale = Math.min(1.2, targetScale);
   const centerOffset = (dockCollapsed || rect.width < 920) ? rect.width / 2 : (rect.width + 220) / 2;
   cam.x = centerOffset - (n.x + 138) * cam.scale;
   cam.y = rect.height / 2 - (n.y + 70) * cam.scale;
-  applyCamera();
-  renderCanvas();
-  renderInspector();
+  applyCameraImmediate();
+  selectNodeInPlace(n.id, true);
 }
 
 function randomExplore() {
@@ -1812,7 +1585,7 @@ function randomExplore() {
   showToast(`🎲 随机抽卡：${pick.title}`);
 }
 
-// ==================== 渲染泳道、卡片与连线 ====================
+// ==================== 渲染泳道、卡片与连线（增量更新无卡顿） ====================
 function renderLanes() {
   const layer = document.getElementById('lanesLayer');
   const groups = {};
@@ -1827,10 +1600,11 @@ function renderLanes() {
     if (!arr || !arr.length) return;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     arr.forEach(n => {
+      const sz = nodeSizeCache.get(n.id) || { w: 276, h: 162 };
       minX = Math.min(minX, n.x);
       minY = Math.min(minY, n.y);
-      maxX = Math.max(maxX, n.x + 276);
-      maxY = Math.max(maxY, n.y + 162);
+      maxX = Math.max(maxX, n.x + sz.w);
+      maxY = Math.max(maxY, n.y + sz.h);
     });
     const x = minX - 18;
     const y = minY - 62;
@@ -1861,15 +1635,16 @@ function getNeighborSet(nodeId) {
 }
 
 function renderCanvas() {
-  renderLanes();
   const nodesLayer = document.getElementById('nodesLayer');
   nodesLayer.innerHTML = '';
+  nodeElMap.clear();
+  nodeSizeCache.clear();
 
   const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
   const mFilter = document.getElementById('masteryFilter').value;
   const neighbors = getNeighborSet(selectedNodeId);
-
   const visibleSet = new Set();
+  const frag = document.createDocumentFragment();
 
   state.nodes.forEach(n => {
     const meta = TYPE_META[n.type] || TYPE_META.concept;
@@ -1900,10 +1675,9 @@ function renderCanvas() {
     const status = n.status || 'todo';
     const statusIcon = status === 'mastered' ? '✓' : status === 'learning' ? '◐' : '';
     const statusTitle = status === 'mastered' ? '已掌握（点击切换）' : status === 'learning' ? '理解中（点击切换）' : '尚未探索（点击打卡）';
-
     const snippet = n.statement ? n.statement.split('\n')[0].replace(/^•\s*/, '') : '';
-
     const hasNotes = !!(n.notes && n.notes.trim());
+
     el.innerHTML = `
       <div class="node-header">
         <div class="node-header-left">
@@ -1929,10 +1703,10 @@ function renderCanvas() {
       if (e.target.closest('.mastery-dot')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.stopPropagation();
+      vpRectCache = document.getElementById('viewport').getBoundingClientRect();
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.size === 2) {
-        if (dragNode && dragNode.moved) saveState();
-        dragNode = null;
+        if (dragNode) finishNodeDrag(false);
         startPinch();
         return;
       }
@@ -1940,9 +1714,12 @@ function renderCanvas() {
       const worldPt = screenToWorld(e.clientX, e.clientY);
       dragNode = {
         id: n.id,
+        node: n,
         pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
+        origX: n.x,
+        origY: n.y,
         moved: false,
         el
       };
@@ -1951,9 +1728,18 @@ function renderCanvas() {
       selectNodeInPlace(n.id, false);
     });
 
-    nodesLayer.appendChild(el);
+    nodeElMap.set(n.id, el);
+    frag.appendChild(el);
   });
 
+  nodesLayer.appendChild(frag);
+
+  // 一次性批量测量缓存全部节点宽高（避免后续拖拽时反复 reflow）
+  nodeElMap.forEach((el, id) => {
+    nodeSizeCache.set(id, { w: el.offsetWidth || 276, h: el.offsetHeight || 148 });
+  });
+
+  renderLanes();
   renderEdges(visibleSet);
 }
 
@@ -1965,24 +1751,47 @@ function selectNodeInPlace(nodeId, openInspector = true) {
     document.getElementById('inspector').classList.remove('collapsed');
   }
   const neighbors = getNeighborSet(selectedNodeId);
-  document.querySelectorAll('#nodesLayer .node').forEach(el => {
-    const id = el.dataset.id;
+  nodeElMap.forEach((el, id) => {
     el.classList.toggle('selected', id === selectedNodeId);
     el.classList.toggle('neighbor', id !== selectedNodeId && neighbors.has(id));
   });
-  renderEdges(lastVisibleSet);
+  updateEdgeHighlightStates();
   renderInspector();
 }
 
-function getNodeAnchor(node) {
-  const el = document.querySelector(`.node[data-id="${node.id}"]`);
-  const w = el ? el.offsetWidth : 276;
-  const h = el ? el.offsetHeight : 148;
+function getNodeAnchorCached(node) {
+  const sz = nodeSizeCache.get(node.id) || { w: 276, h: 148 };
   return {
-    cx: node.x + w / 2, cy: node.y + h / 2,
-    left: node.x, right: node.x + w,
-    top: node.y, bottom: node.y + h, w, h
+    cx: node.x + sz.w / 2, cy: node.y + sz.h / 2,
+    left: node.x, right: node.x + sz.w,
+    top: node.y, bottom: node.y + sz.h, w: sz.w, h: sz.h
   };
+}
+
+function computeEdgeGeom(a, b) {
+  const rA = getNodeAnchorCached(a);
+  const rB = getNodeAnchorCached(b);
+  const dx = rB.cx - rA.cx;
+  const dy = rB.cy - rA.cy;
+
+  let x1, y1, x2, y2, c1x, c1y, c2x, c2y;
+  if (Math.abs(dx) >= Math.abs(dy) * 0.72) {
+    if (dx >= 0) { x1 = rA.right; y1 = rA.cy; x2 = rB.left; y2 = rB.cy; }
+    else { x1 = rA.left; y1 = rA.cy; x2 = rB.right; y2 = rB.cy; }
+    const bend = Math.max(55, Math.abs(x2 - x1) * 0.42);
+    c1x = x1 + (dx >= 0 ? bend : -bend); c1y = y1;
+    c2x = x2 + (dx >= 0 ? -bend : bend); c2y = y2;
+  } else {
+    if (dy >= 0) { x1 = rA.cx; y1 = rA.bottom; x2 = rB.cx; y2 = rB.top; }
+    else { x1 = rA.cx; y1 = rA.top; x2 = rB.cx; y2 = rB.bottom; }
+    const bend = Math.max(40, Math.abs(y2 - y1) * 0.45);
+    c1x = x1; c1y = y1 + (dy >= 0 ? bend : -bend);
+    c2x = x2; c2y = y2 + (dy >= 0 ? -bend : bend);
+  }
+  const d = `M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}`;
+  const mx = (x1 + 3 * c1x + 3 * c2x + x2) / 8;
+  const my = (y1 + 3 * c1y + 3 * c2y + y2) / 8;
+  return { d, mx, my };
 }
 
 function renderEdges(visibleSet = null) {
@@ -1990,61 +1799,58 @@ function renderEdges(visibleSet = null) {
   const effVisible = visibleSet !== null ? visibleSet : lastVisibleSet;
   const svg = document.getElementById('edgesSvg');
   const defs = svg.querySelector('defs').outerHTML;
+  const nodeById = new Map(state.nodes.map(n => [n.id, n]));
   let content = defs;
+  const records = [];
 
-  state.edges.forEach(edge => {
-    const a = state.nodes.find(n => n.id === edge.from);
-    const b = state.nodes.find(n => n.id === edge.to);
+  state.edges.forEach((edge, idx) => {
+    const a = nodeById.get(edge.from);
+    const b = nodeById.get(edge.to);
     if (!a || !b) return;
-
-    const rA = getNodeAnchor(a);
-    const rB = getNodeAnchor(b);
-    const dx = rB.cx - rA.cx;
-    const dy = rB.cy - rA.cy;
-
-    let x1, y1, x2, y2, c1x, c1y, c2x, c2y;
-    if (Math.abs(dx) >= Math.abs(dy) * 0.72) {
-      if (dx >= 0) { x1 = rA.right; y1 = rA.cy; x2 = rB.left; y2 = rB.cy; }
-      else { x1 = rA.left; y1 = rA.cy; x2 = rB.right; y2 = rB.cy; }
-      const bend = Math.max(55, Math.abs(x2 - x1) * 0.42);
-      c1x = x1 + (dx >= 0 ? bend : -bend); c1y = y1;
-      c2x = x2 + (dx >= 0 ? -bend : bend); c2y = y2;
-    } else {
-      if (dy >= 0) { x1 = rA.cx; y1 = rA.bottom; x2 = rB.cx; y2 = rB.top; }
-      else { x1 = rA.cx; y1 = rA.top; x2 = rB.cx; y2 = rB.bottom; }
-      const bend = Math.max(40, Math.abs(y2 - y1) * 0.45);
-      c1x = x1; c1y = y1 + (dy >= 0 ? bend : -bend);
-      c2x = x2; c2y = y2 + (dy >= 0 ? -bend : bend);
-    }
-
+    const { d, mx, my } = computeEdgeGeom(a, b);
     const meta = TYPE_META[edge.kind] || { color: '#7c869a', arrow: 'url(#arrow-default)' };
     const isDashed = edge.kind === 'geometry' || edge.kind === 'example' || edge.kind === 'technique';
     const isConnectedToSel = selectedNodeId && (edge.from === selectedNodeId || edge.to === selectedNodeId);
     const isDimmed = effVisible && (!effVisible.has(edge.from) || !effVisible.has(edge.to));
-    const cls = ['edge-path', isConnectedToSel ? 'highlight' : '', isDimmed ? 'dimmed' : ''].join(' ');
-    const d = `M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}`;
+    const cls = ['edge-path', isConnectedToSel ? 'highlight' : '', isDimmed ? 'dimmed' : ''].filter(Boolean).join(' ');
 
-    content += `<path class="${cls}" style="pointer-events:none" d="${d}"
-      stroke="${meta.color}" ${isDashed ? 'stroke-dasharray="6 4"' : ''}
-      marker-end="${meta.arrow}" opacity="${isConnectedToSel ? 0.98 : 0.62}" />`;
+    content += `<path data-eidx="${idx}" class="${cls}" d="${d}" stroke="${meta.color}" ${isDashed ? 'stroke-dasharray="6 4"' : ''} marker-end="${meta.arrow}" opacity="${isConnectedToSel ? 0.98 : 0.58}" />`;
 
-    if (edge.label && !isDimmed && (isConnectedToSel || cam.scale >= 0.58)) {
-      const mx = (x1 + 3*c1x + 3*c2x + x2) / 8;
-      const my = (y1 + 3*c1y + 3*c2y + y2) / 8;
-      const lw = Math.max(40, edge.label.length * 11.5 + 14);
-      content += `
-        <g style="pointer-events:none">
-          <rect class="edge-label-bg" style="pointer-events:none" x="${mx - lw / 2}" y="${my - 10}" width="${lw}" height="20" />
-          <text class="edge-label-text" x="${mx}" y="${my}">${escapeHtml(edge.label)}</text>
-        </g>
-      `;
+    if (edge.label && !isDimmed) {
+      const lw = Math.max(40, edge.label.length * 11.2 + 14);
+      content += `<g data-elbl="${idx}" class="edge-label-g" transform="translate(${mx}, ${my})"><rect class="edge-label-bg" x="${-lw / 2}" y="-10" width="${lw}" height="20" /><text class="edge-label-text" x="0" y="0">${escapeHtml(edge.label)}</text></g>`;
     }
+    records.push({ idx, edge, a, b, isDimmed });
   });
 
   svg.innerHTML = content;
+  edgeDomList.length = 0;
+  records.forEach(rec => {
+    const pathEl = svg.querySelector(`path[data-eidx="${rec.idx}"]`);
+    const labelEl = svg.querySelector(`g[data-elbl="${rec.idx}"]`);
+    edgeDomList.push({ ...rec, pathEl, labelEl });
+  });
 }
 
-// ==================== 节点与连线操作 ====================
+function updateEdgeHighlightStates() {
+  edgeDomList.forEach(item => {
+    if (!item.pathEl) return;
+    const isConn = selectedNodeId && (item.edge.from === selectedNodeId || item.edge.to === selectedNodeId);
+    item.pathEl.classList.toggle('highlight', !!isConn);
+    item.pathEl.setAttribute('opacity', isConn ? '0.98' : '0.58');
+  });
+}
+
+function updateEdgesForNode(nodeId) {
+  edgeDomList.forEach(item => {
+    if (item.edge.from !== nodeId && item.edge.to !== nodeId) return;
+    const { d, mx, my } = computeEdgeGeom(item.a, item.b);
+    if (item.pathEl) item.pathEl.setAttribute('d', d);
+    if (item.labelEl) item.labelEl.setAttribute('transform', `translate(${mx}, ${my})`);
+  });
+}
+
+// ==================== 打卡与右侧精读面板 ====================
 function cycleMastery(nodeId) {
   const n = state.nodes.find(x => x.id === nodeId);
   if (!n) return;
@@ -2052,167 +1858,153 @@ function cycleMastery(nodeId) {
   const idx = order.indexOf(n.status || 'todo');
   n.status = order[(idx + 1) % order.length];
   saveState();
-  renderCanvas();
+  const el = nodeElMap.get(nodeId);
+  if (el) {
+    const dot = el.querySelector('.mastery-dot');
+    if (dot) {
+      dot.dataset.status = n.status;
+      dot.textContent = n.status === 'mastered' ? '✓' : n.status === 'learning' ? '◐' : '';
+    }
+  }
+  renderLanes();
   if (selectedNodeId === nodeId) renderInspector();
   if (currentView === 'list') renderListView();
   const labels = { todo: '尚未探索', learning: '正在理解 ◐', mastered: '已掌握 ✓' };
   showToast(`${n.title} → ${labels[n.status]}`);
 }
 
-function setMastery(nodeId, status) {
+function setNodeStatus(nodeId, status) {
   const n = state.nodes.find(x => x.id === nodeId);
   if (!n) return;
   n.status = status;
   saveState();
-  renderCanvas();
+  const el = nodeElMap.get(nodeId);
+  if (el) {
+    const dot = el.querySelector('.mastery-dot');
+    if (dot) {
+      dot.dataset.status = status;
+      dot.textContent = status === 'mastered' ? '✓' : status === 'learning' ? '◐' : '';
+    }
+  }
+  renderLanes();
   renderInspector();
   if (currentView === 'list') renderListView();
 }
 
-function autoLayout() {
-  pushUndoSnapshot();
-  const groups = {};
-  state.nodes.forEach(n => {
-    const k = n.chapter || 'ch1';
-    if (!groups[k]) groups[k] = [];
-    groups[k].push(n);
-  });
-
-  let colIdx = 0;
-  CHAPTERS.forEach(ch => {
-    const arr = groups[ch.id];
-    if (!arr || !arr.length) return;
-    let curY = 84;
-    arr.forEach(n => {
-      n.x = 60 + colIdx * 348;
-      n.y = curY;
-      const el = document.querySelector(`.node[data-id="${n.id}"]`);
-      const h = el ? el.offsetHeight : 168;
-      curY += Math.max(176, h + 30);
-    });
-    colIdx++;
-  });
-
-  saveState();
-  renderAll();
-  fitView();
-  showToast('已按讲义章节顺序整理完毕');
-}
-
-// ==================== 右侧知识卡片复习阅读面板 ====================
 function toggleInspector() {
   document.getElementById('inspector').classList.toggle('collapsed');
+  vpRectCache = null;
 }
 
 function renderInspector() {
+  const body = document.getElementById('inspectorBody');
   const titleEl = document.getElementById('inspectorTitle');
-  const bodyEl = document.getElementById('inspectorBody');
-
   const node = state.nodes.find(n => n.id === selectedNodeId);
+
   if (!node) {
-    titleEl.textContent = '欢迎来到交换代数导图';
-    bodyEl.innerHTML = `
-      <div class="empty-inspector">
-        <div style="font-size:30px; margin-bottom:10px;">✨</div>
-        <div style="color:var(--text); font-weight:600; font-size:14.5px; margin-bottom:8px;">快乐而自由地复习交换代数！</div>
-        <div>点击画布上任意一张知识卡片，即可阅读其<strong>核心直觉、数学表述、代数↔几何词典、证明思路与例子</strong>，打卡掌握度并随时写下你的学习随笔。</div>
-        <div style="margin-top:16px; display:flex; gap:7px; justify-content:center; flex-wrap:wrap;">
-          <button class="btn btn-geometry" onclick="focusNode('c1_func')">从第一章起航</button>
-          <button class="btn btn-theorem" onclick="randomExplore()">🎲 随机抽一张卡</button>
-        </div>
+    titleEl.textContent = '📖 知识卡片精读';
+    body.innerHTML = `
+      <div class="empty-state">
+        <div style="font-size:30px;margin-bottom:10px">🧭</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">交换代数前五章考纲导图</div>
+        <p style="font-size:12.5px;line-height:1.7;margin:0">
+          点击任意知识卡片查看完整定义、核心定理、几何直觉、证明思路与经典例子。<br/>
+          单指拖动画布平移，双指捏合缩放，拖动卡片调整位置，点击卡片右上角圆点随时记录学习进度！
+        </p>
       </div>
     `;
     return;
   }
 
   const meta = TYPE_META[node.type] || TYPE_META.concept;
-  const chObj = CHAPTERS.find(c => c.id === node.chapter);
-  titleEl.textContent = `${meta.icon} ${meta.label}`;
+  const ch = CHAPTERS.find(c => c.id === node.chapter);
+  titleEl.textContent = `${meta.icon} ${meta.label} · 精读`;
 
-  const incoming = state.edges.filter(e => e.to === node.id).map(e => ({ edge: e, other: state.nodes.find(x => x.id === e.from) })).filter(x => x.other);
-  const outgoing = state.edges.filter(e => e.from === node.id).map(e => ({ edge: e, other: state.nodes.find(x => x.id === e.to) })).filter(x => x.other);
+  const incoming = state.edges.filter(e => e.to === node.id).map(e => ({ edge: e, other: state.nodes.find(n => n.id === e.from) })).filter(x => x.other);
+  const outgoing = state.edges.filter(e => e.from === node.id).map(e => ({ edge: e, other: state.nodes.find(n => n.id === e.to) })).filter(x => x.other);
+
   const st = node.status || 'todo';
-
-  bodyEl.innerHTML = `
-    <div class="reader-meta">
-      <span class="node-tag" style="background:${meta.color}24;color:${meta.color}">${meta.icon} ${meta.label}</span>
-      ${chObj ? `<span class="node-tag" style="background:var(--panel-2);color:var(--text-dim)">${escapeHtml(chObj.label)}</span>` : ''}
-      ${node.ref ? `<span class="node-ref" style="font-size:11.5px">${escapeHtml(node.ref)}</span>` : ''}
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <span class="node-tag" style="background:${meta.color}22;color:${meta.color}">${meta.icon} ${meta.label}</span>
+      <span style="font-size:11.5px;color:var(--text-muted)">${escapeHtml(node.ref || '')}</span>
     </div>
-    <h2 class="reader-title">${escapeHtml(node.title)}</h2>
+    <h2 class="study-title">${escapeHtml(node.title)}</h2>
+    <div class="study-meta">
+      ${ch ? `<span class="meta-chip">${escapeHtml(ch.label)}</span>` : ''}
+    </div>
 
-    <div class="mastery-bar">
-      <button class="m-btn ${st === 'todo' ? 'active' : ''}" data-m="todo" onclick="setMastery('${node.id}','todo')">○ 尚未探索</button>
-      <button class="m-btn ${st === 'learning' ? 'active' : ''}" data-m="learning" onclick="setMastery('${node.id}','learning')">◐ 正在理解</button>
-      <button class="m-btn ${st === 'mastered' ? 'active' : ''}" data-m="mastered" onclick="setMastery('${node.id}','mastered')">● 已掌握</button>
+    <div class="status-group">
+      <button class="status-btn ${st === 'todo' ? 'active-todo' : ''}" onclick="setNodeStatus('${node.id}','todo')">○ 未探索</button>
+      <button class="status-btn ${st === 'learning' ? 'active-learning' : ''}" onclick="setNodeStatus('${node.id}','learning')">◐ 正在理解</button>
+      <button class="status-btn ${st === 'mastered' ? 'active-mastered' : ''}" onclick="setNodeStatus('${node.id}','mastered')">✓ 已掌握</button>
     </div>
 
     ${node.intuition ? `
-      <div class="card-block b-intuition">
-        <div class="block-label">💡 一句话直觉</div>
-        <div>${fmtRichText(node.intuition)}</div>
+      <div class="study-block" style="border-left:3px solid var(--c-concept)">
+        <div class="study-block-title">💡 一句话直觉</div>
+        <div class="study-block-content">${fmtRichText(node.intuition)}</div>
       </div>` : ''}
 
     ${node.statement ? `
-      <div class="card-block b-statement">
-        <div class="block-label">📐 核心表述与公式</div>
-        <div>${fmtRichText(node.statement)}</div>
+      <div class="study-block" style="border-left:3px solid var(--c-theorem)">
+        <div class="study-block-title">📐 核心定义与定理</div>
+        <div class="study-block-content">${fmtRichText(node.statement)}</div>
       </div>` : ''}
 
     ${node.geometry ? `
-      <div class="card-block b-geometry">
-        <div class="block-label">🔭 代数 ↔ 几何直觉</div>
-        <div>${fmtRichText(node.geometry)}</div>
+      <div class="study-block" style="border-left:3px solid var(--c-geometry)">
+        <div class="study-block-title">🌌 代数几何直觉</div>
+        <div class="study-block-content">${fmtRichText(node.geometry)}</div>
       </div>` : ''}
 
     ${node.proof ? `
-      <div class="card-block b-proof">
-        <div class="block-label">⚡ 证明思路 / 关键技巧</div>
-        <div>${fmtRichText(node.proof)}</div>
+      <div class="study-block" style="border-left:3px solid var(--c-technique)">
+        <div class="study-block-title">🔑 证明关键与方法流</div>
+        <div class="study-block-content">${fmtRichText(node.proof)}</div>
       </div>` : ''}
 
     ${node.example ? `
-      <div class="card-block b-example">
-        <div class="block-label">❖ 经典例子 / 反例 / 避坑</div>
-        <div>${fmtRichText(node.example)}</div>
+      <div class="study-block" style="border-left:3px solid var(--c-example)">
+        <div class="study-block-title">❖ 经典例子与考题关联</div>
+        <div class="study-block-content">${fmtRichText(node.example)}</div>
       </div>` : ''}
 
-    <div class="card-block" style="margin-bottom:12px">
-      <div class="block-label" style="color:var(--text-dim)">🔗 知识脉络（点击瞬移）</div>
-      <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px">前置依赖 (${incoming.length})：</div>
-      <div class="rel-chips">
-        ${incoming.length ? incoming.map(x => `<span class="rel-chip" onclick="focusNode('${x.other.id}')">← ${escapeHtml(x.other.title)} <span class="rel-edge">${escapeHtml(x.edge.label)}</span></span>`).join('') : '<span style="font-size:11.5px;color:var(--text-muted)">（起点概念）</span>'}
-      </div>
-      <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px">延伸推进 (${outgoing.length})：</div>
-      <div class="rel-chips">
-        ${outgoing.length ? outgoing.map(x => `<span class="rel-chip" onclick="focusNode('${x.other.id}')">${escapeHtml(x.other.title)} → <span class="rel-edge">${escapeHtml(x.edge.label)}</span></span>`).join('') : '<span style="font-size:11.5px;color:var(--text-muted)">（终章核心高峰）</span>'}
-      </div>
+    <div class="study-block">
+      <div class="study-block-title">🔗 知识脉络关联（点击跳转）</div>
+      ${incoming.length ? `
+        <div style="font-size:11px;color:var(--text-muted);margin:4px 0 3px">前置基础（← 来自）</div>
+        <div class="rel-list">
+          ${incoming.map(x => `<div class="rel-item" onclick="focusNode('${x.other.id}')"><span>← ${escapeHtml(x.other.title)}</span><span class="rel-badge">${escapeHtml(x.edge.label || '依赖')}</span></div>`).join('')}
+        </div>` : ''}
+      ${outgoing.length ? `
+        <div style="font-size:11px;color:var(--text-muted);margin:8px 0 3px">延伸推论（→ 通向）</div>
+        <div class="rel-list">
+          ${outgoing.map(x => `<div class="rel-item" onclick="focusNode('${x.other.id}')"><span>→ ${escapeHtml(x.other.title)}</span><span class="rel-badge">${escapeHtml(x.edge.label || '推导')}</span></div>`).join('')}
+        </div>` : ''}
+      ${!incoming.length && !outgoing.length ? '<div style="font-size:12px;color:var(--text-muted)">暂无连线</div>' : ''}
     </div>
 
-    <div class="field">
-      <label>📝 我的学习随笔（实时自动保存）</label>
-      <textarea id="quick_notes" style="min-height:84px" placeholder="写下你的顿悟、疑问、习题思路或和代数几何的联系...">${escapeHtml(node.notes || '')}</textarea>
-    </div>
-
-    <div class="inspector-actions">
-      <button class="btn btn-theorem" onclick="randomExplore()">🎲 下一张抽卡</button>
-      <button class="btn" onclick="focusNode('${node.id}')">🎯 居中定位</button>
+    <div class="study-block">
+      <div class="study-block-title">📝 我的学习随笔 / 顿悟记录</div>
+      <textarea class="f-textarea" id="quick_notes" style="min-height:84px" placeholder="写下你的个人理解、做题卡壳处或与速学页的联动记忆（自动保存）...">${escapeHtml(node.notes || '')}</textarea>
     </div>
   `;
 
   document.getElementById('quick_notes').addEventListener('input', e => {
     node.notes = e.target.value;
     saveState();
-    const cardEl = document.querySelector(`.node[data-id="${node.id}"] .node-header-left`);
-    if (cardEl) {
-      let badge = cardEl.querySelector('.node-note-badge');
+    const cardEl = nodeElMap.get(node.id);
+    const hdr = cardEl ? cardEl.querySelector('.node-header-left') : null;
+    if (hdr) {
+      let badge = hdr.querySelector('.node-note-badge');
       if (node.notes.trim()) {
         if (!badge) {
           badge = document.createElement('span');
           badge.className = 'node-note-badge';
           badge.title = '已有随笔';
           badge.textContent = '📝';
-          cardEl.appendChild(badge);
+          hdr.appendChild(badge);
         }
       } else if (badge) {
         badge.remove();
@@ -2229,7 +2021,7 @@ function switchView(v) {
   document.getElementById('btnViewCanvas').classList.toggle('active', v === 'canvas');
   document.getElementById('btnViewList').classList.toggle('active', v === 'list');
   if (v === 'list') renderListView();
-  else { renderCanvas(); }
+  else { vpRectCache = null; renderCanvas(); }
 }
 
 function renderListView() {
@@ -2241,8 +2033,8 @@ function renderListView() {
   let html = `
     <div class="atlas-header">
       <div>
-        <h1 style="margin:0;font-size:20px">📚 交换代数知识卡片图鉴（许金兴《交换代数讲义》）</h1>
-        <div style="font-size:13px;color:var(--text-dim);margin-top:4px">共 ${total} 张卡片 · 已掌握 <strong style="color:var(--c-ok)">${mastered}</strong> 张 · 正在理解 <strong style="color:var(--c-doing)">${learning}</strong> 张 · 点击任意卡片即可在右侧精读或跳回导图定位</div>
+        <h1 style="margin:0;font-size:20px">📚 交换代数前五章考纲图鉴（许金兴《交换代数讲义》）</h1>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:4px">共 ${total} 张卡片 · 已掌握 <strong style="color:var(--c-ok)">${mastered}</strong> 张 · 正在理解 <strong style="color:var(--c-doing)">${learning}</strong> 张 · 点击任意卡片即可精读或跳回导图</div>
       </div>
       <div style="display:flex;gap:7px">
         <button class="btn btn-theorem" onclick="randomExplore()">🎲 随机抽一张卡</button>
@@ -2289,14 +2081,13 @@ function renderListView() {
 function openFromAtlas(nodeId) {
   selectedNodeId = nodeId;
   selectedEdgeId = null;
-  inspectorEditMode = false;
   document.getElementById('inspector').classList.remove('collapsed');
   renderInspector();
 }
 
 // ==================== 导入导出与模板 ====================
 function buildMarkdown() {
-  const lines = [`# ${state.title}`, '', `> 导出时间：${new Date().toLocaleString('zh-CN')} · 共 ${state.nodes.length} 张知识卡片`, ''];
+  const lines = [`# ${state.title}`, '', `> 导出时间：${new Date().toLocaleString('zh-CN')} · 共 ${state.nodes.length} 张考纲知识卡片`, ''];
   CHAPTERS.forEach(ch => {
     const arr = state.nodes.filter(n => n.chapter === ch.id);
     if (!arr.length) return;
@@ -2332,7 +2123,7 @@ function downloadMarkdown() {
   const blob = new Blob([document.getElementById('mdOutput').textContent], { type: 'text/markdown;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = '交换代数知识卡片笔记.md';
+  a.download = '交换代数前五章知识卡片笔记.md';
   a.click();
 }
 
@@ -2340,7 +2131,7 @@ function exportJSON() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'commutative-algebra-mindmap-backup.json';
+  a.download = 'commutative-algebra-ch1-5-mindmap-backup.json';
   a.click();
   showToast('已导出 JSON 备份');
 }
@@ -2355,7 +2146,7 @@ function importJSON(e) {
       if (!Array.isArray(obj.nodes) || !Array.isArray(obj.edges)) throw new Error('格式无效');
       pushUndoSnapshot();
       state = obj;
-      document.getElementById('projectTitle').textContent = state.title || '交换代数与代数几何 · 知识导图';
+      document.getElementById('projectTitle').textContent = state.title || '交换代数前五章考纲 · 知识导图';
       selectedNodeId = null;
       selectedEdgeId = null;
       saveState();
@@ -2383,8 +2174,8 @@ function loadTemplateData() {
   saveState();
   initControls();
   renderAll();
-  setTimeout(() => fitView(state.nodes.filter(n => ['ch1','ch2','ch3a'].includes(n.chapter))), 50);
-  showToast('已恢复许金兴《交换代数讲义》全书 56 张卡片');
+  setTimeout(() => fitView(state.nodes), 40);
+  showToast('已恢复前五章考纲 34 张核心知识卡片');
 }
 
 function resetMasteryOnly() {
@@ -2407,12 +2198,16 @@ function renderAll() {
   updateProgress();
 }
 
-// ==================== 画布交互事件（完整支持平板触控单指平移 / 双指缩放 / 拖拽卡片 + 鼠标） ====================
+// ==================== 画布交互事件（rAF 节流 + 零 Reflow 平板极致流畅引擎） ====================
 const activePointers = new Map();
 let panPointerId = null;
 let panMoved = false;
 let panDownPos = { x: 0, y: 0 };
 let pinchState = null;
+
+function setInteracting(on) {
+  document.getElementById('viewport').classList.toggle('is-interacting', on);
+}
 
 function getPinchMetrics() {
   const pts = [...activePointers.values()];
@@ -2426,18 +2221,40 @@ function getPinchMetrics() {
   };
 }
 
+function finishNodeDrag(doSave) {
+  if (!dragNode) return;
+  if (rafDragId) { cancelAnimationFrame(rafDragId); rafDragId = 0; }
+  if (pendingDragPos && dragNode.moved) {
+    dragNode.node.x = pendingDragPos.x;
+    dragNode.node.y = pendingDragPos.y;
+    pendingDragPos = null;
+  }
+  const el = dragNode.el;
+  if (el) {
+    el.style.transform = '';
+    el.style.left = dragNode.node.x + 'px';
+    el.style.top = dragNode.node.y + 'px';
+    el.classList.remove('dragging');
+  }
+  if (dragNode.moved) {
+    updateEdgesForNode(dragNode.id);
+    renderLanes();
+    if (doSave) saveState();
+  }
+  dragNode = null;
+  setInteracting(false);
+}
+
 function startPinch() {
   const m = getPinchMetrics();
   if (!m) return;
-  const rect = document.getElementById('viewport').getBoundingClientRect();
-  if (dragNode) {
-    if (dragNode.el) dragNode.el.classList.remove('dragging');
-    if (dragNode.moved) saveState();
-    dragNode = null;
-  }
+  vpRectCache = document.getElementById('viewport').getBoundingClientRect();
+  const rect = vpRectCache;
+  if (dragNode) finishNodeDrag(true);
   isPanning = false;
   panPointerId = null;
   document.getElementById('viewport').classList.remove('panning');
+  setInteracting(true);
   pinchState = {
     dist: m.dist,
     scale: cam.scale,
@@ -2452,6 +2269,7 @@ function bindCanvasEvents() {
   vp.addEventListener('pointerdown', e => {
     if (e.target.closest('.left-dock') || e.target.closest('.bottom-dock') || e.target.closest('.node')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    vpRectCache = vp.getBoundingClientRect();
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { vp.setPointerCapture(e.pointerId); } catch (_) {}
 
@@ -2466,6 +2284,7 @@ function bindCanvasEvents() {
       panDownPos = { x: e.clientX, y: e.clientY };
       panStart = { x: e.clientX - cam.x, y: e.clientY - cam.y };
       vp.classList.add('panning');
+      setInteracting(true);
     }
   });
 
@@ -2477,41 +2296,47 @@ function bindCanvasEvents() {
     if (pinchState && activePointers.size >= 2) {
       const m = getPinchMetrics();
       if (!m) return;
-      const rect = vp.getBoundingClientRect();
-      const newScale = Math.min(2.2, Math.max(0.22, pinchState.scale * (m.dist / pinchState.dist)));
+      const rect = getViewportRect();
+      const newScale = Math.min(2.2, Math.max(0.24, pinchState.scale * (m.dist / pinchState.dist)));
       cam.scale = newScale;
       cam.x = (m.cx - rect.left) - pinchState.worldX * newScale;
       cam.y = (m.cy - rect.top) - pinchState.worldY * newScale;
-      applyCamera();
+      scheduleCameraApply();
       return;
     }
 
     if (isPanning && e.pointerId === panPointerId) {
-      const dist = Math.hypot(e.clientX - panDownPos.x, e.clientY - panDownPos.y);
-      if (dist > 4) panMoved = true;
+      if (!panMoved && Math.hypot(e.clientX - panDownPos.x, e.clientY - panDownPos.y) > 4) {
+        panMoved = true;
+      }
       cam.x = e.clientX - panStart.x;
       cam.y = e.clientY - panStart.y;
-      applyCamera();
+      scheduleCameraApply();
       return;
     }
 
     if (dragNode && e.pointerId === dragNode.pointerId) {
-      const dist = Math.hypot(e.clientX - dragNode.startX, e.clientY - dragNode.startY);
-      if (!dragNode.moved && dist < 5) return;
-      const n = state.nodes.find(x => x.id === dragNode.id);
-      if (n) {
-        if (!dragNode.moved) {
-          pushUndoSnapshot();
-          dragNode.moved = true;
-          if (dragNode.el) dragNode.el.classList.add('dragging');
-        }
-        const pt = screenToWorld(e.clientX, e.clientY);
-        n.x = Math.round(pt.x - dragOffset.x);
-        n.y = Math.round(pt.y - dragOffset.y);
-        const el = dragNode.el || document.querySelector(`.node[data-id="${n.id}"]`);
-        if (el) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; }
-        renderEdges();
-        renderLanes();
+      if (!dragNode.moved) {
+        if (Math.hypot(e.clientX - dragNode.startX, e.clientY - dragNode.startY) < 5) return;
+        pushUndoSnapshot();
+        dragNode.moved = true;
+        if (dragNode.el) dragNode.el.classList.add('dragging');
+        setInteracting(true);
+      }
+      const pt = screenToWorld(e.clientX, e.clientY);
+      pendingDragPos = { x: Math.round(pt.x - dragOffset.x), y: Math.round(pt.y - dragOffset.y) };
+      if (!rafDragId) {
+        rafDragId = requestAnimationFrame(() => {
+          rafDragId = 0;
+          if (!dragNode || !pendingDragPos) return;
+          const n = dragNode.node;
+          n.x = pendingDragPos.x;
+          n.y = pendingDragPos.y;
+          const dx = n.x - dragNode.origX;
+          const dy = n.y - dragNode.origY;
+          if (dragNode.el) dragNode.el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+          updateEdgesForNode(n.id);
+        });
       }
     }
   });
@@ -2528,6 +2353,8 @@ function bindCanvasEvents() {
         panMoved = true;
         panStart = { x: pt.x - cam.x, y: pt.y - cam.y };
         vp.classList.add('panning');
+      } else {
+        setInteracting(false);
       }
     }
 
@@ -2536,26 +2363,25 @@ function bindCanvasEvents() {
       isPanning = false;
       panPointerId = null;
       vp.classList.remove('panning');
+      setInteracting(false);
       if (wasTap) {
         selectNodeInPlace(null, false);
       }
     }
 
     if (dragNode && e.pointerId === dragNode.pointerId) {
-      if (dragNode.el) dragNode.el.classList.remove('dragging');
-      if (dragNode.moved) {
-        saveState();
-      } else if (e.type === 'pointerup') {
-        selectNodeInPlace(dragNode.id, true);
+      const wasTap = !dragNode.moved && e.type === 'pointerup';
+      const tappedId = dragNode.id;
+      finishNodeDrag(true);
+      if (wasTap) {
+        selectNodeInPlace(tappedId, true);
       }
-      dragNode = null;
     }
   }
 
   window.addEventListener('pointerup', onPointerEnd);
   window.addEventListener('pointercancel', onPointerEnd);
 
-  // Prevent iOS Safari / tablet browser native scroll or pinch-zoom from hijacking canvas drag
   vp.addEventListener('touchmove', e => {
     if (!e.target.closest('.left-dock') && !e.target.closest('.bottom-dock')) {
       e.preventDefault();
@@ -2585,18 +2411,17 @@ function bindCanvasEvents() {
 // ==================== 启动初始化 ====================
 initTheme();
 state = loadState();
-document.getElementById('projectTitle').textContent = state.title || '交换代数与代数几何 · 知识导图';
+document.getElementById('projectTitle').textContent = state.title || '交换代数前五章考纲 · 知识导图';
 initControls();
 bindCanvasEvents();
 selectedNodeId = state.nodes[0] ? state.nodes[0].id : null;
-if (window.innerWidth < 960) {
+if (window.innerWidth < 1024) {
   document.getElementById('inspector').classList.add('collapsed');
+  toggleDockCollapse(true);
 }
 renderAll();
-// 首次进入聚焦第 1~3 章舒适视野，方便立即轻松阅读，同时可随时缩放到全书全景
 setTimeout(() => {
-  const startNodes = state.nodes.filter(n => ['ch1', 'ch2', 'ch3a'].includes(n.chapter));
-  fitView(startNodes.length ? startNodes : state.nodes);
+  fitView(state.nodes);
 }, 40);
 </script>
 </body>
