@@ -478,7 +478,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       <div class="topbar-row">
         <button class="menu-btn" id="menu-btn" type="button" aria-label="展开目录">☰ 目录</button>
         <div class="search-box">
-          <input id="q-search" type="search" placeholder="搜索题干、出处、考点（如 谢惠民 / 樊启斌 / Stolz / 极分解 / Baire）">
+          <input id="q-search" type="search" placeholder="搜索题干、出处、考点（如 谢惠民 / 樊启斌 / 矩阵方程 / Stolz / 极分解 / Laplace）">
         </div>
         <div class="tb-actions">
           <button class="btn btn-primary" id="btn-review-today" type="button">🎯 今日复习 <span id="due-badge"></span></button>
@@ -492,12 +492,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       <div class="filter-bar" id="filter-bar">
         <div class="pill-group" id="stage-pills">
           <button class="pill active" data-stage="all" type="button">全阶段</button>
-          <button class="pill" data-stage="p1" type="button">一轮经典</button>
-          <button class="pill" data-stage="p2" type="button">暑期专题</button>
-          <button class="pill" data-stage="d1" type="button">九月查漏</button>
-          <button class="pill" data-stage="d2" type="button">十月攻坚</button>
+          <button class="pill" data-stage="p1" type="button">基础篇</button>
+          <button class="pill" data-stage="p2" type="button">强化专题</button>
+          <button class="pill" data-stage="d1" type="button">查漏补缺</button>
+          <button class="pill" data-stage="d2" type="button">综合攻坚</button>
           <button class="pill" data-stage="d3" type="button">高观点下放</button>
-          <button class="pill" data-stage="d4" type="button">考前手感</button>
+          <button class="pill" data-stage="d4" type="button">日拱一卒</button>
+          <button class="pill" data-stage="ap" type="button">进阶附录</button>
         </div>
         <span class="pill-sep"></span>
         <div class="pill-group" id="diff-pills">
@@ -884,7 +885,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       </div>
       ${p.hint ? `<div class="hint-box" hidden><div class="hint-label">💡 破题思路提示</div><div class="q-body">${p.hint}</div></div>` : ''}
       <div class="sol-box" ${solOpen ? '' : 'hidden'}>
-        <div class="sol-head">🔑 参考解答</div>
+        <div class="sol-head">🔑 解答</div>
         <div class="q-body">${p.sol}</div>
         ${p.insight ? `<div class="insight-box"><div class="insight-label">⭐ 高观点与易错点睛</div><div class="q-body">${p.insight}</div></div>` : ''}
         <div class="rate-row">
@@ -1074,7 +1075,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         <button class="toggle-btn ${quiz.showSol ? 'open' : ''}" id="q-toggle-sol" type="button">🔑 ${quiz.showSol ? '隐藏完整解答' : '显示完整解答 (Space)'}</button>
       </div>
       ${p.hint && quiz.showHint ? `<div class="hint-box"><div class="hint-label">💡 破题思路提示</div><div class="q-body">${p.hint}</div></div>` : ''}
-      ${quiz.showSol ? `<div class="sol-box"><div class="sol-head">🔑 参考解答</div><div class="q-body">${p.sol}</div>${p.insight ? `<div class="insight-box"><div class="insight-label">⭐ 高观点与易错点睛</div><div class="q-body">${p.insight}</div></div>` : ''}</div>` : ''}
+      ${quiz.showSol ? `<div class="sol-box"><div class="sol-head">🔑 解答</div><div class="q-body">${p.sol}</div>${p.insight ? `<div class="insight-box"><div class="insight-label">⭐ 高观点与易错点睛</div><div class="q-body">${p.insight}</div></div>` : ''}</div>` : ''}
     `;
     renderMathIn(body);
     const hb = $('q-toggle-hint');
@@ -1158,7 +1159,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     if (state.examInterval) { clearInterval(state.examInterval); state.examInterval = null; }
     state.allSolOpen = true;
     renderList();
-    toast('已展开全部参考解答，请逐题自评并将卡壳题标记 ⚑ 复盘');
+    toast('已展开全部解答，请逐题自评并将卡壳题标记 ⚑ 复盘');
   };
   $('btn-exam-exit').onclick = () => {
     state.examIds = null; state.allSolOpen = false; stopExamTimer(); renderList();
