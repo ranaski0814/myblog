@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
-  Rana Rapid-Study Single-File Template (v1.0)
-  License: MIT License — Copyright (c) 2025-2026 Rana
+  Rapid-Study Single-File Template (v1.0)
+  License: MIT License — Copyright (c) 2025-2026 晚沁
   Source & AI Builder: https://ranaski0814.github.io/myblog/template/builder.html
   AI Spec (llms.txt):  https://ranaski0814.github.io/myblog/template/llms.txt
 
@@ -598,7 +598,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
         <button type="button" id="import-btn">导入学习记录</button>
         <input type="file" id="import-file" accept=".json,application/json" hidden>
       </div>
-      <footer class="license-foot" id="license-foot"></footer>
     </main>
   </div>
 </div>
@@ -667,8 +666,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   "courseId": "demo_rapid_study",
   "title": "线性代数核心 · 快速学习模板示例",
   "subtitle": "MIT 开源速学模板 · 支持目录树 / 默写 / 遗忘曲线抽卡 / 批注 / 夜间 / 备份",
-  "author": "Rana Rapid-Study Template",
-  "licenseHtml": "网页模板基于 <a href=\"https://ranaski0814.github.io/myblog/template/builder.html\" target=\"_blank\" rel=\"noopener\">Rana Rapid-Study Template (MIT)</a> 构建；可替换为你的课程版权声明。",
+  "author": "晚沁",
   "storageKey": "rapid_study_demo_v1",
   "searchPlaceholder": "搜索卡片，可用空格隔开多个词（如 特征值 / 可对角化 / 辨析）",
   "sidebarFilterPlaceholder": "过滤目录（如 1.1 / 辨析 / 速查）",
@@ -918,7 +916,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   $('sb-sub').textContent = DATA.subtitle ? DATA.subtitle : statParts.join(' · ');
   if (DATA.searchPlaceholder) $('search-input').placeholder = DATA.searchPlaceholder;
   if (DATA.sidebarFilterPlaceholder) $('sb-filter').placeholder = DATA.sidebarFilterPlaceholder;
-  $('license-foot').innerHTML = DATA.licenseHtml || ('网页模板基于 <a href="https://ranaski0814.github.io/myblog/template/builder.html" target="_blank" rel="noopener">Rana Rapid-Study Template (MIT)</a> 构建。');
 
   function renderNavCard(c) {
     const tag = CLS_TAG[c.cls] || KIND_TAG[c.kind] || '卡';

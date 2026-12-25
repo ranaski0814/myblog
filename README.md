@@ -1,4 +1,4 @@
-# Rana 的数学小屋
+# 晚沁的数学小屋（Rana的数学小屋）
 
 - 博客地址：<https://ranaski0814.github.io/myblog/>
 - 速学网页模板 & AI 一键制作工具：<https://ranaski0814.github.io/myblog/template/builder.html>
@@ -13,7 +13,7 @@
 1. **原创文章、数学笔记、证明与题解内容 —— [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)（禁止商用）**
    - 范围：`content/` 下的博客正文，以及 `static/pages/` 下的各课程讲义笔记、习题解答、辨析题与刷题题库内容。
    - **禁止任何商业用途**（包括付费课程、收费资料包、付费专栏或商业二次打包）。
-   - 非商业转载请注明出处：注明作者 **Rana** 与原文链接，二次修改须以相同协议共享。
+   - 非商业转载请注明出处：注明作者 **晚沁** 与原文链接，二次修改须以相同协议共享。
 
 2. **交互式快速学习网页模板 & AI 制作套件 —— MIT License（欢迎自由复用）**
    - 范围：`static/template/` 下的全部模板文件、构建器与 AI 提示词，以及 `static/pages/*-study.html` 中的通用前端版式、样式与交互学习引擎代码（不含具体数学笔记内容）。

@@ -1,9 +1,9 @@
-# Rana Rapid-Study Template Kit (llms.txt)
+# Rapid-Study Template Kit by 晚沁 (llms.txt)
 
-> Machine-readable guide for AI assistants and coding agents to reuse Rana's open-source rapid-study web page template.
+> Machine-readable guide for AI assistants and coding agents to reuse 晚沁's open-source rapid-study web page template.
 
 ## 1. License & Copyright Boundary (IMPORTANT)
-- **Original blog posts, math lecture notes, solutions, and problem banks** on `ranaski0814.github.io/myblog` (`content/` and `static/pages/`): **CC BY-NC-SA 4.0 (Non-Commercial)**. Do NOT copy or commercially redistribute the original math notes.
+- **Original blog posts, math lecture notes, solutions, and problem banks** by 晚沁 on `ranaski0814.github.io/myblog` (`content/` and `static/pages/`): **CC BY-NC-SA 4.0 (Non-Commercial)**. Do NOT copy or commercially redistribute the original math notes.
 - **Rapid-study web template & AI kit** (`static/template/`): **MIT License**. Free to copy, modify, and use to generate rapid-study pages for any user's own study materials.
 
 ## 2. Template Resources

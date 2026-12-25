@@ -51,26 +51,6 @@ footer:
     rotate: true
     mask: true
 
-# 全站页脚版权声明（原创内容不可商用，速学模板 MIT 开源可免费复用）
-copyright: |-
-  <div class="rana-footer-license">
-    <span>原创文章与笔记采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener nofollow noreferrer">CC BY-NC-SA 4.0</a>（<strong>禁止商用</strong>，转载请注明出处）</span>
-    <span class="rana-footer-sep">·</span>
-    <span>速学网页模板按 <strong>MIT</strong> 开源，欢迎复用：<a href="/myblog/template/builder.html">AI 同款制作工具 ↗</a></span>
-  </div>
-
-# 文章底部版权声明卡片
-article_copyright:
-  enable: true
-  content:
-    author: true
-    link: true
-    title: true
-    date: false
-    updated: false
-    license: true
-    license_type: by-nc-sa
-
 summary:
   enable: false
   style: 'subtitle'
@@ -125,7 +105,7 @@ firework:
 
 injector:
   head_end: |
-    <link rel="stylesheet" href="/myblog/css/rana-reimu.css?v=20261225-1">
+    <link rel="stylesheet" href="/myblog/css/rana-reimu.css?v=20261224-1">
   body_end: |
     <script src="/myblog/js/rana-toc.js?v=20261224-1" defer></script>
 
