@@ -1,0 +1,72 @@
+Dual License for Rana的数学小屋 (ranaski0814/myblog)
+================================================================
+
+Copyright (c) 2025-2026 Rana (https://ranaski0814.github.io/myblog/)
+
+This repository uses a dual-license model separating original academic/blog
+content from the reusable rapid-study web template code:
+
+----------------------------------------------------------------
+1. ORIGINAL CONTENT — CC BY-NC-SA 4.0 (Non-Commercial)
+----------------------------------------------------------------
+Scope:
+  - All Markdown posts and notes under `content/` (except where explicitly
+    noted otherwise).
+  - All mathematical lecture notes, proofs, exercises, solutions, true/false
+    questions, mindmap text, and problem banks embedded in `static/pages/`
+    (including `alg1-study.html`, `alg26f-study.html`, `ara26f-study.html`,
+    `ca26f-study.html`, `ca26f-mindmap.html`, `kaoyan2028-drill.html`, and
+    `kaoyan2028-data.js`).
+
+License:
+  Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+  (CC BY-NC-SA 4.0)
+  https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans
+
+Summary of Terms:
+  - Attribution (BY): You must credit the author (Rana) and link to the
+    original page when quoting or reposting.
+  - NonCommercial (NC): NO COMMERCIAL USE IS PERMITTED. You may not sell,
+    monetize, paywall, or include the original notes, solutions, or problem
+    banks in paid courses, paid materials, or commercial products.
+  - ShareAlike (SA): If you remix, transform, or build upon the content for
+    non-commercial use, you must distribute your contributions under the same
+    CC BY-NC-SA 4.0 license.
+
+----------------------------------------------------------------
+2. RAPID-STUDY WEB TEMPLATE & AI KIT — MIT License
+----------------------------------------------------------------
+Scope:
+  - All files under `static/template/` (including `rapid-study-template.html`,
+    `builder.html`, `llms.txt`, `AI_PROMPT.md`, and `schema.json`).
+  - The generic page layout, CSS design system, and interactive JavaScript
+    study engine (TOC tree, search/filter, SRS flashcards, recall mode,
+    review flags, notes, dark mode, JSON backup) extracted from
+    `static/pages/*-study.html` (excluding the course/math content itself).
+
+License (MIT):
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----------------------------------------------------------------
+3. THIRD-PARTY COMPONENTS
+----------------------------------------------------------------
+- Hugo theme `themes/reimu/` is licensed under its own upstream license
+  (hugo-theme-reimu).
+- KaTeX and its fonts are licensed under the MIT License.

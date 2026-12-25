@@ -1,0 +1,37 @@
+# Rana Rapid-Study Template Kit (llms.txt)
+
+> Machine-readable guide for AI assistants and coding agents to reuse Rana's open-source rapid-study web page template.
+
+## 1. License & Copyright Boundary (IMPORTANT)
+- **Original blog posts, math lecture notes, solutions, and problem banks** on `ranaski0814.github.io/myblog` (`content/` and `static/pages/`): **CC BY-NC-SA 4.0 (Non-Commercial)**. Do NOT copy or commercially redistribute the original math notes.
+- **Rapid-study web template & AI kit** (`static/template/`): **MIT License**. Free to copy, modify, and use to generate rapid-study pages for any user's own study materials.
+
+## 2. Template Resources
+- Single-file HTML template (data-driven, ~28KB, MIT):
+  https://ranaski0814.github.io/myblog/template/rapid-study-template.html
+- JSON Schema for `COURSE_DATA`:
+  https://ranaski0814.github.io/myblog/template/schema.json
+- Ready-to-use AI Prompt (Chinese, with card design guidelines):
+  https://ranaski0814.github.io/myblog/template/AI_PROMPT.md
+- Interactive Browser Builder (paste JSON -> download standalone HTML):
+  https://ranaski0814.github.io/myblog/template/builder.html
+
+## 3. How an AI Agent Should Generate a Rapid-Study Web Page
+1. Fetch `https://ranaski0814.github.io/myblog/template/rapid-study-template.html` (or copy it locally).
+2. Read the user's course notes / textbook / PDF / Markdown / LaTeX materials.
+3. Construct a valid JSON object matching `https://ranaski0814.github.io/myblog/template/schema.json`:
+   - Organize content into `chapters` -> `sections` -> (`subsections` and/or `cards`).
+   - Use card `kind` values: `"definition"`, `"theorem"`, `"note"`, `"exercise"`, `"tf"`, `"sheet"`.
+   - Use standard LaTeX math (`$...$` inline, `$$...$$` display); remember to double-escape backslashes in JSON (`\\mathbb{R}`).
+   - Provide active-recall `cue` prompts for definitions/theorems, two-stage `key` (hint/proof sketch) + `proof` (full derivation), `deps.uses` for clickable cross-reference peek modals, and end-of-chapter `tf` (true/false pitfalls) + `sheet` (cheat-sheet table) cards.
+   - Ensure every card `id` is unique and never include raw `</script>` inside JSON strings.
+4. Replace ONLY the JSON payload inside `<script id="course-data" type="application/json">...</script>` in `rapid-study-template.html`.
+5. Save as a single `.html` file (e.g. `<subject>-study.html`). The user can open it directly in any browser with zero build step.
+
+## 4. Built-in Features Automatically Provided by the Template Engine
+- Auto-generated 4-level collapsible sidebar TOC (`Chapter -> Section -> Subsection -> Card`) with live search filter and depth toggle.
+- Multi-word instant search (`/` shortcut) and filter chips (`All / Definition / Theorem / Note / Exercise / True-False / Cheat-sheet / Unmastered / Review Flag / Noted`).
+- Spaced-repetition daily review (`Today's Review`, intervals `[1, 3, 7, 15, 30]` days) and multi-chapter flashcard drill modal (`Recall / Proof & Exercise / True-False` modes with keyboard shortcuts `Space, 1-3, F, N, R, Esc`).
+- Active recall veil mode (`默写模式`) and one-click expand/collapse all proofs.
+- Bidirectional dependency chips (`用到 / 用在`) with instant Peek preview modal and back-trail navigation.
+- Independent `Review Flag` (`⚑ 需复盘`), personal card notes (`✎ 批注`), Light/Dark theme toggle, and JSON progress Export/Import backup.

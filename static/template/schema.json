@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ranaski0814.github.io/myblog/template/schema.json",
+  "title": "Rana Rapid-Study Course Data Schema",
+  "description": "MIT-licensed JSON data schema for generating single-file interactive rapid-study web pages.",
+  "type": "object",
+  "required": ["courseId", "title", "chapters"],
+  "properties": {
+    "courseId": {
+      "type": "string",
+      "description": "ASCII slug used for localStorage namespace and backup filename, e.g. 'linear_algebra_2026'."
+    },
+    "title": {
+      "type": "string",
+      "description": "Page and sidebar title, e.g. '高等代数 · 快速学习版'."
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "Optional subtitle under sidebar title. If omitted, card counts are auto-computed."
+    },
+    "author": {
+      "type": "string",
+      "description": "Author name of the generated study notes."
+    },
+    "licenseHtml": {
+      "type": "string",
+      "description": "Optional HTML shown in the page footer for content copyright & template credit."
+    },
+    "storageKey": {
+      "type": "string",
+      "description": "Optional custom localStorage key prefix."
+    },
+    "searchPlaceholder": {
+      "type": "string"
+    },
+    "sidebarFilterPlaceholder": {
+      "type": "string"
+    },
+    "intro": {
+      "type": "object",
+      "properties": {
+        "badge": { "type": "string" },
+        "title": { "type": "string" },
+        "html": { "type": "string" }
+      },
+      "required": ["title", "html"]
+    },
+    "chapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["num", "title", "sections"],
+        "properties": {
+          "num": { "type": "integer", "minimum": 1 },
+          "numLabel": { "type": "string", "description": "Display label like '第 一 章'." },
+          "shortTitle": { "type": "string", "description": "Short label for quiz chapter chips." },
+          "title": { "type": "string" },
+          "intro": { "type": "string", "description": "Optional HTML chapter overview." },
+          "sections": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "title"],
+              "properties": {
+                "id": { "type": "string", "description": "Unique DOM id, e.g. 'sec-1.1' or 'sec-1-ex'." },
+                "num": { "type": "string", "description": "Section number or label, e.g. '1.1', '习题', '辨析', '速查'." },
+                "title": { "type": "string" },
+                "date": { "type": "string" },
+                "flow": { "type": "string", "description": "Optional HTML transition prose." },
+                "subsections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "title", "cards"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "title": { "type": "string" },
+                      "flow": { "type": "string" },
+                      "cards": {
+                        "type": "array",
+                        "items": { "$ref": "#/$defs/card" }
+                      }
+                    }
+                  }
+                },
+                "cards": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/card" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "card": {
+      "type": "object",
+      "required": ["id", "kind", "badge", "stmt"],
+      "properties": {
+        "id": { "type": "string", "description": "Unique card ID, e.g. 'c-1-1-1', 'ex-1-1', 'tf-1-1', 'sheet-1'." },
+        "kind": {
+          "type": "string",
+          "enum": ["definition", "theorem", "note", "exercise", "tf", "sheet"]
+        },
+        "cls": {
+          "type": "string",
+          "enum": ["def", "thm", "prop", "exm", "note", "ex", "tf", "sheet"],
+          "description": "Visual badge & border accent style."
+        },
+        "badge": { "type": "string", "description": "e.g. '定义 1.1.1', '定理 1.2.3', '命题 1.2.4', '习题 1.1', '辨析 1.1', '速查'." },
+        "num": { "type": "string", "description": "Short index shown in sidebar TOC." },
+        "title": { "type": "string", "description": "Concise card title (inline LaTeX allowed)." },
+        "cue": { "type": "string", "description": "Active-recall prompt shown when card is covered or in flashcard mode." },
+        "stmt": { "type": "string", "description": "Main HTML body; inline $...$ and display $$...$$ LaTeX supported." },
+        "key": { "type": "string", "description": "Collapsible key idea (证明关键) or hint (解题提示) HTML." },
+        "proof": {
+          "oneOf": [
+            { "type": "string" },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "html"],
+                "properties": {
+                  "label": { "type": "string" },
+                  "html": { "type": "string" }
+                }
+              }
+            }
+          ],
+          "description": "Collapsible full proof or solution HTML (or array of multiple proofs)."
+        },
+        "ans": { "type": "boolean", "description": "Required when kind == 'tf': true means 对, false means 错." },
+        "explain": { "type": "string", "description": "Explanation HTML for kind == 'tf'." },
+        "deps": {
+          "type": "object",
+          "properties": {
+            "uses": { "type": "array", "items": { "type": "string" } },
+            "usedBy": { "type": "array", "items": { "type": "string" } }
+          },
+          "description": "Card ID dependencies; usedBy is automatically reciprocated from uses."
+        }
+      }
+    }
+  }
+}
