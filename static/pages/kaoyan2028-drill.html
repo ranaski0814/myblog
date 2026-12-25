@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2028 考研数学 · 纯净刷题版（数分 + 高代）</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<style>
+:root {
+  --bg: #f8f7f3;
+  --surface: #ffffff;
+  --surface-alt: #f3f1eb;
+  --border: #e5e1d8;
+  --border-strong: #d3cec2;
+  --ink: #1e2126;
+  --ink-muted: #5b616e;
+  --ink-subtle: #828894;
+  --accent: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --ma: #0f766e;
+  --ma-soft: #f0fdfa;
+  --la: #3730a3;
+  --la-soft: #eef2ff;
+  --ex: #9f1239;
+  --ex-soft: #fff1f3;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --var: #7e22ce;
+  --var-soft: #faf5ff;
+  --ok: #15803d;
+  --ok-soft: #f0fdf4;
+  --bad: #b91c1c;
+  --bad-soft: #fef2f2;
+  --shadow: 0 1px 2px rgba(20,24,31,.04), 0 4px 12px rgba(20,24,31,.03);
+  --radius: 10px;
+  --sidebar-w: 332px;
+  --font-serif: "Times New Roman", "Songti SC", "SimSun", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg: #121418;
+  --surface: #1a1d24;
+  --surface-alt: #21252e;
+  --border: #2c313d;
+  --border-strong: #3b4252;
+  --ink: #e5e7eb;
+  --ink-muted: #a1a8b5;
+  --ink-subtle: #757d8c;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --ma: #2dd4bf;
+  --ma-soft: #112a2a;
+  --la: #818cf8;
+  --la-soft: #1e1b4b;
+  --ex: #fb7185;
+  --ex-soft: #34141c;
+  --warn: #fbbf24;
+  --warn-soft: #2e2108;
+  --var: #c084fc;
+  --var-soft: #2a173d;
+  --ok: #4ade80;
+  --ok-soft: #12291c;
+  --bad: #f87171;
+  --bad-soft: #351818;
+  --shadow: 0 2px 10px rgba(0,0,0,.32);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+button { font-family: var(--font-sans); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+.app { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  z-index: 40;
+  font-family: var(--font-sans);
+  transition: transform .22s ease;
+}
+.sb-header { padding: 15px 15px 11px; border-bottom: 1px solid var(--border); }
+.sb-top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.sb-title { font-family: var(--font-serif); font-size: 17.5px; font-weight: 700; margin: 0 0 2px; letter-spacing: .02em; }
+.sb-back {
+  font-size: 11.5px; color: var(--ink-muted); text-decoration: none;
+  padding: 2px 7px; border-radius: 5px; border: 1px solid var(--border);
+  background: var(--surface-alt); white-space: nowrap;
+}
+.sb-back:hover { color: var(--accent); border-color: var(--accent); }
+.sb-sub { font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
+
+.progress-box { margin-top: 9px; }
+.progress-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-muted); margin-bottom: 4px; }
+.progress-track { height: 6px; border-radius: 99px; background: var(--surface-alt); overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ma), var(--la)); border-radius: 99px; transition: width .3s ease; }
+.sub-prog-row { display: flex; gap: 10px; margin-top: 5px; font-size: 11px; color: var(--ink-muted); }
+.sub-prog-row span strong { color: var(--ink); }
+
+.sb-backup-row { display: flex; gap: 6px; margin-top: 8px; }
+.sb-mini-btn {
+  flex: 1; padding: 4px 6px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink-muted);
+  font-size: 11.5px; cursor: pointer; transition: all .15s;
+}
+.sb-mini-btn:hover { color: var(--ink); border-color: var(--border-strong); background: var(--surface); }
+
+.sb-tools { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.sb-filter-input {
+  width: 100%; padding: 5px 9px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink);
+  font-size: 12px; outline: none;
+}
+.sb-filter-input:focus { border-color: var(--accent); background: var(--surface); }
+.sb-subj-tabs { display: flex; gap: 4px; }
+.subj-tab {
+  flex: 1; padding: 4px 6px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink-muted);
+  font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all .15s;
+}
+.subj-tab:hover { background: var(--surface-alt); color: var(--ink); }
+.subj-tab.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.subj-tab[data-subj="ma"].active { background: var(--ma-soft); color: var(--ma); border-color: var(--ma); }
+.subj-tab[data-subj="la"].active { background: var(--la-soft); color: var(--la); border-color: var(--la); }
+
+.sb-nav { flex: 1; overflow-y: auto; padding: 8px 8px 28px; }
+.nav-stage { margin-bottom: 6px; }
+.nav-stage-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 5px 8px; font-size: 11.5px; font-weight: 700; color: var(--ink-subtle);
+  text-transform: uppercase; letter-spacing: .03em; cursor: pointer; border-radius: 6px;
+}
+.nav-stage-head:hover { background: var(--surface-alt); color: var(--ink); }
+.nav-mod-list { padding-left: 4px; }
+.nav-stage.collapsed .nav-mod-list { display: none; }
+.nav-mod {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 5px 8px; border-radius: 6px; font-size: 12.5px; color: var(--ink);
+  cursor: pointer; transition: background .15s; text-decoration: none;
+}
+.nav-mod:hover { background: var(--surface-alt); }
+.nav-mod.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav-mod-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.mod-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.mod-dot.ma { background: var(--ma); }
+.mod-dot.la { background: var(--la); }
+.mod-dot.mix { background: var(--var); }
+.nav-mod-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-mod-stat { font-size: 10.5px; color: var(--ink-subtle); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nav-mod-flag { color: var(--ex); font-size: 10px; margin-left: 2px; }
+
+.sb-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 35;
+  display: none;
+}
+.sb-backdrop.open { display: block; }
+
+/* Main Area */
+.main-wrap { flex: 1; margin-left: var(--sidebar-w); min-width: 0; display: flex; flex-direction: column; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 9px 24px;
+  font-family: var(--font-sans);
+}
+.topbar-row { max-width: 940px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.menu-btn {
+  display: none; background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+  border-radius: 7px; padding: 5px 10px; font-size: 14px; cursor: pointer;
+}
+.search-box { flex: 1; min-width: 190px; }
+.search-box input {
+  width: 100%; padding: 6.5px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+  font-size: 13px; outline: none; transition: border-color .15s;
+}
+.search-box input:focus { border-color: var(--accent); }
+
+.tb-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.btn {
+  background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+  border-radius: 7px; padding: 5.5px 10px; font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 4px;
+}
+.btn:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+.btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary { background: var(--la); border-color: var(--la); color: #fff; }
+.btn-primary:hover { filter: brightness(1.08); background: var(--la); }
+.btn-ma { background: var(--ma); border-color: var(--ma); color: #fff; }
+.btn-ma:hover { filter: brightness(1.08); background: var(--ma); }
+.btn-warn { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+[data-theme="dark"] .btn.active { color: #0b1220; }
+
+/* Filter Bar */
+.filter-bar {
+  max-width: 940px; margin: 8px auto 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  font-size: 12px;
+}
+.pill-group { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.pill-sep { width: 1px; height: 16px; background: var(--border-strong); margin: 0 3px; }
+.pill {
+  padding: 3px 9px; border-radius: 99px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink-muted);
+  font-size: 11.5px; cursor: pointer; transition: all .15s;
+}
+.pill:hover { color: var(--ink); border-color: var(--border-strong); }
+.pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.pill[data-status="flagged"].active { background: var(--ex-soft); color: var(--ex); border-color: var(--ex); }
+.pill[data-status="due"].active { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.pill[data-status="mastered"].active { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+
+/* Content */
+.content { max-width: 940px; width: 100%; margin: 0 auto; padding: 18px 24px 72px; }
+
+.hero-strip {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 13px 17px; margin-bottom: 14px; box-shadow: var(--shadow);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  font-family: var(--font-sans);
+}
+.hero-left h2 { margin: 0 0 2px; font-family: var(--font-serif); font-size: 19px; }
+.hero-meta { font-size: 12px; color: var(--ink-muted); }
+.hero-right { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* Active Exam Banner */
+.exam-banner {
+  background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: var(--radius);
+  padding: 11px 16px; margin-bottom: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  font-family: var(--font-sans);
+}
+.exam-timer { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--warn); }
+
+/* Problem Cards */
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 15px 19px; margin-bottom: 14px; box-shadow: var(--shadow);
+  transition: border-color .2s, box-shadow .2s;
+  border-left: 4px solid var(--border-strong);
+}
+.card.subj-ma { border-left-color: var(--ma); }
+.card.subj-la { border-left-color: var(--la); }
+.card.is-mastered { border-left-color: var(--ok); }
+.card.is-flagged { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ex) 38%, transparent), var(--shadow); }
+
+.card-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 10px; font-family: var(--font-sans);
+}
+.head-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.head-right { display: flex; align-items: center; gap: 5px; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.badge-ma { background: var(--ma-soft); color: var(--ma); }
+.badge-la { background: var(--la-soft); color: var(--la); }
+.badge-id { background: var(--surface-alt); color: var(--ink); font-variant-numeric: tabular-nums; }
+.badge-stage { background: var(--var-soft); color: var(--var); font-weight: 600; }
+.badge-src { background: var(--surface-alt); color: var(--ink-muted); font-weight: 500; font-size: 11px; }
+.diff-stars { font-size: 11.5px; letter-spacing: 1px; color: var(--warn); }
+
+.icon-btn {
+  padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink-muted); font-size: 11.5px; cursor: pointer;
+  transition: all .15s;
+}
+.icon-btn:hover { background: var(--surface-alt); color: var(--ink); }
+.icon-btn.flagged { background: var(--ex-soft); border-color: var(--ex); color: var(--ex); font-weight: 600; }
+.icon-btn.mastered { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+.icon-btn.has-note { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.icon-btn.running { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.q-title { font-weight: 700; font-size: 15.5px; margin-bottom: 6px; color: var(--ink); }
+.q-body p { margin: 6px 0; }
+.q-body ol, .q-body ul { margin: 6px 0; padding-left: 1.55em; }
+.q-body li { margin: 3px 0; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 3px 0; margin: .55em 0 !important; }
+
+/* Progressive Disclosure: Hint -> Solution -> Insight -> Rating */
+.action-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);
+  font-family: var(--font-sans);
+}
+.toggle-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink);
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s;
+}
+.toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+.toggle-btn.open { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.toggle-btn.hint-btn.open { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+
+.hint-box {
+  margin-top: 9px; padding: 10px 14px; border-radius: 8px;
+  background: var(--warn-soft); border-left: 3px solid var(--warn);
+  font-size: 14.5px;
+}
+.hint-label { font-family: var(--font-sans); font-size: 11.5px; font-weight: 700; color: var(--warn); margin-bottom: 3px; }
+
+.sol-box {
+  margin-top: 10px; padding: 13px 16px; border-radius: 8px;
+  background: var(--surface-alt); border: 1px solid var(--border);
+}
+.sol-head { font-family: var(--font-sans); font-size: 12px; font-weight: 700; color: var(--la); margin-bottom: 6px; }
+.insight-box {
+  margin-top: 10px; padding: 9px 13px; border-radius: 7px;
+  background: var(--var-soft); border-left: 3px solid var(--var);
+  font-size: 14px;
+}
+.insight-label { font-family: var(--font-sans); font-size: 11.5px; font-weight: 700; color: var(--var); margin-bottom: 2px; }
+
+.rate-row {
+  margin-top: 11px; padding-top: 9px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  font-family: var(--font-sans);
+}
+.rate-lbl { font-size: 11.5px; color: var(--ink-muted); margin-right: 4px; }
+.rate-btn {
+  padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.rate-btn.r0:hover, .rate-btn.r0.sel { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.rate-btn.r1:hover, .rate-btn.r1.sel { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.rate-btn.r2:hover, .rate-btn.r2.sel { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.rate-next { font-size: 11.5px; color: var(--ink-subtle); margin-left: auto; }
+
+.note-wrap { margin-top: 9px; font-family: var(--font-sans); }
+.note-wrap textarea {
+  width: 100%; min-height: 66px; padding: 8px 11px; border-radius: 7px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+  font-family: var(--font-sans); font-size: 13px; line-height: 1.5; resize: vertical;
+}
+
+/* Pagination */
+.pager {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 18px; font-family: var(--font-sans);
+}
+.pager button { padding: 5px 11px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; font-size: 12.5px; }
+.pager button:disabled { opacity: .4; cursor: default; }
+.pager button.cur { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+
+/* Modals (Quiz / Exam / Dashboard) */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15,18,24,.64); backdrop-filter: blur(4px);
+  z-index: 100; display: flex; align-items: center; justify-content: center; padding: 18px;
+}
+.modal-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  width: 100%; max-width: 820px; max-height: 90vh;
+  display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,.32); overflow: hidden;
+}
+.modal-top {
+  padding: 13px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-family: var(--font-sans);
+}
+.modal-title { font-weight: 700; font-size: 15px; }
+.modal-body { flex: 1; overflow-y: auto; padding: 18px 22px; }
+.modal-foot {
+  padding: 11px 18px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  font-family: var(--font-sans);
+}
+
+/* Dashboard stats */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 16px; font-family: var(--font-sans); }
+.stat-tile { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px; padding: 11px 13px; }
+.stat-num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat-lbl { font-size: 11.5px; color: var(--ink-muted); }
+.mod-bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-family: var(--font-sans); font-size: 12.5px; }
+.mod-bar-name { width: 220px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mod-bar-track { flex: 1; height: 8px; background: var(--surface-alt); border-radius: 99px; overflow: hidden; }
+.mod-bar-fill { height: 100%; border-radius: 99px; transition: width .3s; }
+.mod-bar-fill.ma { background: var(--ma); }
+.mod-bar-fill.la { background: var(--la); }
+.mod-bar-pct { width: 72px; text-align: right; font-size: 11.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+.exam-preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; font-family: var(--font-sans); }
+.exam-preset {
+  border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px;
+  padding: 13px 15px; cursor: pointer; text-align: left; transition: all .15s; color: var(--ink);
+}
+.exam-preset:hover { border-color: var(--accent); background: var(--accent-soft); }
+.exam-preset h4 { margin: 0 0 4px; font-size: 14px; }
+.exam-preset p { margin: 0; font-size: 12px; color: var(--ink-muted); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 22px; right: 22px; z-index: 200;
+  background: var(--ink); color: var(--bg); font-family: var(--font-sans);
+  padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: all .2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Print Closed-Book Quiz Mode */
+@media print {
+  .sidebar, .topbar, .hero-right, .head-right, .action-strip, .hint-box, .sol-box, .note-wrap, .pager, .exam-banner, .toast, .modal-overlay { display: none !important; }
+  .main-wrap { margin-left: 0 !important; }
+  .content { max-width: 100% !important; padding: 0 !important; }
+  body { background: #fff !important; color: #000 !important; font-size: 13.5px; line-height: 1.6; }
+  .card { box-shadow: none !important; border: none !important; border-bottom: 1px solid #ccc !important; border-radius: 0 !important; page-break-inside: avoid; padding: 10px 4px !important; }
+}
+
+@media (max-width: 960px) {
+  .sidebar { transform: translateX(-100%); width: min(332px, 88vw); }
+  .sidebar.open { transform: translateX(0); box-shadow: 8px 0 30px rgba(0,0,0,.25); }
+  .main-wrap { margin-left: 0; }
+  .menu-btn { display: inline-flex; }
+  .topbar { padding: 8px 12px; }
+  .content { padding: 14px 12px 64px; }
+  .mod-bar-name { width: 130px; }
+}
+</style>
+</head>
+<body>
+<div class="sb-backdrop" id="sb-backdrop"></div>
+<div class="app" id="top">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-header">
+      <div class="sb-top-row">
+        <h1 class="sb-title">2028 考研 · 纯净刷题版</h1>
+        <a class="sb-back" href="/myblog/">← 博客</a>
+      </div>
+      <div class="sb-sub" id="sb-sub">数学分析 + 高等代数 · 零基础赘文 · 全题附渐进提示与详解</div>
+      <div class="progress-box">
+        <div class="progress-meta"><span>总掌握进度</span><span id="prog-text">0 / 0 (0%)</span></div>
+        <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+        <div class="sub-prog-row">
+          <span>数分 <strong id="prog-ma">0/0</strong></span>
+          <span>高代 <strong id="prog-la">0/0</strong></span>
+          <span>复盘 <strong id="prog-flag">0</strong></span>
+          <span>到期 <strong id="prog-due">0</strong></span>
+        </div>
+        <div class="sb-backup-row">
+          <button class="sb-mini-btn" id="btn-export" type="button" title="导出刷题进度、复盘标记与批注">💾 导出备份</button>
+          <button class="sb-mini-btn" id="btn-import" type="button" title="从 JSON 文件恢复进度">📂 导入恢复</button>
+          <input type="file" id="import-file" accept=".json" hidden>
+        </div>
+      </div>
+      <div class="sb-tools">
+        <input class="sb-filter-input" id="sb-filter" type="search" placeholder="过滤专题目录（如 级数 / Jordan / 高观点）">
+        <div class="sb-subj-tabs" id="sb-subj-tabs">
+          <button class="subj-tab active" data-subj="all" type="button">全部</button>
+          <button class="subj-tab" data-subj="ma" type="button">数学分析</button>
+          <button class="subj-tab" data-subj="la" type="button">高等代数</button>
+        </div>
+      </div>
+    </div>
+    <nav class="sb-nav" id="sb-nav"></nav>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-row">
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="展开目录">☰ 目录</button>
+        <div class="search-box">
+          <input id="q-search" type="search" placeholder="搜索题干、出处、考点（如 谢惠民 / 樊启斌 / Stolz / 极分解 / Baire）">
+        </div>
+        <div class="tb-actions">
+          <button class="btn btn-primary" id="btn-review-today" type="button">🎯 今日复习 <span id="due-badge"></span></button>
+          <button class="btn btn-ma" id="btn-random-quiz" type="button">🎲 抽卡刷题</button>
+          <button class="btn" id="btn-exam-mode" type="button">⏱ 限时组卷</button>
+          <button class="btn" id="btn-dashboard" type="button">📊 薄弱分析</button>
+          <button class="btn" id="btn-print" type="button" title="隐藏全部解答，打印当前题单作闭卷测试">🖨 闭卷打印</button>
+          <button class="btn" id="btn-theme" type="button" title="切换浅色/深色主题">🌙</button>
+        </div>
+      </div>
+      <div class="filter-bar" id="filter-bar">
+        <div class="pill-group" id="stage-pills">
+          <button class="pill active" data-stage="all" type="button">全阶段</button>
+          <button class="pill" data-stage="p1" type="button">一轮经典</button>
+          <button class="pill" data-stage="p2" type="button">暑期专题</button>
+          <button class="pill" data-stage="d1" type="button">九月查漏</button>
+          <button class="pill" data-stage="d2" type="button">十月攻坚</button>
+          <button class="pill" data-stage="d3" type="button">高观点下放</button>
+          <button class="pill" data-stage="d4" type="button">考前手感</button>
+        </div>
+        <span class="pill-sep"></span>
+        <div class="pill-group" id="diff-pills">
+          <button class="pill active" data-diff="0" type="button">全难度</button>
+          <button class="pill" data-diff="1" type="button">★☆☆</button>
+          <button class="pill" data-diff="2" type="button">★★☆</button>
+          <button class="pill" data-diff="3" type="button">★★★</button>
+        </div>
+        <span class="pill-sep"></span>
+        <div class="pill-group" id="status-pills">
+          <button class="pill active" data-status="all" type="button">全状态</button>
+          <button class="pill" data-status="unseen" type="button">未做</button>
+          <button class="pill" data-status="todo" type="button">待掌握</button>
+          <button class="pill" data-status="due" type="button">到期</button>
+          <button class="pill" data-status="flagged" type="button">⚑ 复盘</button>
+          <button class="pill" data-status="noted" type="button">✎ 批注</button>
+          <button class="pill" data-status="mastered" type="button">✓ 已掌握</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="main-content">
+      <div class="exam-banner" id="exam-banner" hidden>
+        <div>
+          <strong id="exam-title">⏱ 限时模拟进行中</strong>
+          <div style="font-size:12px;color:var(--ink-muted)" id="exam-sub">完成后可点击交卷，一键核对解答并把卡壳题收入复盘本</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="exam-timer" id="exam-timer">90:00</span>
+          <button class="btn btn-primary" id="btn-exam-finish" type="button">交卷核对</button>
+          <button class="btn" id="btn-exam-exit" type="button">退出模拟</button>
+        </div>
+      </div>
+
+      <div class="hero-strip">
+        <div class="hero-left">
+          <h2 id="view-title">全部题库</h2>
+          <div class="hero-meta" id="view-meta">加载中...</div>
+        </div>
+        <div class="hero-right">
+          <button class="btn" id="btn-toggle-all-sol" type="button">展开本页解答</button>
+          <button class="btn" id="btn-shuffle-view" type="button">🔀 打乱本组顺序</button>
+          <button class="btn" id="btn-reset-filters" type="button">重置筛选</button>
+        </div>
+      </div>
+
+      <div id="card-list"></div>
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Quiz / Review Modal -->
+<div class="modal-overlay" id="quiz-modal" hidden>
+  <div class="modal-box">
+    <div class="modal-top">
+      <div class="modal-title" id="quiz-title">抽卡刷题</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:12.5px;color:var(--ink-muted);" id="quiz-counter">1 / 10</span>
+        <button class="btn" id="quiz-close" type="button">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="modal-body" id="quiz-body"></div>
+    <div class="modal-foot">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="quiz-rate-group">
+        <button class="rate-btn r0" data-qrate="0" type="button">😖 忘了 (1)</button>
+        <button class="rate-btn r1" data-qrate="1" type="button">🤔 模糊 (2)</button>
+        <button class="rate-btn r2" data-qrate="2" type="button">😎 记得 (3)</button>
+        <button class="icon-btn" id="quiz-flag-btn" type="button">⚑ 复盘</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" id="quiz-prev" type="button">← 上一题</button>
+        <button class="btn btn-primary" id="quiz-next" type="button">下一题 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Exam Generator Modal -->
+<div class="modal-overlay" id="exam-modal" hidden>
+  <div class="modal-box" style="max-width:680px;">
+    <div class="modal-top">
+      <div class="modal-title">⏱ 限时模拟组卷</div>
+      <button class="btn" id="exam-close" type="button">✕ 关闭</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0;font-size:13.5px;font-family:var(--font-sans);color:var(--ink-muted);">
+        从当前题库智能抽题组成闭卷限时卷（优先抽取未掌握与到期题，模拟真实考场节奏）：
+      </p>
+      <div class="exam-preset-grid">
+        <button class="exam-preset" data-preset="mini45" type="button">
+          <h4>⚡ 45 分钟双科小测</h4>
+          <p>数分 2 题 + 高代 2 题（基础/强化混合），适合周日课堂限时检验</p>
+        </button>
+        <button class="exam-preset" data-preset="half90" type="button">
+          <h4>🔥 90 分钟双科半卷</h4>
+          <p>数分 3 题 + 高代 3 题（对标暑期半卷强度，覆盖跨章综合）</p>
+        </button>
+        <button class="exam-preset" data-preset="ma180" type="button">
+          <h4>📘 180 分钟数分全真模拟</h4>
+          <p>数学分析 6 道综合压轴大题（基础 1 + 专题 3 + 高观点/压轴 2）</p>
+        </button>
+        <button class="exam-preset" data-preset="la180" type="button">
+          <h4>📙 180 分钟高代全真模拟</h4>
+          <p>高等代数 6 道综合压轴大题（基础 1 + 专题 3 + 高观点/压轴 2）</p>
+        </button>
+        <button class="exam-preset" data-preset="flagged60" type="button">
+          <h4>⚑ 60 分钟错题复盘专测</h4>
+          <p>从「⚑ 需复盘」与「忘了/模糊」题中随机抽取最多 6 题限时复测</p>
+        </button>
+        <button class="exam-preset" data-preset="boss120" type="button">
+          <h4>👑 120 分钟高观点压轴挑战</h4>
+          <p>精选 ★★★ 压轴与高观点下放题（数分 2 + 高代 2），冲击名校高分</p>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dashboard Modal -->
+<div class="modal-overlay" id="dash-modal" hidden>
+  <div class="modal-box" style="max-width:780px;">
+    <div class="modal-top">
+      <div class="modal-title">📊 刷题掌握度与薄弱模块诊断</div>
+      <button class="btn" id="dash-close" type="button">✕ 关闭</button>
+    </div>
+    <div class="modal-body" id="dash-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="./kaoyan2028-data.js"></script>
+<script>
+(() => {
+  const PROBLEMS = window.KAOYAN_PROBLEMS || [];
+  const STAGES = window.KAOYAN_STAGES || [];
+  const MODULES = window.KAOYAN_MODULES || [];
+
+  const KEY_REC = 'kaoyan2028_drill_rec_v1';
+  const KEY_META = 'kaoyan2028_drill_meta_v1';
+  const KEY_THEME = 'kaoyan2028_drill_theme_v1';
+  const DAY = 86400000;
+  const STEPS = [1, 3, 7, 15, 30];
+  const PAGE_SIZE = 20;
+
+  const KATEX_MACROS = {
+    "\\R": "\\mathbb{R}", "\\C": "\\mathbb{C}", "\\Q": "\\mathbb{Q}",
+    "\\Z": "\\mathbb{Z}", "\\N": "\\mathbb{N}", "\\F": "\\mathbb{F}", "\\K": "\\mathbb{K}",
+    "\\dd": "\\,\\mathrm{d}", "\\ee": "\\mathrm{e}", "\\ii": "\\mathrm{i}",
+    "\\eps": "\\varepsilon", "\\vphi": "\\varphi",
+    "\\tr": "\\operatorname{tr}", "\\Tr": "\\operatorname{Tr}",
+    "\\rank": "\\operatorname{rank}", "\\rk": "\\operatorname{r}",
+    "\\diag": "\\operatorname{diag}", "\\Ker": "\\operatorname{Ker}", "\\Img": "\\operatorname{Im}",
+    "\\Hom": "\\operatorname{Hom}", "\\End": "\\operatorname{End}", "\\Aut": "\\operatorname{Aut}",
+    "\\GL": "\\operatorname{GL}", "\\SL": "\\operatorname{SL}", "\\SO": "\\operatorname{SO}", "\\SU": "\\operatorname{SU}",
+    "\\adj": "\\operatorname{adj}", "\\spn": "\\operatorname{span}", "\\sgn": "\\operatorname{sgn}",
+    "\\supp": "\\operatorname{supp}", "\\vol": "\\operatorname{vol}", "\\diam": "\\operatorname{diam}",
+    "\\osc": "\\operatorname{osc}", "\\dist": "\\operatorname{dist}",
+    "\\grad": "\\operatorname{grad}", "\\divg": "\\operatorname{div}", "\\rot": "\\operatorname{rot}", "\\curl": "\\operatorname{curl}",
+    "\\id": "\\operatorname{id}", "\\RePart": "\\operatorname{Re}", "\\ImPart": "\\operatorname{Im}",
+    "\\Spec": "\\operatorname{Spec}", "\\ad": "\\operatorname{ad}",
+    "\\idotsint": "\\int\\cdots\\int", "\\qedhere": ""
+  };
+
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  let rec = store.get(KEY_REC, {});
+  let meta = store.get(KEY_META, { review: {}, notes: {}, times: {} });
+  if (!meta || typeof meta !== 'object') meta = { review: {}, notes: {}, times: {} };
+  if (!meta.review) meta.review = {};
+  if (!meta.notes) meta.notes = {};
+  if (!meta.times) meta.times = {};
+
+  let state = {
+    subj: 'all',
+    stage: 'all',
+    mod: 'all',
+    diff: 0,
+    status: 'all',
+    query: '',
+    page: 1,
+    shuffledIds: null,
+    examIds: null,
+    examTimerSec: 0,
+    examInterval: null,
+    allSolOpen: false
+  };
+
+  let activeCardTimer = { id: null, sec: 0, iv: null };
+  let quiz = { list: [], idx: 0, title: '', showHint: false, showSol: false };
+
+  const today0 = () => new Date().setHours(0, 0, 0, 0);
+  const isM = id => !!(rec[id] && rec[id].m);
+  const isSeen = id => !!(rec[id]);
+  const isDue = id => !!(rec[id] && rec[id].d <= Date.now());
+  const isFlagged = id => !!(meta.review[id]);
+  const getNote = id => meta.notes[id] || '';
+  const saveAll = () => { store.set(KEY_REC, rec); store.set(KEY_META, meta); };
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function rate(id, r) {
+    const o = rec[id] || { b: 0, f: today0() };
+    o.r = r;
+    if (r === 0) { o.b = 0; o.m = 0; o.d = Date.now(); }
+    else if (r === 1) { o.b = Math.min(o.b, 1); o.m = 0; o.d = today0() + DAY; }
+    else { o.b = Math.min(o.b + 1, STEPS.length); o.m = 1; o.d = today0() + STEPS[o.b - 1] * DAY; }
+    rec[id] = o;
+    saveAll();
+    syncStats();
+    const d = Math.round((o.d - today0()) / DAY);
+    return r === 0 ? '忘了 · 今日会再次出现' : d <= 1 ? '模糊 · 明日再复习' : `记得 · ${d} 天后复习`;
+  }
+
+  function toggleMaster(id) {
+    if (isM(id)) { delete rec[id]; saveAll(); syncStats(); return false; }
+    rate(id, 2); return true;
+  }
+
+  function toggleFlag(id) {
+    if (meta.review[id]) delete meta.review[id]; else meta.review[id] = 1;
+    saveAll(); syncStats(); return !!meta.review[id];
+  }
+
+  function renderMathIn(el) {
+    if (!el || typeof katex === 'undefined') return;
+    el.querySelectorAll('.km[data-tex], .km-d[data-tex]').forEach(node => {
+      if (node.dataset.r) return;
+      try {
+        katex.render(node.dataset.tex, node, {
+          displayMode: node.classList.contains('km-d'),
+          macros: KATEX_MACROS,
+          throwOnError: false,
+          strict: false
+        });
+      } catch (e) {
+        node.textContent = node.dataset.tex;
+      }
+      node.dataset.r = '1';
+    });
+  }
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) { renderMathIn(en.target); io.unobserve(en.target); }
+    });
+  }, { rootMargin: '600px 0px' });
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function diffStars(d) { return '★'.repeat(d) + '☆'.repeat(3 - d); }
+
+  function getFiltered() {
+    if (state.examIds) {
+      const map = new Map(PROBLEMS.map(p => [p.id, p]));
+      return state.examIds.map(id => map.get(id)).filter(Boolean);
+    }
+    const q = state.query.trim().toLowerCase();
+    let list = PROBLEMS.filter(p => {
+      if (state.subj !== 'all' && p.subj !== state.subj) return false;
+      if (state.stage !== 'all' && p.stage !== state.stage) return false;
+      if (state.mod !== 'all' && p.mod !== state.mod) return false;
+      if (state.diff > 0 && p.diff !== state.diff) return false;
+      if (state.status === 'unseen' && isSeen(p.id)) return false;
+      if (state.status === 'todo' && isM(p.id)) return false;
+      if (state.status === 'due' && !isDue(p.id)) return false;
+      if (state.status === 'flagged' && !isFlagged(p.id)) return false;
+      if (state.status === 'noted' && !getNote(p.id)) return false;
+      if (state.status === 'mastered' && !isM(p.id)) return false;
+      if (q && !p._search.includes(q)) return false;
+      return true;
+    });
+    if (state.shuffledIds) {
+      const ord = new Map(state.shuffledIds.map((id, i) => [id, i]));
+      list = [...list].sort((a, b) => (ord.get(a.id) ?? 99999) - (ord.get(b.id) ?? 99999));
+    }
+    return list;
+  }
+
+  function syncStats() {
+    const total = PROBLEMS.length;
+    const mastered = PROBLEMS.filter(p => isM(p.id)).length;
+    const maAll = PROBLEMS.filter(p => p.subj === 'ma');
+    const laAll = PROBLEMS.filter(p => p.subj === 'la');
+    const maM = maAll.filter(p => isM(p.id)).length;
+    const laM = laAll.filter(p => isM(p.id)).length;
+    const flagged = PROBLEMS.filter(p => isFlagged(p.id)).length;
+    const due = PROBLEMS.filter(p => isDue(p.id)).length;
+    const pct = total ? Math.round(mastered * 100 / total) : 0;
+
+    $('prog-text').textContent = `${mastered} / ${total} (${pct}%)`;
+    $('prog-fill').style.width = pct + '%';
+    $('prog-ma').textContent = `${maM}/${maAll.length}`;
+    $('prog-la').textContent = `${laM}/${laAll.length}`;
+    $('prog-flag').textContent = flagged;
+    $('prog-due').textContent = due;
+    $('due-badge').textContent = due > 0 ? `(${due})` : '';
+
+    // update sidebar module counts
+    document.querySelectorAll('.nav-mod[data-mod]').forEach(el => {
+      const mid = el.dataset.mod;
+      const items = mid === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.mod === mid);
+      const m = items.filter(p => isM(p.id)).length;
+      const fl = items.filter(p => isFlagged(p.id)).length;
+      const st = el.querySelector('.nav-mod-stat');
+      if (st) st.innerHTML = `${m}/${items.length}` + (fl ? `<span class="nav-mod-flag"> ⚑${fl}</span>` : '');
+    });
+  }
+
+  function buildSidebar() {
+    const nav = $('sb-nav');
+    const kw = $('sb-filter').value.trim().toLowerCase();
+    let html = `<a class="nav-mod ${state.mod === 'all' ? 'active' : ''}" data-mod="all"><span class="nav-mod-left"><span class="mod-dot mix"></span><span class="nav-mod-name">全部题库（共 ${PROBLEMS.length} 题）</span></span><span class="nav-mod-stat"></span></a>`;
+
+    STAGES.forEach(st => {
+      const mods = MODULES.filter(m => m.stage === st.id && (state.subj === 'all' || m.subj === state.subj || m.subj === 'mix'));
+      const visMods = mods.filter(m => !kw || m.name.toLowerCase().includes(kw) || st.name.toLowerCase().includes(kw));
+      if (!visMods.length) return;
+      html += `<div class="nav-stage"><div class="nav-stage-head"><span>${escapeHtml(st.name)}</span><span>▾</span></div><div class="nav-mod-list">`;
+      visMods.forEach(m => {
+        const active = state.mod === m.id ? 'active' : '';
+        html += `<a class="nav-mod ${active}" data-mod="${m.id}"><span class="nav-mod-left"><span class="mod-dot ${m.subj}"></span><span class="nav-mod-name" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</span></span><span class="nav-mod-stat"></span></a>`;
+      });
+      html += `</div></div>`;
+    });
+    nav.innerHTML = html;
+    nav.querySelectorAll('.nav-stage-head').forEach(h => h.onclick = () => h.parentElement.classList.toggle('collapsed'));
+    nav.querySelectorAll('.nav-mod[data-mod]').forEach(a => a.onclick = () => {
+      state.examIds = null; stopExamTimer();
+      state.mod = a.dataset.mod;
+      state.stage = 'all';
+      state.page = 1;
+      syncPills();
+      renderList();
+      closeSidebarMobile();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    syncStats();
+  }
+
+  function cardHTML(p, idxInView) {
+    const m = isM(p.id), fl = isFlagged(p.id), note = getNote(p.id);
+    const r = rec[p.id];
+    const nextTxt = r ? (r.d <= Date.now() ? '已到期' : `${Math.max(1, Math.round((r.d - today0()) / DAY))} 天后复习`) : '尚未评定';
+    const solOpen = state.allSolOpen;
+    const savedTime = meta.times[p.id] ? ` (${formatSec(meta.times[p.id])})` : '';
+    return `
+    <article class="card subj-${p.subj} ${m ? 'is-mastered' : ''} ${fl ? 'is-flagged' : ''}" data-pid="${p.id}">
+      <header class="card-head">
+        <div class="head-left">
+          <span class="badge badge-id">#${p.code}</span>
+          <span class="badge badge-${p.subj}">${p.subj === 'ma' ? '数学分析' : '高等代数'}</span>
+          <span class="badge badge-stage">${escapeHtml(p.modShort)}</span>
+          <span class="diff-stars" title="难度 ${p.diff}/3">${diffStars(p.diff)}</span>
+          ${p.src ? `<span class="badge badge-src">${escapeHtml(p.src)}</span>` : ''}
+        </div>
+        <div class="head-right">
+          <button class="icon-btn timer-btn" data-act="timer" data-pid="${p.id}" type="button" title="单题计时">⏱${savedTime}</button>
+          <button class="icon-btn ${fl ? 'flagged' : ''}" data-act="flag" data-pid="${p.id}" type="button" title="加入/移出复盘本">⚑</button>
+          <button class="icon-btn ${note ? 'has-note' : ''}" data-act="note" data-pid="${p.id}" type="button" title="个人卡点批注">✎</button>
+          <button class="icon-btn ${m ? 'mastered' : ''}" data-act="master" data-pid="${p.id}" type="button" title="标记已掌握">${m ? '✓ 已掌握' : '✓'}</button>
+        </div>
+      </header>
+      ${p.title ? `<div class="q-title">${p.title}</div>` : ''}
+      <div class="q-body">${p.q}</div>
+      <div class="action-strip">
+        ${p.hint ? `<button class="toggle-btn hint-btn" data-act="hint" type="button">💡 思路提示</button>` : ''}
+        <button class="toggle-btn sol-btn ${solOpen ? 'open' : ''}" data-act="sol" type="button">${solOpen ? '▾ 收起完整解答' : '🔑 展开完整解答'}</button>
+      </div>
+      ${p.hint ? `<div class="hint-box" hidden><div class="hint-label">💡 破题思路提示</div><div class="q-body">${p.hint}</div></div>` : ''}
+      <div class="sol-box" ${solOpen ? '' : 'hidden'}>
+        <div class="sol-head">🔑 参考解答</div>
+        <div class="q-body">${p.sol}</div>
+        ${p.insight ? `<div class="insight-box"><div class="insight-label">⭐ 高观点与易错点睛</div><div class="q-body">${p.insight}</div></div>` : ''}
+        <div class="rate-row">
+          <span class="rate-lbl">自评记忆度：</span>
+          <button class="rate-btn r0 ${r && r.r === 0 ? 'sel' : ''}" data-act="rate" data-r="0" data-pid="${p.id}" type="button">😖 忘了</button>
+          <button class="rate-btn r1 ${r && r.r === 1 ? 'sel' : ''}" data-act="rate" data-r="1" data-pid="${p.id}" type="button">🤔 模糊</button>
+          <button class="rate-btn r2 ${r && r.r === 2 ? 'sel' : ''}" data-act="rate" data-r="2" data-pid="${p.id}" type="button">😎 记得</button>
+          <span class="rate-next">${nextTxt}</span>
+        </div>
+      </div>
+      <div class="note-wrap" ${note ? '' : 'hidden'}>
+        <textarea data-note-id="${p.id}" placeholder="写下本题卡壳点、错因或另解思路（自动保存）...">${escapeHtml(note)}</textarea>
+      </div>
+    </article>`;
+  }
+
+  function renderList() {
+    const list = getFiltered();
+    const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (state.page > totalPages) state.page = totalPages;
+    const start = (state.page - 1) * PAGE_SIZE;
+    const slice = state.examIds ? list : list.slice(start, start + PAGE_SIZE);
+
+    if (state.examIds) {
+      $('view-title').textContent = $('exam-title').textContent;
+      $('view-meta').textContent = `本次模拟共 ${list.length} 题 · 默认隐藏解答，交卷后可统一核对`;
+    } else {
+      const modObj = MODULES.find(m => m.id === state.mod);
+      $('view-title').textContent = modObj ? modObj.name : '2028 考研纯净刷题库';
+      const maCnt = list.filter(p => p.subj === 'ma').length;
+      const laCnt = list.filter(p => p.subj === 'la').length;
+      $('view-meta').textContent = `当前筛选命中 ${list.length} 题（数分 ${maCnt} · 高代 ${laCnt}）· 第 ${state.page}/${totalPages} 页`;
+    }
+
+    const container = $('card-list');
+    if (!slice.length) {
+      container.innerHTML = `<div class="card" style="text-align:center;padding:34px;font-family:var(--font-sans);color:var(--ink-muted);">当前筛选条件下暂无题目，点击「重置筛选」查看全部题库。</div>`;
+    } else {
+      container.innerHTML = slice.map((p, i) => cardHTML(p, start + i)).join('');
+      container.querySelectorAll('.card').forEach(c => io.observe(c));
+    }
+
+    // Bind card events
+    container.querySelectorAll('[data-act]').forEach(btn => {
+      btn.onclick = () => handleCardAction(btn);
+    });
+    container.querySelectorAll('textarea[data-note-id]').forEach(ta => {
+      ta.addEventListener('input', () => {
+        const pid = ta.dataset.noteId;
+        const val = ta.value.trim();
+        if (val) meta.notes[pid] = val; else delete meta.notes[pid];
+        saveAll();
+        const nb = ta.closest('.card').querySelector('[data-act="note"]');
+        if (nb) nb.classList.toggle('has-note', !!val);
+      });
+    });
+
+    // Render pager
+    const pager = $('pager');
+    if (state.examIds || totalPages <= 1) {
+      pager.innerHTML = '';
+    } else {
+      let ph = `<button ${state.page <= 1 ? 'disabled' : ''} data-pg="${state.page - 1}">上一页</button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || Math.abs(i - state.page) <= 2) {
+          ph += `<button class="${i === state.page ? 'cur' : ''}" data-pg="${i}">${i}</button>`;
+        } else if (Math.abs(i - state.page) === 3) {
+          ph += `<span style="color:var(--ink-subtle)">…</span>`;
+        }
+      }
+      ph += `<button ${state.page >= totalPages ? 'disabled' : ''} data-pg="${state.page + 1}">下一页</button>`;
+      pager.innerHTML = ph;
+      pager.querySelectorAll('button[data-pg]').forEach(b => b.onclick = () => {
+        state.page = Number(b.dataset.pg);
+        renderList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    document.querySelectorAll('.nav-mod[data-mod]').forEach(a => a.classList.toggle('active', a.dataset.mod === state.mod));
+  }
+
+  function formatSec(s) {
+    const m = Math.floor(s / 60), r = s % 60;
+    return `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+  }
+
+  function handleCardAction(btn) {
+    const act = btn.dataset.act;
+    const card = btn.closest('.card');
+    const pid = btn.dataset.pid || card.dataset.pid;
+    if (act === 'hint') {
+      const box = card.querySelector('.hint-box');
+      const open = box.hidden;
+      box.hidden = !open;
+      btn.classList.toggle('open', open);
+      if (open) renderMathIn(box);
+    } else if (act === 'sol') {
+      const box = card.querySelector('.sol-box');
+      const open = box.hidden;
+      box.hidden = !open;
+      btn.classList.toggle('open', open);
+      btn.textContent = open ? '▾ 收起完整解答' : '🔑 展开完整解答';
+      if (open) renderMathIn(box);
+    } else if (act === 'flag') {
+      const f = toggleFlag(pid);
+      btn.classList.toggle('flagged', f);
+      card.classList.toggle('is-flagged', f);
+      toast(f ? '已加入「⚑ 需复盘」错题本' : '已移出复盘本');
+    } else if (act === 'note') {
+      const nw = card.querySelector('.note-wrap');
+      nw.hidden = !nw.hidden;
+      if (!nw.hidden) nw.querySelector('textarea').focus();
+    } else if (act === 'master') {
+      const m = toggleMaster(pid);
+      btn.classList.toggle('mastered', m);
+      btn.textContent = m ? '✓ 已掌握' : '✓';
+      card.classList.toggle('is-mastered', m);
+      toast(m ? '已标记为掌握' : '已取消掌握标记');
+    } else if (act === 'rate') {
+      const r = Number(btn.dataset.r);
+      const msg = rate(pid, r);
+      card.querySelectorAll('.rate-btn').forEach(b => b.classList.toggle('sel', Number(b.dataset.r) === r));
+      const m = isM(pid);
+      card.classList.toggle('is-mastered', m);
+      const mb = card.querySelector('[data-act="master"]');
+      if (mb) { mb.classList.toggle('mastered', m); mb.textContent = m ? '✓ 已掌握' : '✓'; }
+      const nxt = card.querySelector('.rate-next');
+      if (nxt) nxt.textContent = msg;
+      toast(msg);
+    } else if (act === 'timer') {
+      if (activeCardTimer.id === pid) {
+        clearInterval(activeCardTimer.iv);
+        meta.times[pid] = activeCardTimer.sec;
+        saveAll();
+        btn.classList.remove('running');
+        btn.textContent = `⏱ (${formatSec(activeCardTimer.sec)})`;
+        activeCardTimer = { id: null, sec: 0, iv: null };
+        toast(`本题用时 ${formatSec(meta.times[pid])} 已记录`);
+      } else {
+        if (activeCardTimer.iv) clearInterval(activeCardTimer.iv);
+        document.querySelectorAll('.timer-btn.running').forEach(b => b.classList.remove('running'));
+        activeCardTimer.id = pid;
+        activeCardTimer.sec = 0;
+        btn.classList.add('running');
+        btn.textContent = '⏱ 00:00';
+        activeCardTimer.iv = setInterval(() => {
+          activeCardTimer.sec++;
+          const cur = document.querySelector(`.timer-btn[data-pid="${pid}"]`);
+          if (cur) cur.textContent = `⏱ ${formatSec(activeCardTimer.sec)}`;
+        }, 1000);
+      }
+    }
+  }
+
+  /* ---- Quiz / Spaced Repetition Modal ---- */
+  function openQuiz(list, title) {
+    if (!list.length) { toast('没有符合条件的题目可供抽卡'); return; }
+    quiz = { list, idx: 0, title, showHint: false, showSol: false };
+    $('quiz-title').textContent = title;
+    $('quiz-modal').hidden = false;
+    renderQuizCard();
+  }
+
+  function renderQuizCard() {
+    const p = quiz.list[quiz.idx];
+    $('quiz-counter').textContent = `${quiz.idx + 1} / ${quiz.list.length}`;
+    $('quiz-prev').disabled = quiz.idx <= 0;
+    $('quiz-next').textContent = quiz.idx >= quiz.list.length - 1 ? '完成本组 ✓' : '下一题 →';
+    $('quiz-flag-btn').classList.toggle('flagged', isFlagged(p.id));
+    const r = rec[p.id];
+    document.querySelectorAll('[data-qrate]').forEach(b => b.classList.toggle('sel', r && Number(b.dataset.qrate) === r.r));
+
+    const body = $('quiz-body');
+    body.innerHTML = `
+      <div class="head-left" style="margin-bottom:10px;font-family:var(--font-sans);">
+        <span class="badge badge-id">#${p.code}</span>
+        <span class="badge badge-${p.subj}">${p.subj === 'ma' ? '数学分析' : '高等代数'}</span>
+        <span class="badge badge-stage">${escapeHtml(p.modShort)}</span>
+        <span class="diff-stars">${diffStars(p.diff)}</span>
+        ${p.src ? `<span class="badge badge-src">${escapeHtml(p.src)}</span>` : ''}
+      </div>
+      ${p.title ? `<div class="q-title">${p.title}</div>` : ''}
+      <div class="q-body">${p.q}</div>
+      <div class="action-strip">
+        ${p.hint ? `<button class="toggle-btn hint-btn ${quiz.showHint ? 'open' : ''}" id="q-toggle-hint" type="button">💡 ${quiz.showHint ? '隐藏思路提示' : '查看思路提示 (H)'}</button>` : ''}
+        <button class="toggle-btn ${quiz.showSol ? 'open' : ''}" id="q-toggle-sol" type="button">🔑 ${quiz.showSol ? '隐藏完整解答' : '显示完整解答 (Space)'}</button>
+      </div>
+      ${p.hint && quiz.showHint ? `<div class="hint-box"><div class="hint-label">💡 破题思路提示</div><div class="q-body">${p.hint}</div></div>` : ''}
+      ${quiz.showSol ? `<div class="sol-box"><div class="sol-head">🔑 参考解答</div><div class="q-body">${p.sol}</div>${p.insight ? `<div class="insight-box"><div class="insight-label">⭐ 高观点与易错点睛</div><div class="q-body">${p.insight}</div></div>` : ''}</div>` : ''}
+    `;
+    renderMathIn(body);
+    const hb = $('q-toggle-hint');
+    if (hb) hb.onclick = () => { quiz.showHint = !quiz.showHint; renderQuizCard(); };
+    $('q-toggle-sol').onclick = () => { quiz.showSol = !quiz.showSol; renderQuizCard(); };
+  }
+
+  $('quiz-close').onclick = () => { $('quiz-modal').hidden = true; renderList(); };
+  $('quiz-prev').onclick = () => { if (quiz.idx > 0) { quiz.idx--; quiz.showHint = false; quiz.showSol = false; renderQuizCard(); } };
+  $('quiz-next').onclick = () => {
+    if (quiz.idx < quiz.list.length - 1) { quiz.idx++; quiz.showHint = false; quiz.showSol = false; renderQuizCard(); }
+    else { $('quiz-modal').hidden = true; renderList(); toast('本组抽卡已完成！'); }
+  };
+  $('quiz-flag-btn').onclick = () => {
+    const p = quiz.list[quiz.idx];
+    const f = toggleFlag(p.id);
+    $('quiz-flag-btn').classList.toggle('flagged', f);
+    toast(f ? '已加入复盘本' : '已移出复盘本');
+  };
+  document.querySelectorAll('[data-qrate]').forEach(b => b.onclick = () => {
+    const p = quiz.list[quiz.idx];
+    const msg = rate(p.id, Number(b.dataset.qrate));
+    toast(msg);
+    if (quiz.idx < quiz.list.length - 1) { quiz.idx++; quiz.showHint = false; quiz.showSol = false; renderQuizCard(); }
+    else { $('quiz-modal').hidden = true; renderList(); }
+  });
+
+  /* ---- Exam Simulator ---- */
+  function pickSmart(pool, n) {
+    const scored = pool.map(p => ({ p, w: (isM(p.id) ? 0.2 : 1.0) + (isFlagged(p.id) ? 0.8 : 0) + (isDue(p.id) ? 0.6 : 0) + Math.random() }));
+    scored.sort((a, b) => b.w - a.w);
+    return scored.slice(0, n).map(x => x.p.id);
+  }
+  function stopExamTimer() {
+    if (state.examInterval) { clearInterval(state.examInterval); state.examInterval = null; }
+    $('exam-banner').hidden = true;
+  }
+  function startExam(preset) {
+    const ma = PROBLEMS.filter(p => p.subj === 'ma');
+    const la = PROBLEMS.filter(p => p.subj === 'la');
+    let ids = [], mins = 90, title = '';
+    if (preset === 'mini45') {
+      ids = [...pickSmart(ma, 2), ...pickSmart(la, 2)]; mins = 45; title = '⚡ 45 分钟双科小测（2 数分 + 2 高代）';
+    } else if (preset === 'half90') {
+      ids = [...pickSmart(ma, 3), ...pickSmart(la, 3)]; mins = 90; title = '🔥 90 分钟双科半卷（3 数分 + 3 高代）';
+    } else if (preset === 'ma180') {
+      ids = [...pickSmart(ma.filter(p => p.diff === 1), 1), ...pickSmart(ma.filter(p => p.diff === 2), 3), ...pickSmart(ma.filter(p => p.diff === 3), 2)];
+      mins = 180; title = '📘 180 分钟数学分析全真模拟（6 题）';
+    } else if (preset === 'la180') {
+      ids = [...pickSmart(la.filter(p => p.diff === 1), 1), ...pickSmart(la.filter(p => p.diff === 2), 3), ...pickSmart(la.filter(p => p.diff === 3), 2)];
+      mins = 180; title = '📙 180 分钟高等代数全真模拟（6 题）';
+    } else if (preset === 'flagged60') {
+      const pool = PROBLEMS.filter(p => isFlagged(p.id) || (rec[p.id] && rec[p.id].r < 2));
+      if (!pool.length) { toast('目前没有复盘或错题记录，请先刷题标记 ⚑'); return; }
+      ids = pickSmart(pool, Math.min(6, pool.length)); mins = 60; title = `⚑ 60 分钟错题复盘专测（${ids.length} 题）`;
+    } else if (preset === 'boss120') {
+      ids = [...pickSmart(ma.filter(p => p.diff === 3), 2), ...pickSmart(la.filter(p => p.diff === 3), 2)];
+      mins = 120; title = '👑 120 分钟高观点压轴挑战（4 题）';
+    }
+    $('exam-modal').hidden = true;
+    state.examIds = ids;
+    state.allSolOpen = false;
+    state.examTimerSec = mins * 60;
+    $('exam-title').textContent = title;
+    $('exam-banner').hidden = false;
+    $('exam-timer').textContent = formatSec(state.examTimerSec);
+    if (state.examInterval) clearInterval(state.examInterval);
+    state.examInterval = setInterval(() => {
+      state.examTimerSec = Math.max(0, state.examTimerSec - 1);
+      $('exam-timer').textContent = formatSec(state.examTimerSec);
+      if (state.examTimerSec === 0) { clearInterval(state.examInterval); toast('⏰ 模拟时间到！请点击「交卷核对」'); }
+    }, 1000);
+    renderList();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('btn-exam-mode').onclick = () => { $('exam-modal').hidden = false; };
+  $('exam-close').onclick = () => { $('exam-modal').hidden = true; };
+  document.querySelectorAll('.exam-preset').forEach(b => b.onclick = () => startExam(b.dataset.preset));
+  $('btn-exam-finish').onclick = () => {
+    if (state.examInterval) { clearInterval(state.examInterval); state.examInterval = null; }
+    state.allSolOpen = true;
+    renderList();
+    toast('已展开全部参考解答，请逐题自评并将卡壳题标记 ⚑ 复盘');
+  };
+  $('btn-exam-exit').onclick = () => {
+    state.examIds = null; state.allSolOpen = false; stopExamTimer(); renderList();
+  };
+
+  /* ---- Dashboard ---- */
+  function openDashboard() {
+    const total = PROBLEMS.length;
+    const seen = PROBLEMS.filter(p => isSeen(p.id)).length;
+    const mastered = PROBLEMS.filter(p => isM(p.id)).length;
+    const flagged = PROBLEMS.filter(p => isFlagged(p.id)).length;
+    const due = PROBLEMS.filter(p => isDue(p.id)).length;
+
+    const modStats = MODULES.map(m => {
+      const items = PROBLEMS.filter(p => p.mod === m.id);
+      const ok = items.filter(p => isM(p.id)).length;
+      const fl = items.filter(p => isFlagged(p.id)).length;
+      const pct = items.length ? Math.round(ok * 100 / items.length) : 0;
+      return { ...m, total: items.length, ok, fl, pct };
+    }).filter(m => m.total > 0);
+
+    const weakest = [...modStats].sort((a, b) => a.pct - b.pct || b.fl - a.fl).slice(0, 3);
+
+    let html = `
+      <div class="stat-grid">
+        <div class="stat-tile"><div class="stat-num">${total}</div><div class="stat-lbl">题库总题量</div></div>
+        <div class="stat-tile"><div class="stat-num" style="color:var(--accent)">${seen}</div><div class="stat-lbl">已刷题数</div></div>
+        <div class="stat-tile"><div class="stat-num" style="color:var(--ok)">${mastered}</div><div class="stat-lbl">已掌握题数</div></div>
+        <div class="stat-tile"><div class="stat-num" style="color:var(--ex)">${flagged}</div><div class="stat-lbl">⚑ 待复盘错题</div></div>
+        <div class="stat-tile"><div class="stat-num" style="color:var(--warn)">${due}</div><div class="stat-lbl">今日到期复习</div></div>
+      </div>
+      <div style="margin-bottom:16px;padding:12px 14px;border-radius:9px;background:var(--ex-soft);border:1px solid color-mix(in srgb, var(--ex) 30%, transparent);font-family:var(--font-sans);">
+        <div style="font-weight:700;font-size:13px;color:var(--ex);margin-bottom:6px;">🎯 优先攻坚（当前掌握率最低的 3 个模块）</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${weakest.map(w => `<button class="btn" data-jump-mod="${w.id}" type="button">${escapeHtml(w.name)} (${w.ok}/${w.total})</button>`).join('')}
+        </div>
+      </div>
+      <h4 style="margin:0 0 8px;font-family:var(--font-sans);font-size:13.5px;">各专题模块掌握进度</h4>
+      ${modStats.map(m => `
+        <div class="mod-bar-row">
+          <div class="mod-bar-name" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</div>
+          <div class="mod-bar-track"><div class="mod-bar-fill ${m.subj === 'la' ? 'la' : 'ma'}" style="width:${m.pct}%"></div></div>
+          <div class="mod-bar-pct">${m.ok}/${m.total} (${m.pct}%)</div>
+        </div>`).join('')}
+    `;
+    $('dash-body').innerHTML = html;
+    $('dash-body').querySelectorAll('[data-jump-mod]').forEach(b => b.onclick = () => {
+      $('dash-modal').hidden = true;
+      state.examIds = null; stopExamTimer();
+      state.mod = b.dataset.jumpMod; state.stage = 'all'; state.status = 'todo'; state.page = 1;
+      syncPills(); renderList();
+    });
+    $('dash-modal').hidden = false;
+  }
+  $('btn-dashboard').onclick = openDashboard;
+  $('dash-close').onclick = () => { $('dash-modal').hidden = true; };
+
+  /* ---- Topbar Controls ---- */
+  $('btn-review-today').onclick = () => {
+    const dueList = PROBLEMS.filter(p => isDue(p.id));
+    const unseen = PROBLEMS.filter(p => !isSeen(p.id));
+    const extra = pickSmart(unseen, Math.min(10, unseen.length)).map(id => PROBLEMS.find(p => p.id === id));
+    const queue = [...dueList, ...extra.filter(p => !dueList.includes(p))];
+    openQuiz(queue, `🎯 今日间隔重复复习（到期 ${dueList.length} + 新题 ${extra.length}）`);
+  };
+
+  $('btn-random-quiz').onclick = () => {
+    const pool = getFiltered();
+    const picked = [...pool].sort(() => Math.random() - .5).slice(0, Math.min(15, pool.length));
+    openQuiz(picked, `🎲 随机抽卡刷题（当前筛选池抽 ${picked.length} 题）`);
+  };
+
+  $('btn-print').onclick = () => { window.print(); };
+
+  $('btn-toggle-all-sol').onclick = () => {
+    state.allSolOpen = !state.allSolOpen;
+    $('btn-toggle-all-sol').textContent = state.allSolOpen ? '折叠本页解答' : '展开本页解答';
+    renderList();
+  };
+
+  $('btn-shuffle-view').onclick = () => {
+    state.shuffledIds = [...PROBLEMS].map(p => p.id).sort(() => Math.random() - .5);
+    state.page = 1;
+    renderList();
+    toast('已随机打乱题目顺序');
+  };
+
+  $('btn-reset-filters').onclick = () => {
+    state.subj = 'all'; state.stage = 'all'; state.mod = 'all'; state.diff = 0; state.status = 'all';
+    state.query = ''; state.shuffledIds = null; state.examIds = null; state.page = 1;
+    stopExamTimer();
+    $('q-search').value = '';
+    $('sb-filter').value = '';
+    syncPills(); buildSidebar(); renderList();
+  };
+
+  function syncPills() {
+    document.querySelectorAll('#sb-subj-tabs .subj-tab').forEach(b => b.classList.toggle('active', b.dataset.subj === state.subj));
+    document.querySelectorAll('#stage-pills .pill').forEach(b => b.classList.toggle('active', b.dataset.stage === state.stage));
+    document.querySelectorAll('#diff-pills .pill').forEach(b => b.classList.toggle('active', Number(b.dataset.diff) === state.diff));
+    document.querySelectorAll('#status-pills .pill').forEach(b => b.classList.toggle('active', b.dataset.status === state.status));
+  }
+
+  document.querySelectorAll('#sb-subj-tabs .subj-tab').forEach(b => b.onclick = () => {
+    state.subj = b.dataset.subj; state.mod = 'all'; state.page = 1; syncPills(); buildSidebar(); renderList();
+  });
+  document.querySelectorAll('#stage-pills .pill').forEach(b => b.onclick = () => {
+    state.stage = b.dataset.stage; state.mod = 'all'; state.page = 1; syncPills(); renderList();
+  });
+  document.querySelectorAll('#diff-pills .pill').forEach(b => b.onclick = () => {
+    state.diff = Number(b.dataset.diff); state.page = 1; syncPills(); renderList();
+  });
+  document.querySelectorAll('#status-pills .pill').forEach(b => b.onclick = () => {
+    state.status = b.dataset.status; state.page = 1; syncPills(); renderList();
+  });
+  let searchDeb = null;
+  $('q-search').addEventListener('input', e => {
+    clearTimeout(searchDeb);
+    searchDeb = setTimeout(() => { state.query = e.target.value; state.page = 1; renderList(); }, 180);
+  });
+  $('sb-filter').addEventListener('input', () => buildSidebar());
+
+  /* ---- Export / Import JSON ---- */
+  $('btn-export').onclick = () => {
+    const payload = { version: 1, exportedAt: new Date().toISOString(), rec, meta };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `kaoyan2028-drill-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    toast('刷题进度与批注已导出为 JSON');
+  };
+  $('btn-import').onclick = () => $('import-file').click();
+  $('import-file').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (data.rec) rec = data.rec;
+        if (data.meta) meta = data.meta;
+        saveAll(); syncStats(); renderList();
+        toast('学习进度与复盘批注已恢复！');
+      } catch { toast('JSON 文件格式错误'); }
+    };
+    reader.readAsText(f);
+  };
+
+  /* ---- Theme & Mobile Drawer ---- */
+  const applyTheme = t => {
+    document.documentElement.dataset.theme = t;
+    $('btn-theme').textContent = t === 'dark' ? '☀️' : '🌙';
+    store.set(KEY_THEME, t);
+  };
+  applyTheme(store.get(KEY_THEME, 'light'));
+  $('btn-theme').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+  function closeSidebarMobile() { $('sidebar').classList.remove('open'); $('sb-backdrop').classList.remove('open'); }
+  $('menu-btn').onclick = () => { $('sidebar').classList.toggle('open'); $('sb-backdrop').classList.toggle('open'); };
+  $('sb-backdrop').onclick = closeSidebarMobile;
+
+  /* ---- Keyboard shortcuts in Quiz Modal ---- */
+  document.addEventListener('keydown', e => {
+    if ($('quiz-modal').hidden) return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.code === 'Space') { e.preventDefault(); quiz.showSol = !quiz.showSol; renderQuizCard(); }
+    else if (e.key === 'h' || e.key === 'H') { quiz.showHint = !quiz.showHint; renderQuizCard(); }
+    else if (e.key === '1') document.querySelector('[data-qrate="0"]').click();
+    else if (e.key === '2') document.querySelector('[data-qrate="1"]').click();
+    else if (e.key === '3') document.querySelector('[data-qrate="2"]').click();
+    else if (e.key === 'ArrowRight') $('quiz-next').click();
+    else if (e.key === 'ArrowLeft') $('quiz-prev').click();
+    else if (e.key === 'Escape') $('quiz-close').click();
+  });
+
+  // Pre-build search index
+  PROBLEMS.forEach(p => {
+    p._search = `${p.code} ${p.title || ''} ${p.modName || ''} ${p.src || ''} ${p.q} ${p.hint || ''} ${p.insight || ''}`.toLowerCase();
+  });
+
+  $('sb-sub').textContent = `数学分析 ${PROBLEMS.filter(p=>p.subj==='ma').length} 题 · 高等代数 ${PROBLEMS.filter(p=>p.subj==='la').length} 题 · 零赘文全题详解`;
+  buildSidebar();
+  renderList();
+})();
+</script>
+</body>
+</html>
