@@ -879,14 +879,19 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     (COURSES[ck].cards || []).forEach(c => CARD_MAP.set(c.id, c));
   });
 
-  // Persistent State (Strictly decoupled mastered & flagged!)
+  // Persistent State (Strictly decoupled mastered & flagged + per-course view/scroll positions!)
+  if ('scrollRestoration' in history) {
+    try { history.scrollRestoration = 'manual'; } catch (_) {}
+  }
+
   let state = {
     mastered: {},
     flagged: {},
     notes: {},
     theme: 'light',
     course: COURSE_ORDER[0] || 'ra',
-    showMethod: true
+    showMethod: true,
+    viewByCourse: {}
   };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -897,11 +902,186 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
       if (saved.theme === 'dark' || saved.theme === 'light') state.theme = saved.theme;
       if (saved.course && COURSES[saved.course]) state.course = saved.course;
       if (typeof saved.showMethod === 'boolean') state.showMethod = saved.showMethod;
+      if (saved.viewByCourse && typeof saved.viewByCourse === 'object') state.viewByCourse = saved.viewByCourse;
     }
   } catch (_) {}
 
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  let isRestoring = false;
+  let restoreToken = 0;
+  let saveViewTimer = null;
+
+  function getSavedView(courseKey) {
+    return (state.viewByCourse && state.viewByCourse[courseKey]) || null;
+  }
+
+  function findTopAnchor() {
+    const topbarH = (document.querySelector('.topbar')?.offsetHeight || 110);
+    const root = $('cards-root');
+    if (!root) return { anchorId: '', anchorOffset: 0 };
+    const nodes = root.querySelectorAll('.card[id]');
+    if (!nodes.length) return { anchorId: '', anchorOffset: 0 };
+    let chosen = null;
+    for (let i = 0; i < nodes.length; i++) {
+      const r = nodes[i].getBoundingClientRect();
+      if (r.bottom > topbarH + 4) {
+        chosen = nodes[i];
+        break;
+      }
+    }
+    if (!chosen) chosen = nodes[nodes.length - 1];
+    return {
+      anchorId: chosen.id,
+      anchorOffset: Math.round(chosen.getBoundingClientRect().top - topbarH)
+    };
+  }
+
+  function collectOpenTrees() {
+    if (ui.sbFilter.trim()) return undefined;
+    const nav = $('sb-nav');
+    if (!nav) return undefined;
+    const keys = [];
+    nav.querySelectorAll('[data-tree-key].open').forEach(el => keys.push(el.dataset.treeKey));
+    return keys;
+  }
+
+  function captureCourseView(courseKey) {
+    if (!courseKey || isRestoring) return;
+    const prev = getSavedView(courseKey) || {};
+    const nav = $('sb-nav');
+    const activeNav = nav ? nav.querySelector('.nav-card.active-card') : null;
+    const openTrees = collectOpenTrees();
+    const next = Object.assign({}, prev, {
+      cat: ui.cat,
+      kind: ui.kind,
+      status: ui.status,
+      search: ui.search,
+      sbFilter: ui.sbFilter,
+      tocDepth: ui.tocDepth,
+      sbScrollTop: nav ? Math.round(nav.scrollTop) : (prev.sbScrollTop || 0),
+      activeCardId: activeNav ? activeNav.dataset.jump : (prev.activeCardId || '')
+    });
+    if (openTrees !== undefined) next.openTrees = openTrees;
+    if (!ui.exam && !ui.shuffledIds) {
+      const sy = Math.round(window.scrollY || document.documentElement.scrollTop || 0);
+      next.scrollY = sy;
+      if (sy <= 20) {
+        next.anchorId = '';
+        next.anchorOffset = 0;
+      } else {
+        const anc = findTopAnchor();
+        next.anchorId = anc.anchorId;
+        next.anchorOffset = anc.anchorOffset;
+      }
+    }
+    state.viewByCourse[courseKey] = next;
+  }
+
+  function scheduleSaveView() {
+    if (isRestoring) return;
+    clearTimeout(saveViewTimer);
+    saveViewTimer = setTimeout(() => {
+      captureCourseView(ui.course);
+      saveState();
+    }, 160);
+  }
+
+  function flushSaveView() {
+    clearTimeout(saveViewTimer);
+    captureCourseView(ui.course);
+    saveState();
+  }
+
+  function loadCourseViewIntoUi(courseKey) {
+    const v = getSavedView(courseKey);
+    ui.cat = (v && v.cat) ? v.cat : 'all';
+    ui.kind = (v && v.kind) ? v.kind : 'all';
+    ui.status = (v && v.status) ? v.status : 'all';
+    ui.search = (v && typeof v.search === 'string') ? v.search : '';
+    ui.sbFilter = (v && typeof v.sbFilter === 'string') ? v.sbFilter : '';
+    ui.tocDepth = (v && typeof v.tocDepth === 'number') ? v.tocDepth : 2;
+    ui.shuffledIds = null;
+    $('q-search').value = ui.search;
+    $('sb-filter').value = ui.sbFilter;
+    document.querySelectorAll('.depth-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.depth) === ui.tocDepth));
+  }
+
+  function renderMathNear(el) {
+    if (!el) return;
+    const allCards = [...document.querySelectorAll('#cards-root .card')];
+    const targetCard = el.classList.contains('card') ? el : el.querySelector('.card');
+    if (targetCard) {
+      const idx = allCards.indexOf(targetCard);
+      if (idx !== -1) {
+        for (let i = Math.max(0, idx - 4); i <= Math.min(allCards.length - 1, idx + 4); i++) {
+          renderMathIn(allCards[i]);
+        }
+        return;
+      }
+    }
+    renderMathIn(el);
+  }
+
+  function applyScrollFromView(v) {
+    const nav = $('sb-nav');
+    if (nav) nav.scrollTop = (v && typeof v.sbScrollTop === 'number') ? v.sbScrollTop : 0;
+    if (v && v.activeCardId && nav) {
+      nav.querySelectorAll('.nav-card.active-card').forEach(a => a.classList.remove('active-card'));
+      const navA = nav.querySelector(`.nav-card[data-jump="${CSS.escape(v.activeCardId)}"]`);
+      if (navA) navA.classList.add('active-card');
+    }
+    if (!v || (!v.scrollY && !v.anchorId)) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const topbarH = (document.querySelector('.topbar')?.offsetHeight || 110);
+    const el = v.anchorId ? $(v.anchorId) : null;
+    if (el) {
+      renderMathNear(el);
+      const targetY = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - topbarH - (v.anchorOffset || 0)));
+      window.scrollTo(0, targetY);
+    } else {
+      window.scrollTo(0, Math.max(0, v.scrollY || 0));
+    }
+  }
+
+  function restoreCourseScroll(courseKey) {
+    const v = getSavedView(courseKey);
+    const tok = ++restoreToken;
+    isRestoring = true;
+    applyScrollFromView(v);
+    requestAnimationFrame(() => {
+      if (tok !== restoreToken) return;
+      applyScrollFromView(v);
+      requestAnimationFrame(() => {
+        if (tok !== restoreToken) return;
+        applyScrollFromView(v);
+        isRestoring = false;
+      });
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (tok !== restoreToken) return;
+        isRestoring = true;
+        applyScrollFromView(v);
+        isRestoring = false;
+      });
+    }
+  }
+
+  function switchCourse(nextCourse) {
+    if (!nextCourse || !COURSES[nextCourse] || nextCourse === ui.course) return;
+    flushSaveView();
+    if (ui.exam) exitExam();
+    ui.course = nextCourse;
+    state.course = nextCourse;
+    loadCourseViewIntoUi(nextCourse);
+    saveState();
+    renderAll();
+    restoreCourseScroll(nextCourse);
   }
 
   let ui = {
@@ -1097,6 +1277,10 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
       chEntry.secMap.get(c.secId).push(c);
     });
 
+    const savedView = getSavedView(ui.course);
+    const savedOpenSet = (!q && savedView && Array.isArray(savedView.openTrees)) ? new Set(savedView.openTrees) : null;
+    const isTreeOpen = (key, defaultOpen) => q ? true : (savedOpenSet ? savedOpenSet.has(key) : defaultOpen);
+
     const parts = [];
     C.chapters.forEach(ch => {
       const chEntry = chMap.get(ch.id);
@@ -1141,9 +1325,10 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
           }).join('');
 
           if (sid !== '__direct__' && subTitleMap.has(sid)) {
-            const subOpen = (q || ui.tocDepth >= 3) ? ' open' : '';
+            const subKey = 'sub:' + sid;
+            const subOpen = isTreeOpen(subKey, ui.tocDepth >= 3) ? ' open' : '';
             childHtmls.push(
-              `<div class="nav-sub-group${subOpen}">` +
+              `<div class="nav-sub-group${subOpen}" data-tree-key="${esc(subKey)}">` +
               `<div class="nav-sub-row"><button class="tree-btn" type="button">▾</button>` +
               `<a class="nav-sub" data-jump-sec="${esc(sec.id)}">${esc(subTitleMap.get(sid))}</a></div>` +
               `<div class="nav-cards">${cardLinks}</div></div>`
@@ -1154,10 +1339,11 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
         }
 
         if (matchedCardCount === 0) return;
-        const secOpen = (q || ui.tocDepth >= 2) ? ' open' : '';
+        const secKey = 'sec:' + sec.id;
+        const secOpen = isTreeOpen(secKey, ui.tocDepth >= 2) ? ' open' : '';
         const secLabel = sec.num ? `<span class="sec-n">${esc(sec.num)}</span><span class="nav-sec-lbl">${esc(sec.title)}</span>` : `<span class="nav-sec-lbl">${esc(sec.title)}</span>`;
         secHtmls.push(
-          `<div class="nav-sec-group${secOpen}">` +
+          `<div class="nav-sec-group${secOpen}" data-tree-key="${esc(secKey)}">` +
           `<div class="nav-sec-row"><button class="tree-btn" type="button">▾</button>` +
           `<a class="nav-sec" data-jump-sec="${esc(sec.id)}">${secLabel}<span class="nav-count" style="margin-left:auto;">${scards.length}</span></a></div>` +
           `<div class="nav-sec-children">${childHtmls.join('')}</div></div>`
@@ -1165,10 +1351,11 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
       });
 
       if (secHtmls.length === 0) return;
-      const chOpen = (q || ui.tocDepth >= 1) ? ' open' : '';
+      const chKey = 'ch:' + ch.id;
+      const chOpen = isTreeOpen(chKey, ui.tocDepth >= 1) ? ' open' : '';
       const chM = chEntry.cards.filter(c => isM(c.id)).length;
       parts.push(
-        `<div class="nav-group${chOpen}">` +
+        `<div class="nav-group${chOpen}" data-tree-key="${esc(chKey)}">` +
         `<div class="nav-ch-row"><button class="tree-btn" type="button">▾</button>` +
         `<a class="nav-ch" data-jump-ch="${esc(ch.id)}"><span class="nav-ch-label">${esc(ch.num)} · ${esc(ch.title)}</span>` +
         `<span class="nav-count">${chM}/${chEntry.cards.length}</span></a></div>` +
@@ -1380,8 +1567,12 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
   function jumpToCard(cid) {
     const c = CARD_MAP.get(cid);
     if (!c) return;
+    restoreToken++;
     let needRerender = false;
-    if (c.course !== ui.course) { ui.course = c.course; state.course = c.course; saveState(); needRerender = true; }
+    if (c.course !== ui.course) {
+      flushSaveView();
+      ui.course = c.course; state.course = c.course; saveState(); needRerender = true;
+    }
     if (ui.exam) { exitExam(); needRerender = true; }
     if (ui.cat !== 'all' && ui.cat !== c.cat) { ui.cat = 'all'; needRerender = true; }
     if (ui.kind !== 'all' || ui.status !== 'all' || ui.search || ui.shuffledIds) {
@@ -1390,10 +1581,12 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     if (needRerender) renderAll();
     const el = $('card-' + cid);
     if (el) {
+      renderMathNear(el);
       scrollToElement(el);
       document.querySelectorAll('.nav-card.active-card').forEach(a => a.classList.remove('active-card'));
       const navA = document.querySelector(`.nav-card[data-jump="${CSS.escape(cid)}"]`);
       if (navA) navA.classList.add('active-card');
+      setTimeout(flushSaveView, 450);
     }
     closeMobileSidebar();
   }
@@ -1787,49 +1980,54 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
   $('course-tabs').addEventListener('click', e => {
     const btn = e.target.closest('.course-tab');
     if (!btn || !COURSES[btn.dataset.c]) return;
-    if (ui.exam) exitExam();
-    ui.course = btn.dataset.c;
-    state.course = ui.course;
-    ui.cat = 'all'; ui.kind = 'all'; ui.status = 'all'; ui.search = ''; ui.shuffledIds = null;
-    $('q-search').value = '';
-    saveState();
-    renderAll();
-    window.scrollTo({ top: 0 });
+    switchCourse(btn.dataset.c);
   });
 
   $('cat-tabs').addEventListener('click', e => {
     const btn = e.target.closest('.cat-tab');
     if (!btn) return;
+    restoreToken++;
+    const sbTop = $('sb-nav').scrollTop;
     ui.cat = btn.dataset.cat;
     ui.shuffledIds = null;
     renderAll();
+    $('sb-nav').scrollTop = sbTop;
     window.scrollTo({ top: 0 });
+    flushSaveView();
   });
 
   $('kind-pills').addEventListener('click', e => {
     const btn = e.target.closest('.pill');
     if (!btn) return;
+    restoreToken++;
+    const sbTop = $('sb-nav').scrollTop;
     ui.kind = btn.dataset.kind;
     renderAll();
+    $('sb-nav').scrollTop = sbTop;
+    flushSaveView();
   });
 
   $('status-pills').addEventListener('click', e => {
     const btn = e.target.closest('.pill');
     if (!btn) return;
+    restoreToken++;
+    const sbTop = $('sb-nav').scrollTop;
     ui.status = btn.dataset.status;
     renderAll();
+    $('sb-nav').scrollTop = sbTop;
+    flushSaveView();
   });
 
   let searchDebounce = null;
   $('q-search').addEventListener('input', e => {
     clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(() => { ui.search = e.target.value; renderMain(); }, 160);
+    searchDebounce = setTimeout(() => { ui.search = e.target.value; renderMain(); scheduleSaveView(); }, 160);
   });
 
   let sbDebounce = null;
   $('sb-filter').addEventListener('input', e => {
     clearTimeout(sbDebounce);
-    sbDebounce = setTimeout(() => { ui.sbFilter = e.target.value; renderSidebar(); }, 140);
+    sbDebounce = setTimeout(() => { ui.sbFilter = e.target.value; renderSidebar(); scheduleSaveView(); }, 140);
   });
 
   $('sb-depth-bar').addEventListener('click', e => {
@@ -1837,14 +2035,21 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     if (!btn) return;
     ui.tocDepth = Number(btn.dataset.depth);
     document.querySelectorAll('.depth-btn').forEach(b => b.classList.toggle('active', b === btn));
+    if (state.viewByCourse[ui.course]) delete state.viewByCourse[ui.course].openTrees;
+    const sbTop = $('sb-nav').scrollTop;
     renderSidebar();
+    $('sb-nav').scrollTop = sbTop;
+    flushSaveView();
   });
 
   $('sb-nav').addEventListener('click', e => {
     const tbtn = e.target.closest('.tree-btn');
     if (tbtn) {
       const grp = tbtn.closest('.nav-group, .nav-sec-group, .nav-sub-group');
-      if (grp) grp.classList.toggle('open');
+      if (grp) {
+        grp.classList.toggle('open');
+        flushSaveView();
+      }
       return;
     }
     const cardA = e.target.closest('.nav-card[data-jump]');
@@ -1852,20 +2057,22 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     const secA = e.target.closest('[data-jump-sec]');
     if (secA) {
       e.preventDefault();
+      restoreToken++;
       if (ui.shuffledIds || ui.exam) { ui.shuffledIds = null; if (ui.exam) exitExam(); renderMain(); }
       const target = $('sec-anchor-' + secA.dataset.jumpSec);
-      if (target) scrollToElement(target);
-      else { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); scrollToElement($('sec-anchor-' + secA.dataset.jumpSec)); }
+      if (target) { scrollToElement(target); setTimeout(flushSaveView, 450); }
+      else { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); scrollToElement($('sec-anchor-' + secA.dataset.jumpSec)); setTimeout(flushSaveView, 450); }
       closeMobileSidebar();
       return;
     }
     const chA = e.target.closest('[data-jump-ch]');
     if (chA) {
       e.preventDefault();
+      restoreToken++;
       if (ui.shuffledIds || ui.exam) { ui.shuffledIds = null; if (ui.exam) exitExam(); renderMain(); }
       const target = $('ch-anchor-' + chA.dataset.jumpCh);
-      if (target) scrollToElement(target);
-      else { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); scrollToElement($('ch-anchor-' + chA.dataset.jumpCh)); }
+      if (target) { scrollToElement(target); setTimeout(flushSaveView, 450); }
+      else { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); scrollToElement($('ch-anchor-' + chA.dataset.jumpCh)); setTimeout(flushSaveView, 450); }
       closeMobileSidebar();
     }
   });
@@ -1878,9 +2085,12 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
 
     // Banner buttons
     if (e.target.closest('#btn-reset-filters') || e.target.closest('#empty-reset-btn')) {
+      restoreToken++;
       ui.cat = 'all'; ui.kind = 'all'; ui.status = 'all'; ui.search = ''; ui.shuffledIds = null;
       $('q-search').value = '';
       renderAll();
+      window.scrollTo(0, 0);
+      flushSaveView();
       return;
     }
     if (e.target.closest('#btn-shuffle-view')) {
@@ -2024,13 +2234,15 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     if (!r) return;
     $('dash-modal').hidden = true;
     if (r.dataset.dashCourse) {
-      ui.course = r.dataset.dashCourse; state.course = ui.course; saveState();
-      ui.cat = 'all'; ui.kind = 'all'; ui.status = 'all'; renderAll();
+      switchCourse(r.dataset.dashCourse);
     } else if (r.dataset.dashCat) {
-      ui.cat = r.dataset.dashCat; renderAll();
+      restoreToken++;
+      ui.cat = r.dataset.dashCat; renderAll(); window.scrollTo(0, 0); flushSaveView();
     } else if (r.dataset.dashCh) {
+      restoreToken++;
       ui.cat = 'all'; ui.kind = 'all'; ui.status = 'all'; ui.shuffledIds = null; renderAll();
       scrollToElement($('ch-anchor-' + r.dataset.dashCh));
+      setTimeout(flushSaveView, 450);
     }
   });
 
@@ -2061,8 +2273,22 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     }
   });
 
+  // Cancel pending restoration alignment if user starts manually scrolling
+  ['wheel', 'touchstart'].forEach(ev => {
+    window.addEventListener(ev, () => { if (!isRestoring) restoreToken++; }, { passive: true });
+  });
+  window.addEventListener('scroll', scheduleSaveView, { passive: true });
+  $('sb-nav').addEventListener('scroll', scheduleSaveView, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushSaveView();
+  });
+  window.addEventListener('pagehide', flushSaveView);
+  window.addEventListener('beforeunload', flushSaveView);
+
   applyTheme();
+  loadCourseViewIntoUi(ui.course);
   renderAll();
+  restoreCourseScroll(ui.course);
 })();
 </script>
 </body>
