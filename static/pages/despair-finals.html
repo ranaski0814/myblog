@@ -435,6 +435,16 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
   box-shadow: inset 3px 0 0 var(--ok), 0 0 0 1.4px color-mix(in srgb, var(--rev) 65%, transparent), var(--shadow);
 }
 
+.card.jump-flash,
+.ch-header.jump-flash,
+.sec-header.jump-flash {
+  animation: jumpFlash .85s ease-out;
+}
+@keyframes jumpFlash {
+  0% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent); }
+  100% { box-shadow: var(--shadow); }
+}
+
 .card-head {
   display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px;
   margin-bottom: 9px; font-family: var(--font-sans);
@@ -1184,9 +1194,9 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
 
   function renderMathNear(el) {
     if (!el) return;
-    const allCards = [...document.querySelectorAll('#cards-root .card')];
+    const allCards = cachedCardEls;
     const targetCard = el.classList.contains('card') ? el : el.querySelector('.card');
-    if (targetCard) {
+    if (targetCard && allCards.length) {
       const idx = allCards.indexOf(targetCard);
       if (idx !== -1) {
         for (let i = Math.max(0, idx - 4); i <= Math.min(allCards.length - 1, idx + 4); i++) {
@@ -1814,13 +1824,51 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     syncScrollSpy(false, true);
   }
 
-  /* ================= Smooth Pixel-Accurate Scroll ================= */
-  function scrollToElement(el) {
+  /* ================= Instant Zero-Miss Pixel-Accurate Jump ================= */
+  let jumpToken = 0;
+
+  function flashTarget(el) {
+    const box = el.classList.contains('card') ? el : (el.querySelector('.ch-header, .sec-header') || el);
+    box.classList.remove('jump-flash');
+    void box.offsetWidth;
+    box.classList.add('jump-flash');
+    setTimeout(() => box.classList.remove('jump-flash'), 900);
+  }
+
+  function scrollToElement(el, onSettled) {
     if (!el) return;
-    const topbarH = document.querySelector('.topbar').offsetHeight || 110;
-    const y = el.getBoundingClientRect().top + window.scrollY - topbarH - 12;
-    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-    renderMathIn(el);
+    const tok = ++jumpToken;
+    restoreToken++;
+    mathPending.clear();
+    refreshTopbarH();
+    renderMathNear(el);
+
+    const align = () => {
+      if (tok !== jumpToken || !el.isConnected) return;
+      refreshTopbarH();
+      const desiredTop = cachedTopbarH + 12;
+      const curTop = el.getBoundingClientRect().top;
+      if (Math.abs(curTop - desiredTop) > 1.5) {
+        window.scrollTo(0, Math.max(0, Math.round(curTop + window.scrollY - desiredTop)));
+      }
+    };
+
+    align();
+    flashTarget(el);
+    requestAnimationFrame(() => {
+      if (tok !== jumpToken) return;
+      renderMathNear(el);
+      align();
+      requestAnimationFrame(() => {
+        if (tok !== jumpToken) return;
+        align();
+        setTimeout(() => {
+          if (tok !== jumpToken) return;
+          align();
+          if (onSettled) onSettled();
+        }, 120);
+      });
+    });
   }
 
   function jumpToCard(cid) {
@@ -1840,11 +1888,14 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     if (needRerender) renderAll();
     const el = $('card-' + cid);
     if (el) {
-      spyLockUntil = Date.now() + 650;
-      renderMathNear(el);
-      scrollToElement(el);
+      spyLockUntil = Date.now() + 260;
       applyTocCursor(c, false, true);
-      setTimeout(() => { spyLockUntil = 0; syncScrollSpy(false, true); flushSaveView(); }, 480);
+      scrollToElement(el, () => {
+        spyLockUntil = 0;
+        updateReadingProgress();
+        applyTocCursor(c, false, true);
+        flushSaveView();
+      });
     }
     closeMobileSidebar();
   }
@@ -2316,19 +2367,39 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     }
     const cardA = e.target.closest('.nav-card[data-jump]');
     if (cardA) { e.preventDefault(); jumpToCard(cardA.dataset.jump); return; }
+    const subA = e.target.closest('.nav-sub[data-sub-id]');
+    if (subA) {
+      e.preventDefault();
+      const firstSubCard = curCourse().cards.find(c => c.subId === subA.dataset.subId);
+      if (firstSubCard) { jumpToCard(firstSubCard.id); return; }
+    }
     const secA = e.target.closest('[data-jump-sec]');
     if (secA) {
       e.preventDefault();
       restoreToken++;
-      spyLockUntil = Date.now() + 650;
+      spyLockUntil = Date.now() + 260;
       if (ui.shuffledIds || ui.exam) { ui.shuffledIds = null; if (ui.exam) exitExam(); renderMain(); }
       let target = $('sec-anchor-' + secA.dataset.jumpSec);
-      if (!target) { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); target = $('sec-anchor-' + secA.dataset.jumpSec); }
+      if (!target) {
+        ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = '';
+        renderAll();
+        target = $('sec-anchor-' + secA.dataset.jumpSec);
+      }
+      if (!target && ui.cat !== 'all') {
+        ui.cat = 'all';
+        renderAll();
+        target = $('sec-anchor-' + secA.dataset.jumpSec);
+      }
       if (target) {
         const firstCardEl = target.querySelector('.card[data-cid]');
-        if (firstCardEl) applyTocCursor(CARD_MAP.get(firstCardEl.dataset.cid), false, true);
-        scrollToElement(target);
-        setTimeout(() => { spyLockUntil = 0; syncScrollSpy(false, true); flushSaveView(); }, 480);
+        const firstCard = firstCardEl ? CARD_MAP.get(firstCardEl.dataset.cid) : null;
+        if (firstCard) applyTocCursor(firstCard, false, true);
+        scrollToElement(target, () => {
+          spyLockUntil = 0;
+          updateReadingProgress();
+          if (firstCard) applyTocCursor(firstCard, false, true);
+          flushSaveView();
+        });
       }
       closeMobileSidebar();
       return;
@@ -2337,15 +2408,29 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     if (chA) {
       e.preventDefault();
       restoreToken++;
-      spyLockUntil = Date.now() + 650;
+      spyLockUntil = Date.now() + 260;
       if (ui.shuffledIds || ui.exam) { ui.shuffledIds = null; if (ui.exam) exitExam(); renderMain(); }
       let target = $('ch-anchor-' + chA.dataset.jumpCh);
-      if (!target) { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); target = $('ch-anchor-' + chA.dataset.jumpCh); }
+      if (!target) {
+        ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = '';
+        renderAll();
+        target = $('ch-anchor-' + chA.dataset.jumpCh);
+      }
+      if (!target && ui.cat !== 'all') {
+        ui.cat = 'all';
+        renderAll();
+        target = $('ch-anchor-' + chA.dataset.jumpCh);
+      }
       if (target) {
         const firstCardEl = target.querySelector('.card[data-cid]');
-        if (firstCardEl) applyTocCursor(CARD_MAP.get(firstCardEl.dataset.cid), false, true);
-        scrollToElement(target);
-        setTimeout(() => { spyLockUntil = 0; syncScrollSpy(false, true); flushSaveView(); }, 480);
+        const firstCard = firstCardEl ? CARD_MAP.get(firstCardEl.dataset.cid) : null;
+        if (firstCard) applyTocCursor(firstCard, false, true);
+        scrollToElement(target, () => {
+          spyLockUntil = 0;
+          updateReadingProgress();
+          if (firstCard) applyTocCursor(firstCard, false, true);
+          flushSaveView();
+        });
       }
       closeMobileSidebar();
     }
@@ -2547,9 +2632,12 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     }
   });
 
-  // Cancel pending restoration alignment if user starts manually scrolling
+  // Cancel pending restoration/jump alignment if user starts manually scrolling
   ['wheel', 'touchstart'].forEach(ev => {
-    window.addEventListener(ev, () => { if (!isRestoring) restoreToken++; }, { passive: true });
+    window.addEventListener(ev, () => {
+      jumpToken++;
+      if (!isRestoring) restoreToken++;
+    }, { passive: true });
   });
   $('sidebar').addEventListener('pointerenter', () => { sbHovered = true; });
   $('sidebar').addEventListener('pointerleave', () => { sbHovered = false; });
