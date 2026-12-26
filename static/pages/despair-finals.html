@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>绝望期末周 · 高等实分析 / 代数学(2) / 交换代数</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<style>
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-alt: #f2efe9;
+  --border: #e5e1d8;
+  --border-strong: #d1ccc0;
+  --ink: #1d2026;
+  --ink-muted: #585f6d;
+  --ink-subtle: #828996;
+  --accent: #0f766e;
+  --accent-soft: #f0fdfa;
+  --ra: #0f766e;
+  --ra-soft: #f0fdfa;
+  --alg: #4338ca;
+  --alg-soft: #eef2ff;
+  --ca: #9f1239;
+  --ca-soft: #fff1f2;
+  --def: #0f766e;
+  --def-soft: #f0fdfa;
+  --thm: #3730a3;
+  --thm-soft: #eef2ff;
+  --prop: #1d4ed8;
+  --prop-soft: #eff6ff;
+  --hw: #9f1239;
+  --hw-soft: #fff1f3;
+  --pred: #7e22ce;
+  --pred-soft: #faf5ff;
+  --french: #b45309;
+  --french-soft: #fffbeb;
+  --note: #475569;
+  --note-soft: #f1f5f9;
+  --ok: #15803d;
+  --ok-soft: #f0fdf4;
+  --rev: #d97706;
+  --rev-soft: #fef3c7;
+  --dual: #0284c7;
+  --dual-soft: #f0f9ff;
+  --shadow: 0 1px 2px rgba(20,24,31,.04), 0 4px 12px rgba(20,24,31,.03);
+  --radius: 10px;
+  --sidebar-w: 344px;
+  --font-serif: "Times New Roman", "Songti SC", "SimSun", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg: #111317;
+  --surface: #191c23;
+  --surface-alt: #21252f;
+  --border: #2c313d;
+  --border-strong: #3c4354;
+  --ink: #e6e8ec;
+  --ink-muted: #a1a8b5;
+  --ink-subtle: #757d8c;
+  --accent: #2dd4bf;
+  --accent-soft: #102a29;
+  --ra: #2dd4bf;
+  --ra-soft: #102a29;
+  --alg: #818cf8;
+  --alg-soft: #1e1b4b;
+  --ca: #fb7185;
+  --ca-soft: #35141e;
+  --def: #2dd4bf;
+  --def-soft: #102a29;
+  --thm: #818cf8;
+  --thm-soft: #1e1b4b;
+  --prop: #60a5fa;
+  --prop-soft: #172554;
+  --hw: #fb7185;
+  --hw-soft: #34141c;
+  --pred: #c084fc;
+  --pred-soft: #2a173d;
+  --french: #fbbf24;
+  --french-soft: #2e2108;
+  --note: #a8b5c8;
+  --note-soft: #232a36;
+  --ok: #4ade80;
+  --ok-soft: #12291c;
+  --rev: #fbbf24;
+  --rev-soft: #31230c;
+  --dual: #38bdf8;
+  --dual-soft: #0c2636;
+  --shadow: 0 2px 10px rgba(0,0,0,.32);
+}
+
+[data-course="ra"] { --accent: var(--ra); --accent-soft: var(--ra-soft); }
+[data-course="alg"] { --accent: var(--alg); --accent-soft: var(--alg-soft); }
+[data-course="ca"] { --accent: var(--ca); --accent-soft: var(--ca-soft); }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+button { font-family: var(--font-sans); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+.app { display: flex; min-height: 100vh; }
+
+/* ================= Sidebar ================= */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  z-index: 40;
+  font-family: var(--font-sans);
+  transition: transform .22s ease;
+}
+.sb-header { padding: 14px 14px 11px; border-bottom: 1px solid var(--border); }
+.sb-top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.sb-title { font-family: var(--font-serif); font-size: 18.5px; font-weight: 700; margin: 0; letter-spacing: .03em; }
+.sb-back {
+  font-size: 11.5px; color: var(--ink-muted); text-decoration: none;
+  padding: 2px 8px; border-radius: 5px; border: 1px solid var(--border);
+  background: var(--surface-alt); white-space: nowrap; transition: all .15s;
+}
+.sb-back:hover { color: var(--accent); border-color: var(--accent); }
+.sb-sub { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; line-height: 1.4; }
+
+.course-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 9px; }
+.course-tab {
+  padding: 6px 4px; border-radius: 7px; border: 1.5px solid var(--border);
+  background: var(--surface-alt); color: var(--ink-muted);
+  font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+  transition: all .15s; display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+.course-tab .ct-cnt { font-size: 10px; font-weight: 500; opacity: .82; font-variant-numeric: tabular-nums; }
+.course-tab:hover { color: var(--ink); background: var(--surface); }
+.course-tab[data-c="ra"].active { background: var(--ra-soft); color: var(--ra); border-color: var(--ra); }
+.course-tab[data-c="alg"].active { background: var(--alg-soft); color: var(--alg); border-color: var(--alg); }
+.course-tab[data-c="ca"].active { background: var(--ca-soft); color: var(--ca); border-color: var(--ca); }
+
+.progress-box { margin-top: 9px; }
+.progress-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-muted); margin-bottom: 4px; }
+.progress-track { height: 6px; border-radius: 99px; background: var(--surface-alt); overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width .28s ease; }
+.sub-prog-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; font-size: 11px; color: var(--ink-muted); }
+.sub-prog-row strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.sub-prog-row .sp-rev strong { color: var(--rev); }
+.sub-prog-row .sp-dual strong { color: var(--dual); }
+
+.sb-backup-row { display: flex; gap: 5px; margin-top: 8px; }
+.sb-mini-btn {
+  flex: 1; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink-muted); font-size: 11px;
+  cursor: pointer; text-align: center; text-decoration: none; transition: all .15s;
+  white-space: nowrap;
+}
+.sb-mini-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.sb-tools { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+.sb-filter-input {
+  width: 100%; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface-alt); color: var(--ink); font-size: 12px; outline: none;
+}
+.sb-filter-input:focus { border-color: var(--accent); background: var(--surface); }
+.sb-depth-bar { display: flex; gap: 4px; }
+.depth-btn {
+  flex: 1; padding: 3px 4px; border-radius: 5px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink-muted); font-size: 11px; cursor: pointer;
+}
+.depth-btn:hover { color: var(--ink); background: var(--surface-alt); }
+.depth-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+.sb-nav { flex: 1; overflow-y: auto; padding: 7px 8px 28px; }
+.nav-ch-row, .nav-sec-row, .nav-sub-row { display: flex; align-items: center; gap: 2px; }
+.tree-btn {
+  flex: 0 0 18px; height: 22px; border: none; background: transparent; color: var(--ink-subtle);
+  font-size: 11px; padding: 0; cursor: pointer; border-radius: 4px;
+  display: inline-flex; align-items: center; justify-content: center; transition: transform .15s;
+}
+.tree-btn:hover { background: var(--surface-alt); color: var(--ink); }
+.nav-group:not(.open) > .nav-secs { display: none; }
+.nav-group:not(.open) > .nav-ch-row > .tree-btn { transform: rotate(-90deg); }
+.nav-sec-group:not(.open) > .nav-sec-children { display: none; }
+.nav-sec-group:not(.open) > .nav-sec-row > .tree-btn { transform: rotate(-90deg); }
+.nav-sub-group:not(.open) > .nav-cards { display: none; }
+.nav-sub-group:not(.open) > .nav-sub-row > .tree-btn { transform: rotate(-90deg); }
+
+.nav-ch {
+  flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  padding: 5px 7px; border-radius: 6px; color: var(--ink); text-decoration: none;
+  font-size: 12.8px; font-weight: 700; cursor: pointer;
+}
+.nav-ch-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-ch:hover { background: var(--surface-alt); }
+.nav-ch.active { background: var(--accent-soft); color: var(--accent); }
+.nav-count { font-size: 10.5px; font-weight: 500; color: var(--ink-subtle); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.nav-secs { margin: 2px 0 6px 8px; padding-left: 6px; border-left: 1px solid var(--border); }
+.nav-sec {
+  flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px;
+  padding: 3.5px 6px; border-radius: 5px; color: var(--ink); text-decoration: none;
+  font-size: 12px; font-weight: 600; line-height: 1.38; cursor: pointer;
+}
+.nav-sec:hover { background: var(--surface-alt); }
+.nav-sec .sec-n { font-family: "Times New Roman", serif; font-size: 11.5px; color: var(--accent); min-width: 24px; flex-shrink: 0; }
+.nav-sec-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.nav-sec-children { margin: 1px 0 4px 8px; padding-left: 6px; border-left: 1px solid var(--border); }
+.nav-sub {
+  flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px;
+  padding: 2.5px 5px; border-radius: 4px; color: var(--ink-muted); text-decoration: none;
+  font-size: 11.5px; font-weight: 600; line-height: 1.35; cursor: pointer;
+}
+.nav-sub:hover { background: var(--surface-alt); color: var(--ink); }
+
+.nav-cards { margin: 1px 0 4px 8px; padding-left: 6px; border-left: 1px dashed var(--border); }
+.nav-card {
+  display: flex; align-items: center; gap: 5px; padding: 2.5px 5px; border-radius: 4px;
+  color: var(--ink-muted); text-decoration: none; font-size: 11.3px; line-height: 1.38;
+  cursor: pointer; transition: background .12s, color .12s;
+}
+.nav-card:hover { background: var(--surface-alt); color: var(--ink); }
+.nav-card.active-card { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.ntag { flex: 0 0 auto; font-size: 9.8px; font-weight: 700; line-height: 1.25; padding: 0 4px; border-radius: 3px; }
+.ntag-def { background: var(--def-soft); color: var(--def); }
+.ntag-thm { background: var(--thm-soft); color: var(--thm); }
+.ntag-prop, .ntag-lem, .ntag-cor { background: var(--prop-soft); color: var(--prop); }
+.ntag-exm, .ntag-note, .ntag-tf { background: var(--note-soft); color: var(--note); }
+.ntag-hw, .ntag-ex { background: var(--hw-soft); color: var(--hw); }
+.ntag-pred { background: var(--pred-soft); color: var(--pred); }
+.ntag-french { background: var(--french-soft); color: var(--french); }
+.ncard-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ncard-dots { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.dot-m, .dot-f { width: 6px; height: 6px; border-radius: 50%; display: none; }
+.dot-m { background: var(--ok); }
+.dot-f { background: var(--rev); }
+.nav-card.is-mastered .dot-m { display: inline-block; }
+.nav-card.is-flagged .dot-f { display: inline-block; }
+
+.sb-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 35; display: none; }
+.sb-backdrop.open { display: block; }
+
+/* ================= Main Area ================= */
+.main-wrap { flex: 1; margin-left: var(--sidebar-w); min-width: 0; display: flex; flex-direction: column; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 9px 22px 8px;
+  font-family: var(--font-sans);
+}
+.topbar-row { max-width: 940px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.menu-btn {
+  display: none; background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+  border-radius: 7px; padding: 5px 10px; font-size: 13.5px; cursor: pointer;
+}
+.search-box { flex: 1; min-width: 170px; }
+.search-box input {
+  width: 100%; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); font-size: 13px; outline: none;
+}
+.search-box input:focus { border-color: var(--accent); }
+
+.tb-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.btn {
+  background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+  border-radius: 7px; padding: 5px 9.5px; font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 4px;
+  text-decoration: none; white-space: nowrap;
+}
+.btn:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+.btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-accent:hover { filter: brightness(1.08); background: var(--accent); }
+[data-theme="dark"] .btn.active, [data-theme="dark"] .btn-accent { color: #0b1220; font-weight: 700; }
+
+/* Category Switcher Strip */
+.cat-bar {
+  max-width: 940px; margin: 7px auto 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+}
+.cat-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+.cat-tab {
+  padding: 4.5px 11px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink-muted); font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 5px;
+}
+.cat-tab:hover { color: var(--ink); border-color: var(--border-strong); }
+.cat-tab.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.cat-tab .cnt { font-size: 10.5px; opacity: .82; font-variant-numeric: tabular-nums; }
+
+.filter-bar {
+  max-width: 940px; margin: 6px auto 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  font-size: 11.5px;
+}
+.pill-group { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.pill-sep { width: 1px; height: 15px; background: var(--border-strong); margin: 0 2px; }
+.pill {
+  padding: 2.5px 8.5px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink-muted); font-size: 11.3px; cursor: pointer; transition: all .15s;
+}
+.pill:hover { color: var(--ink); border-color: var(--border-strong); }
+.pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.pill[data-status="mastered"].active { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.pill[data-status="flagged"].active { background: var(--rev-soft); color: var(--rev); border-color: var(--rev); }
+.pill[data-status="dual"].active { background: var(--dual-soft); color: var(--dual); border-color: var(--dual); }
+
+/* ================= Content ================= */
+.content { max-width: 940px; width: 100%; margin: 0 auto; padding: 18px 22px 84px; }
+
+.course-banner {
+  background: var(--surface); border: 1px solid var(--border); border-top: 3.5px solid var(--accent);
+  border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; box-shadow: var(--shadow);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  font-family: var(--font-sans);
+}
+.cb-left h2 { margin: 0 0 3px; font-family: var(--font-serif); font-size: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cb-code { font-family: var(--font-sans); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); }
+.cb-desc { font-size: 12.3px; color: var(--ink-muted); line-height: 1.5; }
+.cb-right { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.exam-banner {
+  background: var(--rev-soft); border: 1.5px solid var(--rev); border-radius: var(--radius);
+  padding: 11px 16px; margin-bottom: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  font-family: var(--font-sans);
+}
+.exam-timer { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--rev); }
+
+.ch-header {
+  margin: 26px 0 12px; padding: 12px 16px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  scroll-margin-top: 132px;
+}
+.ch-kicker { font-family: var(--font-sans); font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .06em; }
+.ch-title { margin: 2px 0 0; font-size: 20px; font-weight: 700; }
+
+.sec-header {
+  margin: 18px 0 10px; padding-bottom: 5px; border-bottom: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  scroll-margin-top: 132px;
+}
+.sec-num { font-family: "Times New Roman", serif; font-weight: 700; color: var(--accent); font-size: 16.5px; }
+.sec-title { margin: 0; font-size: 16.5px; font-weight: 700; }
+.sec-tag { font-family: var(--font-sans); font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; }
+.sec-tag-method { background: var(--pred-soft); color: var(--pred); }
+.sec-tag-knowledge { background: var(--note-soft); color: var(--note); }
+
+.method-banner {
+  margin: 8px 0 12px; padding: 10px 14px; border-radius: 8px;
+  background: var(--accent-soft); border-left: 3.5px solid var(--accent);
+  font-size: 14px; line-height: 1.65;
+}
+body.hide-method .method-banner, body.hide-method .method-note-strip { display: none !important; }
+
+/* ================= Cards ================= */
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 15px 18px; margin-bottom: 13px; box-shadow: var(--shadow);
+  border-left: 4px solid var(--border-strong);
+  scroll-margin-top: 132px;
+  transition: border-color .18s, box-shadow .18s;
+}
+.card.kind-def { border-left-color: var(--def); }
+.card.kind-thm { border-left-color: var(--thm); }
+.card.kind-prop, .card.kind-lem, .card.kind-cor { border-left-color: var(--prop); }
+.card.kind-hw, .card.kind-ex { border-left-color: var(--hw); }
+.card.kind-pred { border-left-color: var(--pred); }
+.card.kind-french { border-left-color: var(--french); }
+.card.is-mastered { box-shadow: inset 3px 0 0 var(--ok), var(--shadow); }
+.card.is-flagged { box-shadow: 0 0 0 1.2px color-mix(in srgb, var(--rev) 50%, transparent), var(--shadow); }
+.card.is-mastered.is-flagged {
+  box-shadow: inset 3px 0 0 var(--ok), 0 0 0 1.4px color-mix(in srgb, var(--rev) 65%, transparent), var(--shadow);
+}
+
+.card-head {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px;
+  margin-bottom: 9px; font-family: var(--font-sans);
+}
+.head-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; flex-shrink: 0; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 11.3px; font-weight: 700; white-space: nowrap; }
+.badge-def { background: var(--def-soft); color: var(--def); }
+.badge-thm { background: var(--thm-soft); color: var(--thm); }
+.badge-prop, .badge-lem, .badge-cor { background: var(--prop-soft); color: var(--prop); }
+.badge-exm, .badge-note, .badge-tf { background: var(--note-soft); color: var(--note); }
+.badge-hw, .badge-ex { background: var(--hw-soft); color: var(--hw); }
+.badge-pred { background: var(--pred-soft); color: var(--pred); }
+.badge-french { background: var(--french-soft); color: var(--french); }
+.badge-cat { background: var(--surface-alt); color: var(--ink-muted); font-weight: 600; font-size: 10.8px; }
+
+.card-title { font-family: var(--font-serif); font-weight: 700; font-size: 15.8px; color: var(--ink); line-height: 1.4; }
+.card-src { font-size: 11.2px; color: var(--ink-subtle); width: 100%; margin-top: 1px; }
+
+/* Independent Dual Mark Buttons */
+.mark-btn {
+  padding: 3.5px 9px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink-muted); font-size: 11.5px; font-weight: 600;
+  cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 3px;
+}
+.mark-btn:hover { background: var(--surface-alt); color: var(--ink); }
+.mark-btn.master-btn.on { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.mark-btn.flag-btn.on { background: var(--rev-soft); border-color: var(--rev); color: var(--rev); }
+.mark-btn.note-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.mark-btn.timer-btn.running { background: var(--rev-soft); border-color: var(--rev); color: var(--rev); font-variant-numeric: tabular-nums; }
+
+.dual-pill {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+  background: var(--dual-soft); color: var(--dual); border: 1px solid color-mix(in srgb, var(--dual) 40%, transparent);
+}
+
+.method-note-strip {
+  margin: 0 0 9px; padding: 7px 11px; border-radius: 7px;
+  background: var(--surface-alt); border-left: 3px solid var(--accent);
+  font-size: 13.6px; color: var(--ink-muted); line-height: 1.58;
+}
+.method-note-strip strong { color: var(--accent); font-family: var(--font-sans); font-size: 11.5px; margin-right: 4px; }
+
+.card-body p { margin: 6px 0; }
+.card-body ol, .card-body ul { margin: 6px 0; padding-left: 1.55em; }
+.card-body li { margin: 3px 0; }
+.card-body table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
+.card-body th, .card-body td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; }
+.card-body th { background: var(--surface-alt); font-family: var(--font-sans); font-size: 12.5px; }
+.math-display, .katex-display { overflow-x: auto; overflow-y: hidden; padding: 3px 0; margin: .5em 0 !important; }
+
+/* Recall Veil */
+.recall-veil {
+  padding: 13px 16px; border-radius: 8px; border: 1.5px dashed var(--accent);
+  background: var(--accent-soft); cursor: pointer; font-family: var(--font-sans);
+  display: flex; flex-direction: column; gap: 4px; transition: all .15s;
+}
+.recall-veil:hover { filter: brightness(.98); }
+.veil-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--accent); }
+.veil-cue { font-family: var(--font-serif); font-size: 15px; color: var(--ink); }
+
+/* Progressive Disclosure */
+.action-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 11px; padding-top: 9px; border-top: 1px dashed var(--border);
+  font-family: var(--font-sans);
+}
+.toggle-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4.5px 10px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--surface-alt); color: var(--ink); font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+.toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+.toggle-btn.open { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.toggle-btn.hint-btn.open { background: var(--rev-soft); border-color: var(--rev); color: var(--rev); }
+
+.hint-box {
+  margin-top: 9px; padding: 9px 13px; border-radius: 8px;
+  background: var(--rev-soft); border-left: 3px solid var(--rev); font-size: 14.5px;
+}
+.hint-label { font-family: var(--font-sans); font-size: 11.5px; font-weight: 700; color: var(--rev); margin-bottom: 3px; }
+
+.proof-box {
+  margin-top: 9px; padding: 13px 16px; border-radius: 8px;
+  background: var(--surface-alt); border: 1px solid var(--border);
+}
+.proof-head { font-family: var(--font-sans); font-size: 11.8px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.proof-box p { margin: 6px 0; }
+.proof-box ol, .proof-box ul { margin: 6px 0; padding-left: 1.55em; }
+
+.insight-box {
+  margin-top: 9px; padding: 9px 13px; border-radius: 8px;
+  background: var(--pred-soft); border-left: 3px solid var(--pred); font-size: 14px;
+}
+.insight-label { font-family: var(--font-sans); font-size: 11.5px; font-weight: 700; color: var(--pred); margin-bottom: 2px; }
+
+.dep-chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 7px; margin: 1px 2px; border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  background: var(--accent-soft); color: var(--accent);
+  font-family: var(--font-sans); font-size: 11.5px; font-weight: 600;
+  cursor: pointer; vertical-align: baseline; text-decoration: none;
+}
+.dep-chip:hover { filter: brightness(.95); }
+.deps-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; font-family: var(--font-sans); font-size: 11.5px; color: var(--ink-subtle); }
+
+.note-wrap { margin-top: 9px; font-family: var(--font-sans); }
+.note-wrap textarea {
+  width: 100%; min-height: 68px; padding: 8px 11px; border-radius: 7px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+  font-family: var(--font-sans); font-size: 13px; line-height: 1.5; resize: vertical;
+}
+
+.empty-state {
+  text-align: center; padding: 48px 20px; background: var(--surface);
+  border: 1px dashed var(--border-strong); border-radius: var(--radius);
+  font-family: var(--font-sans); color: var(--ink-muted);
+}
+
+/* ================= Modals ================= */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15,18,24,.64); backdrop-filter: blur(4px);
+  z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  width: 100%; max-width: 860px; max-height: 90vh;
+  display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,.35); overflow: hidden;
+}
+.modal-top {
+  padding: 12px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-family: var(--font-sans);
+}
+.modal-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.modal-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+.modal-foot {
+  padding: 11px 18px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  font-family: var(--font-sans);
+}
+
+/* Flashcard Setup & Card */
+.fc-setup {
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px;
+  padding: 11px 14px; margin-bottom: 14px; font-family: var(--font-sans); font-size: 12px;
+}
+.fc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 7px; }
+.fc-row:last-child { margin-bottom: 0; }
+.fc-lbl { font-weight: 700; color: var(--ink-muted); min-width: 54px; }
+.fc-chk {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2.5px 8px;
+  border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
+  cursor: pointer; user-select: none;
+}
+.fc-chk input { margin: 0; accent-color: var(--accent); }
+.kbd-hint { font-size: 11px; color: var(--ink-subtle); }
+
+/* Dashboard & Exam Presets */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 9px; margin-bottom: 16px; font-family: var(--font-sans); }
+.stat-tile { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; }
+.stat-num { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat-lbl { font-size: 11.5px; color: var(--ink-muted); }
+.bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-family: var(--font-sans); font-size: 12.5px; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+.bar-row:hover { background: var(--surface-alt); }
+.bar-name { width: 220px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { flex: 1; height: 8px; background: var(--surface-alt); border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s; }
+.bar-stat { width: 135px; text-align: right; font-size: 11.3px; color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; font-family: var(--font-sans); }
+.preset-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px;
+  padding: 13px 15px; cursor: pointer; text-align: left; color: var(--ink); transition: all .15s;
+}
+.preset-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.preset-btn h4 { margin: 0 0 4px; font-size: 14px; }
+.preset-btn p { margin: 0; font-size: 12px; color: var(--ink-muted); line-height: 1.5; }
+
+.sheet-card {
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px;
+  padding: 13px 15px; margin-bottom: 13px;
+}
+.sheet-card h4 { margin: 0 0 4px; font-family: var(--font-sans); font-size: 14.5px; color: var(--accent); }
+.sheet-card .sheet-desc { font-family: var(--font-sans); font-size: 12px; color: var(--ink-muted); margin-bottom: 8px; }
+.sheet-card table { width: 100%; border-collapse: collapse; font-size: 13.8px; margin: 6px 0; background: var(--surface); }
+.sheet-card th, .sheet-card td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; }
+.sheet-card th { background: var(--surface-alt); font-family: var(--font-sans); font-size: 12px; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 22px; right: 22px; z-index: 200;
+  background: var(--ink); color: var(--bg); font-family: var(--font-sans);
+  padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: all .2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Closed-Book Print Mode */
+@media print {
+  .sidebar, .topbar, .cb-right, .head-right, .action-strip, .hint-box, .proof-box, .insight-box, .note-wrap, .exam-banner, .toast, .modal-overlay, .method-note-strip, .method-banner { display: none !important; }
+  .main-wrap { margin-left: 0 !important; }
+  .content { max-width: 100% !important; padding: 0 !important; }
+  body { background: #fff !important; color: #000 !important; font-size: 13.5px; line-height: 1.6; }
+  .card { box-shadow: none !important; border: none !important; border-bottom: 1px solid #ccc !important; border-radius: 0 !important; page-break-inside: avoid; padding: 10px 4px !important; }
+  .recall-veil { display: none !important; }
+  .stmt-content[hidden] { display: block !important; }
+}
+
+@media (max-width: 960px) {
+  .sidebar { transform: translateX(-100%); width: min(344px, 88vw); }
+  .sidebar.open { transform: translateX(0); box-shadow: 8px 0 30px rgba(0,0,0,.25); }
+  .main-wrap { margin-left: 0; }
+  .menu-btn { display: inline-flex; }
+  .topbar { padding: 8px 12px; }
+  .content { padding: 14px 12px 68px; }
+  .bar-name { width: 135px; }
+}
+</style>
+</head>
+<body data-course="ra">
+<div class="sb-backdrop" id="sb-backdrop"></div>
+<div class="app" id="top">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-header">
+      <div class="sb-top-row">
+        <h1 class="sb-title">绝望期末周</h1>
+        <a class="sb-back" href="/myblog/">← 返回博客</a>
+      </div>
+      <div class="sb-sub">忠于课堂讲义与作业 · 三科分治 · 双标记复盘冲刺</div>
+
+      <div class="course-tabs" id="course-tabs">
+        <button class="course-tab active" data-c="ra" type="button">
+          <span>实分析</span><span class="ct-cnt" id="cnt-ra">0/0</span>
+        </button>
+        <button class="course-tab" data-c="alg" type="button">
+          <span>代数学(2)</span><span class="ct-cnt" id="cnt-alg">0/0</span>
+        </button>
+        <button class="course-tab" data-c="ca" type="button">
+          <span>交换代数</span><span class="ct-cnt" id="cnt-ca">0/0</span>
+        </button>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-meta"><span id="prog-label">当前课程掌握度</span><span id="prog-text">0 / 0 (0%)</span></div>
+        <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+        <div class="sub-prog-row">
+          <span>已掌握 <strong id="st-mastered">0</strong></span>
+          <span class="sp-rev">⚑ 需复盘 <strong id="st-flagged">0</strong></span>
+          <span class="sp-dual">✓+⚑ 不熟 <strong id="st-dual">0</strong></span>
+          <span>✎ 批注 <strong id="st-noted">0</strong></span>
+        </div>
+        <div class="sb-backup-row">
+          <button class="sb-mini-btn" id="btn-export" type="button">💾 导出备份</button>
+          <button class="sb-mini-btn" id="btn-import" type="button">📂 导入恢复</button>
+          <input type="file" id="import-file" accept=".json" hidden>
+        </div>
+      </div>
+
+      <div class="sb-tools">
+        <input class="sb-filter-input" id="sb-filter" type="search" placeholder="过滤目录（章 / 节 / 卡片标题）">
+        <div class="sb-depth-bar" id="sb-depth-bar">
+          <button class="depth-btn" data-depth="3" type="button">到卡片</button>
+          <button class="depth-btn active" data-depth="2" type="button">到小节</button>
+          <button class="depth-btn" data-depth="1" type="button">到节</button>
+          <button class="depth-btn" data-depth="0" type="button">仅章</button>
+        </div>
+      </div>
+    </div>
+    <nav class="sb-nav" id="sb-nav"></nav>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-row">
+        <button class="menu-btn" id="menu-btn" type="button">☰ 目录</button>
+        <div class="search-box">
+          <input id="q-search" type="search" placeholder="在当前课程中搜索定义、定理、作业、预测大题…">
+        </div>
+        <div class="tb-actions">
+          <button class="btn" id="btn-nav-sheet" type="button">⚡ 速查导航</button>
+          <button class="btn active" id="btn-method-toggle" type="button">🧭 方法流：开</button>
+          <button class="btn btn-accent" id="btn-quiz" type="button">🎲 抽卡刷题</button>
+          <button class="btn" id="btn-recall" type="button">默写模式</button>
+          <button class="btn" id="btn-exam" type="button">⏱ 限时组卷</button>
+          <button class="btn" id="btn-dash" type="button">📊 薄弱分析</button>
+          <button class="btn" id="btn-expand-all" type="button">展开证明</button>
+          <button class="btn" id="btn-print" type="button" title="闭卷打印当前题单">🖨 打印</button>
+          <button class="btn" id="btn-theme" type="button" title="浅色/深色主题">🌙</button>
+        </div>
+      </div>
+
+      <div class="cat-bar">
+        <div class="cat-tabs" id="cat-tabs">
+          <button class="cat-tab active" data-cat="all" type="button">全部内容 <span class="cnt" id="cat-cnt-all">0</span></button>
+          <button class="cat-tab" data-cat="theory" type="button">一、定义定理证明 <span class="cnt" id="cat-cnt-theory">0</span></button>
+          <button class="cat-tab" data-cat="hw" type="button">二、作业与练习 <span class="cnt" id="cat-cnt-hw">0</span></button>
+          <button class="cat-tab" data-cat="pred" type="button">三、期末预测与法式大题 <span class="cnt" id="cat-cnt-pred">0</span></button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="pill-group" id="kind-pills">
+          <button class="pill active" data-kind="all" type="button">全题型</button>
+          <button class="pill" data-kind="def" type="button">定义</button>
+          <button class="pill" data-kind="thm" type="button">定理/命题</button>
+          <button class="pill" data-kind="exm" type="button">例/注/辨析</button>
+          <button class="pill" data-kind="hw" type="button">课程作业</button>
+          <button class="pill" data-kind="french" type="button">法式大题</button>
+          <button class="pill" data-kind="pred" type="button">预测/变式</button>
+        </div>
+        <span class="pill-sep"></span>
+        <div class="pill-group" id="status-pills">
+          <button class="pill active" data-status="all" type="button">全状态</button>
+          <button class="pill" data-status="todo" type="button">未掌握</button>
+          <button class="pill" data-status="mastered" type="button">✓ 已掌握</button>
+          <button class="pill" data-status="flagged" type="button">⚑ 需复盘</button>
+          <button class="pill" data-status="dual" type="button">✓+⚑ 掌握但不熟</button>
+          <button class="pill" data-status="noted" type="button">✎ 有批注</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="main-content">
+      <div class="exam-banner" id="exam-banner" hidden>
+        <div>
+          <strong id="exam-title">⏱ 限时模拟进行中</strong>
+          <div style="font-size:12px;color:var(--ink-muted);" id="exam-sub">完成闭卷演练后点击交卷核对，可对卡壳题目一键标记 ⚑ 需复盘</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="exam-timer" id="exam-timer">60:00</span>
+          <button class="btn btn-accent" id="btn-exam-finish" type="button">交卷核对</button>
+          <button class="btn" id="btn-exam-exit" type="button">退出模拟</button>
+        </div>
+      </div>
+
+      <div class="course-banner" id="course-banner">
+        <div class="cb-left">
+          <h2 id="cb-title">加载中…</h2>
+          <div class="cb-desc" id="cb-desc"></div>
+        </div>
+        <div class="cb-right" id="cb-right"></div>
+      </div>
+
+      <div id="cards-root"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Flashcard Quiz Modal -->
+<div class="modal-overlay" id="quiz-modal" hidden>
+  <div class="modal-box">
+    <div class="modal-top">
+      <div class="modal-title">🎲 抽卡刷题 <span id="quiz-course-badge" class="badge badge-cat"></span></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:12.5px;color:var(--ink-muted);" id="quiz-counter">0 / 0</span>
+        <button class="btn" id="quiz-toggle-setup" type="button">⚙ 范围筛选</button>
+        <button class="btn" id="quiz-shuffle" type="button">🔀 打乱 (R)</button>
+        <button class="btn" id="quiz-close" type="button">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="fc-setup" id="fc-setup">
+        <div class="fc-row">
+          <span class="fc-lbl">大类：</span>
+          <label class="fc-chk"><input type="checkbox" class="fc-cat" value="theory" checked> 定义定理证明</label>
+          <label class="fc-chk"><input type="checkbox" class="fc-cat" value="hw" checked> 作业与练习</label>
+          <label class="fc-chk"><input type="checkbox" class="fc-cat" value="pred" checked> 期末预测大题</label>
+        </div>
+        <div class="fc-row" id="fc-ch-row"></div>
+        <div class="fc-row">
+          <span class="fc-lbl">状态：</span>
+          <select id="fc-status" style="padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px;">
+            <option value="all">全部卡片</option>
+            <option value="todo">仅未掌握</option>
+            <option value="flagged">⚑ 仅需复盘</option>
+            <option value="dual">✓+⚑ 掌握但不熟</option>
+            <option value="unmastered_or_flagged">未掌握 或 需复盘</option>
+          </select>
+          <label class="fc-chk"><input type="checkbox" id="fc-recall-chk"> 默写结论</label>
+          <button class="btn btn-accent" id="fc-apply" type="button" style="margin-left:auto;">生成抽卡队列</button>
+        </div>
+      </div>
+      <div id="quiz-stage"></div>
+    </div>
+    <div class="modal-foot">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button class="mark-btn master-btn" id="quiz-master-btn" type="button">✓ 标记掌握 (M)</button>
+        <button class="mark-btn flag-btn" id="quiz-flag-btn" type="button">⚑ 需复盘 (F)</button>
+        <button class="mark-btn note-btn" id="quiz-note-btn" type="button">✎ 批注 (N)</button>
+        <span class="kbd-hint">Space 揭晓 · H 提示 · ←/→ 切题</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" id="quiz-prev" type="button">← 上一张</button>
+        <button class="btn btn-accent" id="quiz-next" type="button">下一张 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Timed Mock Exam Modal -->
+<div class="modal-overlay" id="exam-modal" hidden>
+  <div class="modal-box" style="max-width:700px;">
+    <div class="modal-top">
+      <div class="modal-title">⏱ 期末限时模拟组卷 <span id="exam-course-badge" class="badge badge-cat"></span></div>
+      <button class="btn" id="exam-close" type="button">✕ 关闭</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0;font-family:var(--font-sans);font-size:13px;color:var(--ink-muted);">
+        仅从当前课程抽题，优先抽取「未掌握」与「⚑ 需复盘」卡片，还原期末闭卷节奏：
+      </p>
+      <div class="preset-grid" id="exam-presets"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Weak-Spot Analytics Dashboard Modal -->
+<div class="modal-overlay" id="dash-modal" hidden>
+  <div class="modal-box">
+    <div class="modal-top">
+      <div class="modal-title">📊 期末复习进度与薄弱分析</div>
+      <button class="btn" id="dash-close" type="button">✕ 关闭</button>
+    </div>
+    <div class="modal-body" id="dash-body"></div>
+  </div>
+</div>
+
+<!-- Cheat Sheets & Problem-Solving Nav Modal -->
+<div class="modal-overlay" id="sheet-modal" hidden>
+  <div class="modal-box" style="max-width:900px;">
+    <div class="modal-top">
+      <div class="modal-title" id="sheet-modal-title">⚡ 期末速查与解题导航</div>
+      <button class="btn" id="sheet-close" type="button">✕ 关闭</button>
+    </div>
+    <div class="modal-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<!-- Dependency Peek Modal -->
+<div class="modal-overlay" id="peek-modal" hidden>
+  <div class="modal-box" style="max-width:760px;">
+    <div class="modal-top">
+      <div class="modal-title" id="peek-title">前置知识速查</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-accent" id="peek-jump" type="button">跳转到卡片</button>
+        <button class="btn" id="peek-close" type="button">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="modal-body" id="peek-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../vendor/katex/katex.min.js"></script>
+<script>window.FINAL_COURSES = window.FINAL_COURSES || {};</script>
+<script src="despair-finals-ra.js"></script>
+<script src="despair-finals-alg.js"></script>
+<script src="despair-finals-ca.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'despair_finals_2026_v1';
+  const MACROS = {
+    "\\Spec":"\\operatorname{Spec}","\\Specm":"\\operatorname{Specm}","\\Max":"\\operatorname{Max}",
+    "\\Frac":"\\operatorname{Frac}","\\Tot":"\\operatorname{Tot}","\\Supp":"\\operatorname{Supp}",
+    "\\Ass":"\\operatorname{Ass}","\\ann":"\\operatorname{ann}","\\Hom":"\\operatorname{Hom}",
+    "\\Ker":"\\operatorname{Ker}","\\Coker":"\\operatorname{Coker}","\\coker":"\\operatorname{coker}",
+    "\\Img":"\\operatorname{Im}","\\trdeg":"\\operatorname{trdeg}","\\htid":"\\operatorname{ht}",
+    "\\Cl":"\\operatorname{Cl}","\\Pic":"\\operatorname{Pic}","\\Div":"\\operatorname{Div}",
+    "\\Gal":"\\operatorname{Gal}","\\Aut":"\\operatorname{Aut}","\\Tr":"\\operatorname{Tr}",
+    "\\Nr":"\\operatorname{N}","\\gr":"\\operatorname{gr}","\\GL":"\\operatorname{GL}",
+    "\\id":"\\mathrm{id}","\\Id":"\\mathrm{Id}","\\supp":"\\operatorname{supp}",
+    "\\vol":"\\operatorname{vol}","\\sgn":"\\operatorname{sgn}","\\pv":"\\operatorname{p.v.}",
+    "\\sinc":"\\operatorname{sinc}","\\End":"\\operatorname{End}","\\Ind":"\\operatorname{Ind}",
+    "\\Res":"\\operatorname{Res}","\\tr":"\\operatorname{tr}","\\rad":"\\operatorname{rad}"
+  };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const COURSES = window.FINAL_COURSES || {};
+  const COURSE_ORDER = ['ra', 'alg', 'ca'].filter(k => COURSES[k]);
+
+  // Global Card Lookup Map
+  const CARD_MAP = new Map();
+  COURSE_ORDER.forEach(ck => {
+    (COURSES[ck].cards || []).forEach(c => CARD_MAP.set(c.id, c));
+  });
+
+  // Persistent State (Strictly decoupled mastered & flagged!)
+  let state = {
+    mastered: {},
+    flagged: {},
+    notes: {},
+    theme: 'light',
+    course: COURSE_ORDER[0] || 'ra',
+    showMethod: true
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      state.mastered = saved.mastered || {};
+      state.flagged = saved.flagged || {};
+      state.notes = saved.notes || {};
+      if (saved.theme === 'dark' || saved.theme === 'light') state.theme = saved.theme;
+      if (saved.course && COURSES[saved.course]) state.course = saved.course;
+      if (typeof saved.showMethod === 'boolean') state.showMethod = saved.showMethod;
+    }
+  } catch (_) {}
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  let ui = {
+    course: state.course,
+    cat: 'all',
+    kind: 'all',
+    status: 'all',
+    search: '',
+    sbFilter: '',
+    tocDepth: 2,
+    recall: false,
+    expandAll: false,
+    shuffledIds: null,
+    exam: null, // { title, ids, endTs, interval, finished }
+    timers: {}, // cardId -> { secs, running, interval }
+    quiz: { list: [], idx: 0, recall: false, openHint: false, openProof: false, openNote: false }
+  };
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+  }
+
+  /* ================= KaTeX Lazy Renderer ================= */
+  function renderMathIn(root) {
+    if (!root || typeof katex === 'undefined') return;
+    const nodes = root.querySelectorAll('.km[data-tex]:not([data-rendered]), .km-d[data-tex]:not([data-rendered])');
+    nodes.forEach(el => {
+      const isDisplay = el.classList.contains('km-d');
+      try {
+        katex.render(el.dataset.tex, el, {
+          displayMode: isDisplay,
+          output: 'html',
+          throwOnError: false,
+          strict: false,
+          trust: true,
+          macros: Object.assign({}, MACROS)
+        });
+      } catch (_) {
+        el.textContent = el.dataset.tex;
+      }
+      if (el.dataset.after) {
+        const p = document.createElement('span');
+        p.textContent = el.dataset.after;
+        el.appendChild(p);
+      }
+      el.dataset.rendered = '1';
+    });
+  }
+
+  const mathObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        renderMathIn(en.target);
+        mathObserver.unobserve(en.target);
+      }
+    });
+  }, { rootMargin: '500px 0px' }) : null;
+
+  function observeMath(el) {
+    if (!el) return;
+    if (mathObserver) mathObserver.observe(el);
+    else renderMathIn(el);
+  }
+
+  /* ================= Filtering & Helpers ================= */
+  const curCourse = () => COURSES[ui.course];
+  const isM = id => !!state.mastered[id];
+  const isF = id => !!state.flagged[id];
+  const hasNote = id => !!(state.notes[id] && state.notes[id].trim());
+
+  function matchKind(c, kind) {
+    if (kind === 'all') return true;
+    if (kind === 'def') return c.kind === 'def';
+    if (kind === 'thm') return ['thm','prop','lem','cor'].includes(c.kind);
+    if (kind === 'exm') return ['exm','note','tf'].includes(c.kind);
+    if (kind === 'hw') return ['hw','ex'].includes(c.kind);
+    if (kind === 'french') return c.kind === 'french';
+    if (kind === 'pred') return c.kind === 'pred' || c.kind === 'french';
+    return c.kind === kind;
+  }
+
+  function matchStatus(c, st) {
+    const m = isM(c.id), f = isF(c.id), n = hasNote(c.id);
+    if (st === 'all') return true;
+    if (st === 'todo') return !m;
+    if (st === 'mastered') return m;
+    if (st === 'flagged') return f;
+    if (st === 'dual') return m && f;
+    if (st === 'noted') return n;
+    if (st === 'unmastered_or_flagged') return !m || f;
+    return true;
+  }
+
+  function cardSearchBlob(c) {
+    if (!c._blob) {
+      const strip = h => String(h || '').replace(/<[^>]+>/g, ' ');
+      c._blob = (c.badge + ' ' + c.title + ' ' + c.src + ' ' + strip(c.bodyHtml) + ' ' + strip(c.methodNote) + ' ' + (state.notes[c.id] || '')).toLowerCase();
+    }
+    return c._blob;
+  }
+
+  function getFilteredCards() {
+    const C = curCourse();
+    if (!C) return [];
+    if (ui.exam) {
+      return ui.exam.ids.map(id => CARD_MAP.get(id)).filter(Boolean);
+    }
+    const q = ui.search.trim().toLowerCase();
+    let list = C.cards.filter(c => {
+      if (ui.cat !== 'all' && c.cat !== ui.cat) return false;
+      if (!matchKind(c, ui.kind)) return false;
+      if (!matchStatus(c, ui.status)) return false;
+      if (q) {
+        const noteTxt = (state.notes[c.id] || '').toLowerCase();
+        if (!cardSearchBlob(c).includes(q) && !noteTxt.includes(q)) return false;
+      }
+      return true;
+    });
+    if (ui.shuffledIds) {
+      const rank = new Map(ui.shuffledIds.map((id, i) => [id, i]));
+      list = list.slice().sort((a, b) => (rank.get(a.id) ?? 99999) - (rank.get(b.id) ?? 99999));
+    }
+    return list;
+  }
+
+  function ntagInfo(kind) {
+    const map = {
+      def: ['定', 'ntag-def'], thm: ['定', 'ntag-thm'], prop: ['命', 'ntag-prop'],
+      lem: ['引', 'ntag-lem'], cor: ['推', 'ntag-cor'], exm: ['例', 'ntag-exm'],
+      note: ['注', 'ntag-note'], tf: ['辨', 'ntag-tf'], hw: ['作', 'ntag-hw'],
+      ex: ['练', 'ntag-ex'], pred: ['测', 'ntag-pred'], french: ['法', 'ntag-french']
+    };
+    return map[kind] || ['卡', 'ntag-note'];
+  }
+
+  /* ================= Progress & Counters ================= */
+  function updateStats() {
+    COURSE_ORDER.forEach(ck => {
+      const cards = COURSES[ck].cards || [];
+      const m = cards.filter(c => isM(c.id)).length;
+      const el = $('cnt-' + ck);
+      if (el) el.textContent = `${m}/${cards.length}`;
+    });
+
+    const C = curCourse();
+    if (!C) return;
+    const cards = C.cards;
+    const total = cards.length;
+    const m = cards.filter(c => isM(c.id)).length;
+    const f = cards.filter(c => isF(c.id)).length;
+    const d = cards.filter(c => isM(c.id) && isF(c.id)).length;
+    const n = cards.filter(c => hasNote(c.id)).length;
+    const pct = total ? Math.round((m / total) * 100) : 0;
+
+    $('prog-label').textContent = `${C.shortName}掌握度`;
+    $('prog-text').textContent = `${m} / ${total} (${pct}%)`;
+    $('prog-fill').style.width = pct + '%';
+    $('st-mastered').textContent = m;
+    $('st-flagged').textContent = f;
+    $('st-dual').textContent = d;
+    $('st-noted').textContent = n;
+
+    $('cat-cnt-all').textContent = total;
+    $('cat-cnt-theory').textContent = cards.filter(c => c.cat === 'theory').length;
+    $('cat-cnt-hw').textContent = cards.filter(c => c.cat === 'hw').length;
+    $('cat-cnt-pred').textContent = cards.filter(c => c.cat === 'pred').length;
+  }
+
+  /* ================= Sidebar 4-Level Tree TOC ================= */
+  function renderSidebar() {
+    const C = curCourse();
+    if (!C) return;
+    const nav = $('sb-nav');
+    const q = ui.sbFilter.trim().toLowerCase();
+
+    // Group cards by chapter -> section -> subsection (filtering by active cat if cat !== 'all')
+    const visibleSet = new Set(getFilteredCards().map(c => c.id));
+    const catCards = C.cards.filter(c => ui.cat === 'all' || c.cat === ui.cat);
+
+    // Organize chapters; add virtual prediction chapter if pred cards are in a dedicated chapter or attached to chapters
+    const chMap = new Map();
+    C.chapters.forEach(ch => chMap.set(ch.id, { ch, secMap: new Map(), cards: [] }));
+    catCards.forEach(c => {
+      const chEntry = chMap.get(c.chId);
+      if (!chEntry) return;
+      chEntry.cards.push(c);
+      if (!chEntry.secMap.has(c.secId)) chEntry.secMap.set(c.secId, []);
+      chEntry.secMap.get(c.secId).push(c);
+    });
+
+    const parts = [];
+    C.chapters.forEach(ch => {
+      const chEntry = chMap.get(ch.id);
+      if (!chEntry || chEntry.cards.length === 0) return;
+
+      const chMatch = !q || (ch.num + ' ' + ch.title).toLowerCase().includes(q);
+      const secHtmls = [];
+
+      ch.sections.forEach(sec => {
+        const scards = chEntry.secMap.get(sec.id) || [];
+        if (scards.length === 0) return;
+        const secMatch = chMatch || (sec.num + ' ' + sec.title).toLowerCase().includes(q);
+
+        // Group by subsection if subsections exist
+        const subGroups = new Map();
+        scards.forEach(c => {
+          const sid = c.subId || '__direct__';
+          if (!subGroups.has(sid)) subGroups.set(sid, []);
+          subGroups.get(sid).push(c);
+        });
+
+        const subTitleMap = new Map((sec.subsections || []).map(s => [s.id, s.title]));
+        const childHtmls = [];
+        let matchedCardCount = 0;
+
+        for (const [sid, list] of subGroups.entries()) {
+          const filteredList = secMatch ? list : list.filter(c => (c.badge + ' ' + c.title).toLowerCase().includes(q));
+          if (filteredList.length === 0) continue;
+          matchedCardCount += filteredList.length;
+
+          const cardLinks = filteredList.map(c => {
+            const [tChar, tCls] = ntagInfo(c.kind);
+            const mCls = isM(c.id) ? ' is-mastered' : '';
+            const fCls = isF(c.id) ? ' is-flagged' : '';
+            const dim = visibleSet.has(c.id) ? '' : ' style="opacity:.45"';
+            const lblHtml = c.badge ? `${esc(c.badge)} ${c.titleHtml || esc(c.title)}` : (c.titleHtml || esc(c.title));
+            const lblPlain = c.badge ? `${c.badge} ${c.title}` : c.title;
+            return `<a class="nav-card${mCls}${fCls}" data-jump="${esc(c.id)}"${dim} title="${esc(lblPlain)}">` +
+              `<span class="ntag ${tCls}">${tChar}</span>` +
+              `<span class="ncard-lbl">${lblHtml}</span>` +
+              `<span class="ncard-dots"><span class="dot-m" title="已掌握"></span><span class="dot-f" title="需复盘"></span></span></a>`;
+          }).join('');
+
+          if (sid !== '__direct__' && subTitleMap.has(sid)) {
+            const subOpen = (q || ui.tocDepth >= 3) ? ' open' : '';
+            childHtmls.push(
+              `<div class="nav-sub-group${subOpen}">` +
+              `<div class="nav-sub-row"><button class="tree-btn" type="button">▾</button>` +
+              `<a class="nav-sub" data-jump-sec="${esc(sec.id)}">${esc(subTitleMap.get(sid))}</a></div>` +
+              `<div class="nav-cards">${cardLinks}</div></div>`
+            );
+          } else {
+            childHtmls.push(`<div class="nav-cards">${cardLinks}</div>`);
+          }
+        }
+
+        if (matchedCardCount === 0) return;
+        const secOpen = (q || ui.tocDepth >= 2) ? ' open' : '';
+        const secLabel = sec.num ? `<span class="sec-n">${esc(sec.num)}</span><span class="nav-sec-lbl">${esc(sec.title)}</span>` : `<span class="nav-sec-lbl">${esc(sec.title)}</span>`;
+        secHtmls.push(
+          `<div class="nav-sec-group${secOpen}">` +
+          `<div class="nav-sec-row"><button class="tree-btn" type="button">▾</button>` +
+          `<a class="nav-sec" data-jump-sec="${esc(sec.id)}">${secLabel}<span class="nav-count" style="margin-left:auto;">${scards.length}</span></a></div>` +
+          `<div class="nav-sec-children">${childHtmls.join('')}</div></div>`
+        );
+      });
+
+      if (secHtmls.length === 0) return;
+      const chOpen = (q || ui.tocDepth >= 1) ? ' open' : '';
+      const chM = chEntry.cards.filter(c => isM(c.id)).length;
+      parts.push(
+        `<div class="nav-group${chOpen}">` +
+        `<div class="nav-ch-row"><button class="tree-btn" type="button">▾</button>` +
+        `<a class="nav-ch" data-jump-ch="${esc(ch.id)}"><span class="nav-ch-label">${esc(ch.num)} · ${esc(ch.title)}</span>` +
+        `<span class="nav-count">${chM}/${chEntry.cards.length}</span></a></div>` +
+        `<div class="nav-secs">${secHtmls.join('')}</div></div>`
+      );
+    });
+
+    nav.innerHTML = parts.length ? parts.join('') : '<div style="padding:16px;font-size:12px;color:var(--ink-subtle);text-align:center;">无匹配目录项</div>';
+    renderMathIn(nav);
+  }
+
+  function updateSidebarDots(cardId) {
+    const link = document.querySelector(`.nav-card[data-jump="${CSS.escape(cardId)}"]`);
+    if (link) {
+      link.classList.toggle('is-mastered', isM(cardId));
+      link.classList.toggle('is-flagged', isF(cardId));
+    }
+  }
+
+  /* ================= Render Single Card HTML ================= */
+  function catShortLabel(cat) {
+    if (cat === 'theory') return '定义定理';
+    if (cat === 'hw') return '作业练习';
+    if (cat === 'pred') return '期末预测';
+    return '';
+  }
+
+  function renderCardHtml(c, opts = {}) {
+    const m = isM(c.id), f = isF(c.id), n = hasNote(c.id);
+    const inQuiz = !!opts.inQuiz;
+    const hideBody = (opts.recall ?? ui.recall) && c.recallable;
+    const proofOpen = opts.forceProofOpen || (!inQuiz && ui.expandAll && !ui.exam);
+    const hintOpen = !!opts.openHint;
+    const noteOpen = !!opts.openNote || (!inQuiz && n);
+
+    const badgeCls = 'badge-' + (c.kind || 'note');
+    const titleHtml = c.titleHtml || esc(c.title);
+    const dualTag = (m && f) ? '<span class="dual-pill" title="已掌握但仍需复盘巩固">✓+⚑ 不熟</span>' : '';
+
+    const methodHtml = c.methodNote
+      ? `<div class="method-note-strip"><strong>🧭 方法/考点</strong>${c.methodNote}</div>` : '';
+
+    const veilMsg = c.cue || `先在脑中复述「${esc(c.badge)} ${esc(c.title)}」的完整条件与结论，点击此处揭晓`;
+    const bodyBlock = hideBody
+      ? `<div class="recall-veil" data-action="unveil"><div class="veil-top"><span>默写模式 · 点击揭晓</span><span>👁</span></div><div class="veil-cue">${veilMsg}</div></div><div class="card-body stmt-content" hidden>${c.bodyHtml}</div>`
+      : `<div class="card-body stmt-content">${c.bodyHtml}</div>`;
+
+    const hasHint = !!(c.hintHtml && c.hintHtml.trim());
+    const hasProof = !!(c.proofHtml && c.proofHtml.trim());
+    const hasInsight = !!(c.insightHtml && c.insightHtml.trim());
+
+    const depsBtns = (c.deps || []).filter(did => CARD_MAP.has(did)).map(did => {
+      const dc = CARD_MAP.get(did);
+      const lbl = dc.badge ? `${dc.badge}` : dc.title;
+      return `<button class="dep-chip" data-dep="${esc(did)}" type="button">${esc(lbl)}</button>`;
+    }).join('');
+    const depsBlock = depsBtns ? `<div class="deps-row"><span>关联前置：</span>${depsBtns}</div>` : '';
+
+    const tState = ui.timers[c.id];
+    const tLabel = tState ? `⏱ ${fmtTime(tState.secs)}` : '⏱ 计时';
+    const tRunCls = (tState && tState.running) ? ' running' : '';
+
+    let actionStrip = '';
+    if (hasHint || hasProof || hideBody) {
+      actionStrip = `<div class="action-strip">` +
+        (hasHint ? `<button class="toggle-btn hint-btn${hintOpen?' open':''}" data-action="toggle-hint" type="button">💡 思路提示</button>` : '') +
+        (hasProof ? `<button class="toggle-btn proof-btn${proofOpen?' open':''}" data-action="toggle-proof" type="button">${proofOpen ? '▾ 收起' : '▸ ' + esc(c.proofLabel || '展开详细证明')}</button>` : '') +
+        (hideBody ? `<button class="toggle-btn" data-action="rehide" type="button" hidden>重新遮住</button>` : '') +
+        `</div>`;
+    }
+
+    const hintBox = hasHint ? `<div class="hint-box" ${hintOpen ? '' : 'hidden'}><div class="hint-label">💡 核心思路 / 证明切入点</div>${c.hintHtml}</div>` : '';
+    const proofBox = hasProof ? `<div class="proof-box" ${proofOpen ? '' : 'hidden'}><div class="proof-head">${esc(c.cat === 'theory' ? '详细证明与推导' : '完整分步解答')}</div>${c.proofHtml}${hasInsight ? `<div class="insight-box"><div class="insight-label">🧭 知识串联与考场点睛</div>${c.insightHtml}</div>` : ''}</div>` : (hasInsight ? `<div class="insight-box"><div class="insight-label">🧭 要点提示</div>${c.insightHtml}</div>` : '');
+
+    const noteWrap = `<div class="note-wrap" ${noteOpen ? '' : 'hidden'}><textarea data-note-id="${esc(c.id)}" placeholder="写下你的复盘心得、卡壳步、易错条件（自动保存）…">${esc(state.notes[c.id] || '')}</textarea></div>`;
+
+    const headRight = inQuiz ? '' :
+      `<div class="head-right">` +
+      dualTag +
+      `<button class="mark-btn master-btn${m?' on':''}" data-action="toggle-master" type="button" title="切换已掌握状态（可与需复盘同时勾选）">${m ? '✓ 已掌握' : '✓ 掌握'}</button>` +
+      `<button class="mark-btn flag-btn${f?' on':''}" data-action="toggle-flag" type="button" title="标记需复盘（可与已掌握同时勾选）">${f ? '⚑ 需复盘' : '⚑ 复盘'}</button>` +
+      `<button class="mark-btn note-btn${n?' on':''}" data-action="toggle-note" type="button" title="个人批注">✎</button>` +
+      `<button class="mark-btn timer-btn${tRunCls}" data-action="toggle-timer" type="button" title="单题计时">${tLabel}</button>` +
+      `</div>`;
+
+    return `<article class="card kind-${esc(c.kind)}${m?' is-mastered':''}${f?' is-flagged':''}" id="card-${esc(c.id)}" data-cid="${esc(c.id)}">` +
+      `<header class="card-head"><div class="head-left">` +
+        `<span class="badge ${badgeCls}">${esc(c.badge || c.kind)}</span>` +
+        `<span class="badge badge-cat">${catShortLabel(c.cat)}</span>` +
+        `<span class="card-title">${titleHtml}</span>` +
+        (c.src ? `<div class="card-src">${esc(c.src)}</div>` : '') +
+      `</div>${headRight}</header>` +
+      methodHtml + bodyBlock + depsBlock + actionStrip + hintBox + proofBox + noteWrap +
+    `</article>`;
+  }
+
+  /* ================= Render Main Course View ================= */
+  function renderCourseBanner(filteredCount) {
+    const C = curCourse();
+    if (!C) return;
+    $('cb-title').innerHTML = `${esc(C.name)} <span class="cb-code">${esc(C.code)}</span>`;
+    $('cb-desc').textContent = `${C.scopeNote} · 当前视图显示 ${filteredCount} / ${C.cards.length} 张卡片`;
+
+    const rightBtns = [];
+    (C.extraLinks || []).forEach(lk => {
+      rightBtns.push(`<a class="btn" href="${esc(lk.href)}" target="_blank" rel="noopener">${esc(lk.label)}</a>`);
+    });
+    if (ui.recall) {
+      rightBtns.push(`<button class="btn" id="btn-rehide-all" type="button">全部重新遮住</button>`);
+    }
+    rightBtns.push(`<button class="btn" id="btn-shuffle-view" type="button">${ui.shuffledIds ? '还原顺序' : '🔀 打乱顺序'}</button>`);
+    rightBtns.push(`<button class="btn" id="btn-reset-filters" type="button">重置筛选</button>`);
+    $('cb-right').innerHTML = rightBtns.join('');
+  }
+
+  function renderMain() {
+    const C = curCourse();
+    if (!C) return;
+    const root = $('cards-root');
+    const list = getFilteredCards();
+    renderCourseBanner(list.length);
+
+    if (list.length === 0) {
+      root.innerHTML = `<div class="empty-state"><strong>当前筛选条件下暂无卡片</strong><p style="margin:6px 0 12px;font-size:13px;">可以切换三大类、放宽状态筛选，或点击「重置筛选」。</p><button class="btn btn-accent" id="empty-reset-btn" type="button">重置筛选</button></div>`;
+      return;
+    }
+
+    // If shuffled or in exam mode, render flat list cleanly
+    if (ui.shuffledIds || ui.exam) {
+      const forceOpen = !!(ui.exam && ui.exam.finished);
+      root.innerHTML = list.map(c => renderCardHtml(c, { forceProofOpen: forceOpen })).join('');
+      root.querySelectorAll('.card').forEach(observeMath);
+      return;
+    }
+
+    // Group by chapter & section to preserve exact structural anchors for pixel-accurate TOC jumping!
+    const bySec = new Map();
+    list.forEach(c => {
+      const k = c.chId + '||' + c.secId;
+      if (!bySec.has(k)) bySec.set(k, []);
+      bySec.get(k).push(c);
+    });
+
+    const htmlParts = [];
+    C.chapters.forEach(ch => {
+      let chHasAny = false;
+      const secBlocks = [];
+      ch.sections.forEach(sec => {
+        const scards = bySec.get(ch.id + '||' + sec.id) || [];
+        if (scards.length === 0) return;
+        chHasAny = true;
+        const mTag = sec.methodTag === 'method'
+          ? '<span class="sec-tag sec-tag-method">方法流</span>'
+          : (ui.course === 'ca' ? '<span class="sec-tag sec-tag-knowledge">基础知识</span>' : '');
+        const banner = sec.methodBanner ? `<div class="method-banner">${sec.methodBanner}</div>` : '';
+        secBlocks.push(
+          `<section class="sec-block" id="sec-anchor-${esc(sec.id)}">` +
+          `<div class="sec-header">${sec.num ? `<span class="sec-num">§${esc(sec.num)}</span>` : ''}<h3 class="sec-title">${esc(sec.title)}</h3>${mTag}</div>` +
+          banner +
+          scards.map(c => renderCardHtml(c)).join('') +
+          `</section>`
+        );
+      });
+      if (chHasAny) {
+        htmlParts.push(
+          `<section class="ch-block" id="ch-anchor-${esc(ch.id)}">` +
+          `<div class="ch-header"><div class="ch-kicker">${esc(ch.num)}</div><h2 class="ch-title">${esc(ch.title)}</h2></div>` +
+          secBlocks.join('') +
+          `</section>`
+        );
+      }
+    });
+
+    root.innerHTML = htmlParts.join('');
+    // Observe cards & banners for lazy KaTeX rendering
+    root.querySelectorAll('.card, .method-banner').forEach(observeMath);
+    // Immediately render the first 4 visible cards for instant paint
+    const firstCards = root.querySelectorAll('.card');
+    for (let i = 0; i < Math.min(4, firstCards.length); i++) renderMathIn(firstCards[i]);
+  }
+
+  function renderAll() {
+    document.body.dataset.course = ui.course;
+    document.querySelectorAll('.course-tab').forEach(b => b.classList.toggle('active', b.dataset.c === ui.course));
+    document.querySelectorAll('.cat-tab').forEach(b => b.classList.toggle('active', b.dataset.cat === ui.cat));
+    document.querySelectorAll('#kind-pills .pill').forEach(b => b.classList.toggle('active', b.dataset.kind === ui.kind));
+    document.querySelectorAll('#status-pills .pill').forEach(b => b.classList.toggle('active', b.dataset.status === ui.status));
+    $('btn-recall').classList.toggle('active', ui.recall);
+    $('btn-expand-all').classList.toggle('active', ui.expandAll);
+    $('btn-expand-all').textContent = ui.expandAll ? '收起证明' : '展开证明';
+    $('btn-method-toggle').classList.toggle('active', state.showMethod);
+    $('btn-method-toggle').textContent = state.showMethod ? '🧭 方法流：开' : '🧭 方法流：关';
+    document.body.classList.toggle('hide-method', !state.showMethod);
+
+    updateStats();
+    renderMain();
+    renderSidebar();
+  }
+
+  /* ================= Smooth Pixel-Accurate Scroll ================= */
+  function scrollToElement(el) {
+    if (!el) return;
+    const topbarH = document.querySelector('.topbar').offsetHeight || 110;
+    const y = el.getBoundingClientRect().top + window.scrollY - topbarH - 12;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    renderMathIn(el);
+  }
+
+  function jumpToCard(cid) {
+    const c = CARD_MAP.get(cid);
+    if (!c) return;
+    let needRerender = false;
+    if (c.course !== ui.course) { ui.course = c.course; state.course = c.course; saveState(); needRerender = true; }
+    if (ui.exam) { exitExam(); needRerender = true; }
+    if (ui.cat !== 'all' && ui.cat !== c.cat) { ui.cat = 'all'; needRerender = true; }
+    if (ui.kind !== 'all' || ui.status !== 'all' || ui.search || ui.shuffledIds) {
+      ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; ui.shuffledIds = null; needRerender = true;
+    }
+    if (needRerender) renderAll();
+    const el = $('card-' + cid);
+    if (el) {
+      scrollToElement(el);
+      document.querySelectorAll('.nav-card.active-card').forEach(a => a.classList.remove('active-card'));
+      const navA = document.querySelector(`.nav-card[data-jump="${CSS.escape(cid)}"]`);
+      if (navA) navA.classList.add('active-card');
+    }
+    closeMobileSidebar();
+  }
+
+  /* ================= Dual Mark & Timer Actions ================= */
+  function toggleMaster(cid) {
+    if (state.mastered[cid]) delete state.mastered[cid];
+    else state.mastered[cid] = Date.now();
+    saveState();
+    syncCardDom(cid);
+    updateStats();
+    updateSidebarDots(cid);
+  }
+
+  function toggleFlag(cid) {
+    if (state.flagged[cid]) delete state.flagged[cid];
+    else state.flagged[cid] = Date.now();
+    saveState();
+    syncCardDom(cid);
+    updateStats();
+    updateSidebarDots(cid);
+  }
+
+  function syncCardDom(cid) {
+    const el = $('card-' + cid);
+    if (!el) return;
+    const m = isM(cid), f = isF(cid), n = hasNote(cid);
+    el.classList.toggle('is-mastered', m);
+    el.classList.toggle('is-flagged', f);
+    const mb = el.querySelector('.master-btn');
+    if (mb) { mb.classList.toggle('on', m); mb.textContent = m ? '✓ 已掌握' : '✓ 掌握'; }
+    const fb = el.querySelector('.flag-btn');
+    if (fb) { fb.classList.toggle('on', f); fb.textContent = f ? '⚑ 需复盘' : '⚑ 复盘'; }
+    const nb = el.querySelector('.note-btn');
+    if (nb) nb.classList.toggle('on', n);
+    const hr = el.querySelector('.head-right');
+    if (hr) {
+      const oldDual = hr.querySelector('.dual-pill');
+      if (m && f && !oldDual) {
+        const sp = document.createElement('span');
+        sp.className = 'dual-pill';
+        sp.title = '已掌握但仍需复盘巩固';
+        sp.textContent = '✓+⚑ 不熟';
+        hr.prepend(sp);
+      } else if ((!m || !f) && oldDual) {
+        oldDual.remove();
+      }
+    }
+  }
+
+  function fmtTime(secs) {
+    const m = Math.floor(secs / 60), s = secs % 60;
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function toggleCardTimer(cid, btn) {
+    let t = ui.timers[cid];
+    if (!t) t = ui.timers[cid] = { secs: 0, running: false, interval: null };
+    if (t.running) {
+      clearInterval(t.interval);
+      t.running = false;
+      btn.classList.remove('running');
+      btn.textContent = `⏱ ${fmtTime(t.secs)}`;
+    } else {
+      t.running = true;
+      btn.classList.add('running');
+      btn.textContent = `⏱ ${fmtTime(t.secs)}`;
+      t.interval = setInterval(() => {
+        t.secs++;
+        const b = document.querySelector(`#card-${CSS.escape(cid)} .timer-btn`);
+        if (b) b.textContent = `⏱ ${fmtTime(t.secs)}`;
+      }, 1000);
+    }
+  }
+
+  /* ================= Dependency Peek Modal ================= */
+  let peekTargetId = null;
+  function openPeek(did) {
+    const c = CARD_MAP.get(did);
+    if (!c) { toast('未找到该关联卡片'); return; }
+    peekTargetId = did;
+    $('peek-title').innerHTML = `${esc(c.badge || '')} ${c.titleHtml || esc(c.title)}`;
+    renderMathIn($('peek-title'));
+    $('peek-body').innerHTML = renderCardHtml(c, { inQuiz: true, recall: false, forceProofOpen: true });
+    renderMathIn($('peek-body'));
+    $('peek-modal').hidden = false;
+  }
+
+  /* ================= Flashcard Quiz Modal ================= */
+  function openQuizModal() {
+    const C = curCourse();
+    if (!C) return;
+    $('quiz-course-badge').textContent = C.name;
+    // Populate chapter checkboxes
+    const chRow = $('fc-ch-row');
+    chRow.innerHTML = `<span class="fc-lbl">章节：</span>` +
+      C.chapters.map(ch => `<label class="fc-chk"><input type="checkbox" class="fc-ch" value="${esc(ch.id)}" checked> ${esc(ch.num)}</label>`).join('') +
+      `<button class="btn" id="fc-ch-all" type="button" style="padding:2px 7px;font-size:11px;">全选</button>` +
+      `<button class="btn" id="fc-ch-none" type="button" style="padding:2px 7px;font-size:11px;">清空</button>`;
+    // Pre-sync category checkboxes with current active cat
+    document.querySelectorAll('.fc-cat').forEach(chk => {
+      chk.checked = (ui.cat === 'all' || chk.value === ui.cat);
+    });
+    $('fc-recall-chk').checked = ui.recall;
+    $('fc-setup').hidden = false;
+    buildQuizQueue();
+    $('quiz-modal').hidden = false;
+  }
+
+  function buildQuizQueue() {
+    const C = curCourse();
+    const cats = new Set([...document.querySelectorAll('.fc-cat:checked')].map(i => i.value));
+    const chs = new Set([...document.querySelectorAll('.fc-ch:checked')].map(i => i.value));
+    const st = $('fc-status').value;
+    ui.quiz.recall = $('fc-recall-chk').checked;
+    let pool = C.cards.filter(c => cats.has(c.cat) && chs.has(c.chId) && matchStatus(c, st));
+    // Prioritize flagged & unmastered when shuffling
+    ui.quiz.list = shuffleArr(pool.map(c => c.id));
+    ui.quiz.idx = 0;
+    ui.quiz.openHint = false;
+    ui.quiz.openProof = false;
+    ui.quiz.openNote = false;
+    renderQuizCard();
+  }
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function renderQuizCard() {
+    const stage = $('quiz-stage');
+    const list = ui.quiz.list;
+    if (list.length === 0) {
+      $('quiz-counter').textContent = '0 / 0';
+      stage.innerHTML = '<div class="empty-state">当前抽卡条件下没有符合的卡片，请调整上方章节、大类或状态筛选。</div>';
+      return;
+    }
+    const idx = Math.max(0, Math.min(ui.quiz.idx, list.length - 1));
+    ui.quiz.idx = idx;
+    const cid = list[idx];
+    const c = CARD_MAP.get(cid);
+    $('quiz-counter').textContent = `${idx + 1} / ${list.length}`;
+    stage.innerHTML = renderCardHtml(c, {
+      inQuiz: true,
+      recall: ui.quiz.recall,
+      openHint: ui.quiz.openHint,
+      forceProofOpen: ui.quiz.openProof,
+      openNote: ui.quiz.openNote
+    });
+    renderMathIn(stage);
+    const m = isM(cid), f = isF(cid), n = hasNote(cid);
+    $('quiz-master-btn').classList.toggle('on', m);
+    $('quiz-master-btn').textContent = m ? '✓ 已掌握 (M)' : '✓ 标记掌握 (M)';
+    $('quiz-flag-btn').classList.toggle('on', f);
+    $('quiz-flag-btn').textContent = f ? '⚑ 已标复盘 (F)' : '⚑ 需复盘 (F)';
+    $('quiz-note-btn').classList.toggle('on', n);
+  }
+
+  /* ================= Timed Mock Exam ================= */
+  function openExamModal() {
+    const C = curCourse();
+    $('exam-course-badge').textContent = C.name;
+    const flaggedCnt = C.cards.filter(c => isF(c.id)).length;
+    const presets = [
+      {
+        id: 'mini60', mins: 60,
+        title: `⚡ 60 分钟 ${C.shortName}核心小测`,
+        desc: '3 道核心定理证明 + 2 道课程作业 + 1 道期末预测/变式题（优先抽未掌握与复盘题）'
+      },
+      {
+        id: 'full120', mins: 120,
+        title: `🔥 120 分钟 ${C.shortName}期末全真模拟卷`,
+        desc: '4 道定理证明 + 3 道高频作业原题 + 2 道法式综合大题，完整对标期末闭卷强度'
+      },
+      {
+        id: 'flag45', mins: 45,
+        title: `⚑ 45 分钟复盘清单专项清空`,
+        desc: `从当前课程的「⚑ 需复盘」与「✓+⚑ 掌握但不熟」队列中抽取最多 8 题（当前队列 ${flaggedCnt} 题）`
+      }
+    ];
+    $('exam-presets').innerHTML = presets.map(p =>
+      `<button class="preset-btn" data-preset="${p.id}" data-mins="${p.mins}" type="button"><h4>${p.title}</h4><p>${p.desc}</p></button>`
+    ).join('');
+    $('exam-modal').hidden = false;
+  }
+
+  function pickSmart(pool, count) {
+    // Priority: flagged & unmastered > unmastered > flagged & mastered > mastered
+    const score = c => {
+      const m = isM(c.id), f = isF(c.id);
+      if (!m && f) return 0;
+      if (!m && !f) return 1;
+      if (m && f) return 2;
+      return 3;
+    };
+    const buckets = [[], [], [], []];
+    pool.forEach(c => buckets[score(c)].push(c));
+    const ordered = buckets.flatMap(b => shuffleArr(b));
+    return ordered.slice(0, count).map(c => c.id);
+  }
+
+  function startExam(presetId, mins) {
+    const C = curCourse();
+    const proofs = C.cards.filter(c => c.cat === 'theory' && ['thm','prop','lem','cor'].includes(c.kind) && c.proofHtml);
+    const hws = C.cards.filter(c => c.cat === 'hw');
+    const preds = C.cards.filter(c => c.cat === 'pred');
+    const french = preds.filter(c => c.kind === 'french');
+    let ids = [], title = '';
+
+    if (presetId === 'mini60') {
+      ids = [...pickSmart(proofs, 3), ...pickSmart(hws, 2), ...pickSmart(preds, 1)];
+      title = `⚡ 60 分钟 ${C.shortName}核心小测（${ids.length} 题）`;
+    } else if (presetId === 'full120') {
+      const pIds = pickSmart(french.length >= 2 ? french : preds, 2);
+      ids = [...pickSmart(proofs, 4), ...pickSmart(hws, 3), ...pIds];
+      title = `🔥 120 分钟 ${C.shortName}期末全真模拟（${ids.length} 题）`;
+    } else {
+      const flPool = C.cards.filter(c => isF(c.id));
+      if (flPool.length === 0) { toast('当前课程暂无标记「⚑ 需复盘」的卡片'); return; }
+      ids = pickSmart(flPool, Math.min(8, flPool.length));
+      title = `⚑ ${C.shortName}复盘清单专项清空（${ids.length} 题）`;
+    }
+
+    if (ui.exam && ui.exam.interval) clearInterval(ui.exam.interval);
+    const endTs = Date.now() + mins * 60 * 1000;
+    ui.exam = { title, ids, endTs, finished: false, interval: null };
+    ui.expandAll = false;
+    $('exam-title').textContent = title;
+    $('exam-sub').textContent = '模拟进行中：所有证明与解答默认折叠，完成后点击「交卷核对」一键展开对照';
+    $('exam-banner').hidden = false;
+    $('exam-modal').hidden = true;
+
+    const tick = () => {
+      if (!ui.exam) return;
+      const rem = Math.max(0, Math.floor((ui.exam.endTs - Date.now()) / 1000));
+      $('exam-timer').textContent = fmtTime(rem);
+      if (rem === 0 && !ui.exam.finished) finishExam();
+    };
+    tick();
+    ui.exam.interval = setInterval(tick, 1000);
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function finishExam() {
+    if (!ui.exam) return;
+    clearInterval(ui.exam.interval);
+    ui.exam.finished = true;
+    $('exam-sub').textContent = '已交卷：全部解答已展开，请逐题核对，将掌握的勾选 ✓，仍不熟的勾选 ⚑ 需复盘';
+    renderMain();
+    toast('已交卷！全部证明与解答已展开');
+  }
+
+  function exitExam() {
+    if (ui.exam && ui.exam.interval) clearInterval(ui.exam.interval);
+    ui.exam = null;
+    $('exam-banner').hidden = true;
+    renderAll();
+  }
+
+  /* ================= Analytics Dashboard ================= */
+  function openDashboard() {
+    const C = curCourse();
+    const allCards = COURSE_ORDER.flatMap(k => COURSES[k].cards);
+    const allM = allCards.filter(c => isM(c.id)).length;
+    const allF = allCards.filter(c => isF(c.id)).length;
+    const allD = allCards.filter(c => isM(c.id) && isF(c.id)).length;
+
+    const courseRows = COURSE_ORDER.map(k => {
+      const cs = COURSES[k];
+      const tot = cs.cards.length;
+      const m = cs.cards.filter(c => isM(c.id)).length;
+      const f = cs.cards.filter(c => isF(c.id)).length;
+      const d = cs.cards.filter(c => isM(c.id) && isF(c.id)).length;
+      const pct = tot ? Math.round(m / tot * 100) : 0;
+      return `<div class="bar-row" data-dash-course="${k}">` +
+        `<div class="bar-name"><strong>${esc(cs.name)}</strong></div>` +
+        `<div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:var(--${k});"></div></div>` +
+        `<div class="bar-stat">✓${m}/${tot} (${pct}%) · ⚑${f}${d?` (不熟${d})`:''}</div></div>`;
+    }).join('');
+
+    const catDefs = [['theory','一、定义定理证明'],['hw','二、作业与练习'],['pred','三、期末预测与法式大题']];
+    const catRows = catDefs.map(([ck, label]) => {
+      const sub = C.cards.filter(c => c.cat === ck);
+      const tot = sub.length, m = sub.filter(c => isM(c.id)).length, f = sub.filter(c => isF(c.id)).length;
+      const pct = tot ? Math.round(m / tot * 100) : 0;
+      return `<div class="bar-row" data-dash-cat="${ck}">` +
+        `<div class="bar-name">${label}</div>` +
+        `<div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>` +
+        `<div class="bar-stat">✓${m}/${tot} (${pct}%) · ⚑${f}</div></div>`;
+    }).join('');
+
+    const chRows = C.chapters.map(ch => {
+      const sub = C.cards.filter(c => c.chId === ch.id);
+      if (!sub.length) return '';
+      const tot = sub.length, m = sub.filter(c => isM(c.id)).length, f = sub.filter(c => isF(c.id)).length;
+      const pct = Math.round(m / tot * 100);
+      return `<div class="bar-row" data-dash-ch="${esc(ch.id)}">` +
+        `<div class="bar-name">${esc(ch.num)} ${esc(ch.title)}</div>` +
+        `<div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>` +
+        `<div class="bar-stat">✓${m}/${tot} (${pct}%) · ⚑${f}</div></div>`;
+    }).join('');
+
+    $('dash-body').innerHTML = `
+      <div class="stat-grid">
+        <div class="stat-tile"><div class="stat-num">${allCards.length}</div><div class="stat-lbl">三科总卡片数</div></div>
+        <div class="stat-tile"><div class="stat-num" style="color:var(--ok);">${allM}</div><div class="stat-lbl">✓ 总已掌握 (${allCards.length?Math.round(allM/allCards.length*100):0}%)</div></div>
+        <div class="stat-tile"><div class="stat-num" style="color:var(--rev);">${allF}</div><div class="stat-lbl">⚑ 总需复盘</div></div>
+        <div class="stat-tile"><div class="stat-num" style="color:var(--dual);">${allD}</div><div class="stat-lbl">✓+⚑ 掌握但不熟</div></div>
+      </div>
+      <h4 style="margin:12px 0 6px;font-family:var(--font-sans);">三门课程总览（点击切换）</h4>
+      ${courseRows}
+      <h4 style="margin:16px 0 6px;font-family:var(--font-sans);">${esc(C.name)} · 三大类进度（点击筛选）</h4>
+      ${catRows}
+      <h4 style="margin:16px 0 6px;font-family:var(--font-sans);">${esc(C.name)} · 分章薄弱度（点击直达）</h4>
+      ${chRows}
+    `;
+    $('dash-modal').hidden = false;
+  }
+
+  /* ================= Cheat Sheets & Nav Modal ================= */
+  function openSheetModal() {
+    const C = curCourse();
+    $('sheet-modal-title').textContent = `⚡ ${C.name} · 期末速查与解题导航`;
+    const sheets = C.cheatSheets || [];
+    const extraHtml = (C.extraLinks || []).length
+      ? `<div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;">` +
+        C.extraLinks.map(lk => `<a class="btn btn-accent" href="${esc(lk.href)}" target="_blank" rel="noopener">${esc(lk.label)} ↗</a>`).join('') + `</div>`
+      : '';
+    $('sheet-body').innerHTML = extraHtml + (sheets.length
+      ? sheets.map(s => `<div class="sheet-card"><h4>${esc(s.title)}</h4>${s.desc?`<div class="sheet-desc">${esc(s.desc)}</div>`:''}<div>${s.html}</div></div>`).join('')
+      : '<div class="empty-state">本课程暂无额外速查表</div>');
+    renderMathIn($('sheet-body'));
+    $('sheet-modal').hidden = false;
+  }
+
+  /* ================= Theme & Backup ================= */
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    $('btn-theme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+  }
+
+  function exportBackup() {
+    const payload = {
+      app: 'despair-finals-2026',
+      exportedAt: new Date().toISOString(),
+      mastered: state.mastered,
+      flagged: state.flagged,
+      notes: state.notes
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `绝望期末周_进度备份_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast('已导出进度与批注备份 JSON');
+  }
+
+  function importBackup(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || typeof data !== 'object') throw new Error('bad');
+        state.mastered = Object.assign({}, state.mastered, data.mastered || {});
+        state.flagged = Object.assign({}, state.flagged, data.flagged || {});
+        state.notes = Object.assign({}, state.notes, data.notes || {});
+        saveState();
+        renderAll();
+        toast('已合并恢复进度与批注！');
+      } catch (_) {
+        toast('导入失败：JSON 格式无效');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function closeMobileSidebar() {
+    $('sidebar').classList.remove('open');
+    $('sb-backdrop').classList.remove('open');
+  }
+
+  /* ================= Event Bindings ================= */
+  $('course-tabs').addEventListener('click', e => {
+    const btn = e.target.closest('.course-tab');
+    if (!btn || !COURSES[btn.dataset.c]) return;
+    if (ui.exam) exitExam();
+    ui.course = btn.dataset.c;
+    state.course = ui.course;
+    ui.cat = 'all'; ui.kind = 'all'; ui.status = 'all'; ui.search = ''; ui.shuffledIds = null;
+    $('q-search').value = '';
+    saveState();
+    renderAll();
+    window.scrollTo({ top: 0 });
+  });
+
+  $('cat-tabs').addEventListener('click', e => {
+    const btn = e.target.closest('.cat-tab');
+    if (!btn) return;
+    ui.cat = btn.dataset.cat;
+    ui.shuffledIds = null;
+    renderAll();
+    window.scrollTo({ top: 0 });
+  });
+
+  $('kind-pills').addEventListener('click', e => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    ui.kind = btn.dataset.kind;
+    renderAll();
+  });
+
+  $('status-pills').addEventListener('click', e => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    ui.status = btn.dataset.status;
+    renderAll();
+  });
+
+  let searchDebounce = null;
+  $('q-search').addEventListener('input', e => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => { ui.search = e.target.value; renderMain(); }, 160);
+  });
+
+  let sbDebounce = null;
+  $('sb-filter').addEventListener('input', e => {
+    clearTimeout(sbDebounce);
+    sbDebounce = setTimeout(() => { ui.sbFilter = e.target.value; renderSidebar(); }, 140);
+  });
+
+  $('sb-depth-bar').addEventListener('click', e => {
+    const btn = e.target.closest('.depth-btn');
+    if (!btn) return;
+    ui.tocDepth = Number(btn.dataset.depth);
+    document.querySelectorAll('.depth-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderSidebar();
+  });
+
+  $('sb-nav').addEventListener('click', e => {
+    const tbtn = e.target.closest('.tree-btn');
+    if (tbtn) {
+      const grp = tbtn.closest('.nav-group, .nav-sec-group, .nav-sub-group');
+      if (grp) grp.classList.toggle('open');
+      return;
+    }
+    const cardA = e.target.closest('.nav-card[data-jump]');
+    if (cardA) { e.preventDefault(); jumpToCard(cardA.dataset.jump); return; }
+    const secA = e.target.closest('[data-jump-sec]');
+    if (secA) {
+      e.preventDefault();
+      if (ui.shuffledIds || ui.exam) { ui.shuffledIds = null; if (ui.exam) exitExam(); renderMain(); }
+      const target = $('sec-anchor-' + secA.dataset.jumpSec);
+      if (target) scrollToElement(target);
+      else { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); scrollToElement($('sec-anchor-' + secA.dataset.jumpSec)); }
+      closeMobileSidebar();
+      return;
+    }
+    const chA = e.target.closest('[data-jump-ch]');
+    if (chA) {
+      e.preventDefault();
+      if (ui.shuffledIds || ui.exam) { ui.shuffledIds = null; if (ui.exam) exitExam(); renderMain(); }
+      const target = $('ch-anchor-' + chA.dataset.jumpCh);
+      if (target) scrollToElement(target);
+      else { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); scrollToElement($('ch-anchor-' + chA.dataset.jumpCh)); }
+      closeMobileSidebar();
+    }
+  });
+
+  // Main Card Event Delegation
+  $('main-content').addEventListener('click', e => {
+    // Dependency peek chip
+    const dep = e.target.closest('.dep-chip[data-dep]');
+    if (dep) { openPeek(dep.dataset.dep); return; }
+
+    // Banner buttons
+    if (e.target.closest('#btn-reset-filters') || e.target.closest('#empty-reset-btn')) {
+      ui.cat = 'all'; ui.kind = 'all'; ui.status = 'all'; ui.search = ''; ui.shuffledIds = null;
+      $('q-search').value = '';
+      renderAll();
+      return;
+    }
+    if (e.target.closest('#btn-shuffle-view')) {
+      if (ui.shuffledIds) ui.shuffledIds = null;
+      else ui.shuffledIds = shuffleArr(getFilteredCards().map(c => c.id));
+      renderMain();
+      return;
+    }
+    if (e.target.closest('#btn-rehide-all')) {
+      renderMain();
+      toast('已重新遮盖所有默写结论');
+      return;
+    }
+
+    const card = e.target.closest('.card[data-cid]');
+    if (!card) return;
+    const cid = card.dataset.cid;
+    const actEl = e.target.closest('[data-action]');
+    if (!actEl) return;
+    const act = actEl.dataset.action;
+
+    if (act === 'toggle-master') { toggleMaster(cid); }
+    else if (act === 'toggle-flag') { toggleFlag(cid); }
+    else if (act === 'toggle-note') {
+      const nw = card.querySelector('.note-wrap');
+      if (nw) { nw.hidden = !nw.hidden; if (!nw.hidden) nw.querySelector('textarea').focus(); }
+    }
+    else if (act === 'toggle-timer') { toggleCardTimer(cid, actEl); }
+    else if (act === 'toggle-hint') {
+      const hb = card.querySelector('.hint-box');
+      if (hb) {
+        hb.hidden = !hb.hidden;
+        actEl.classList.toggle('open', !hb.hidden);
+        if (!hb.hidden) renderMathIn(hb);
+      }
+    }
+    else if (act === 'toggle-proof') {
+      const pb = card.querySelector('.proof-box');
+      const c = CARD_MAP.get(cid);
+      if (pb) {
+        pb.hidden = !pb.hidden;
+        actEl.classList.toggle('open', !pb.hidden);
+        actEl.textContent = pb.hidden ? '▸ ' + (c.proofLabel || '展开详细证明') : '▾ 收起';
+        if (!pb.hidden) renderMathIn(pb);
+      }
+    }
+    else if (act === 'unveil') {
+      const veil = card.querySelector('.recall-veil');
+      const stmt = card.querySelector('.stmt-content');
+      const rehide = card.querySelector('[data-action="rehide"]');
+      if (veil && stmt) {
+        veil.hidden = true; stmt.hidden = false;
+        if (rehide) rehide.hidden = false;
+        renderMathIn(stmt);
+      }
+    }
+    else if (act === 'rehide') {
+      const veil = card.querySelector('.recall-veil');
+      const stmt = card.querySelector('.stmt-content');
+      if (veil && stmt) { veil.hidden = false; stmt.hidden = true; actEl.hidden = true; }
+    }
+  });
+
+  // Auto-save personal notes (main + quiz modal)
+  document.addEventListener('input', e => {
+    const ta = e.target.closest('textarea[data-note-id]');
+    if (!ta) return;
+    const cid = ta.dataset.noteId;
+    if (ta.value.trim()) state.notes[cid] = ta.value;
+    else delete state.notes[cid];
+    saveState();
+    syncCardDom(cid);
+    updateStats();
+  });
+
+  // Topbar buttons
+  $('menu-btn').addEventListener('click', () => { $('sidebar').classList.toggle('open'); $('sb-backdrop').classList.toggle('open'); });
+  $('sb-backdrop').addEventListener('click', closeMobileSidebar);
+  $('btn-theme').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); });
+  $('btn-recall').addEventListener('click', () => { ui.recall = !ui.recall; renderAll(); toast(ui.recall ? '默写模式已开启：定义/定理结论已遮盖' : '已退出默写模式'); });
+  $('btn-expand-all').addEventListener('click', () => { ui.expandAll = !ui.expandAll; renderAll(); });
+  $('btn-method-toggle').addEventListener('click', () => { state.showMethod = !state.showMethod; saveState(); renderAll(); });
+  $('btn-print').addEventListener('click', () => window.print());
+  $('btn-export').addEventListener('click', exportBackup);
+  $('btn-import').addEventListener('click', () => $('import-file').click());
+  $('import-file').addEventListener('change', e => { importBackup(e.target.files[0]); e.target.value = ''; });
+  $('btn-quiz').addEventListener('click', openQuizModal);
+  $('btn-exam').addEventListener('click', openExamModal);
+  $('btn-dash').addEventListener('click', openDashboard);
+  $('btn-nav-sheet').addEventListener('click', openSheetModal);
+
+  // Exam banner buttons
+  $('btn-exam-finish').addEventListener('click', finishExam);
+  $('btn-exam-exit').addEventListener('click', exitExam);
+  $('exam-presets').addEventListener('click', e => {
+    const b = e.target.closest('.preset-btn');
+    if (b) startExam(b.dataset.preset, Number(b.dataset.mins));
+  });
+
+  // Quiz Modal Events
+  $('quiz-close').addEventListener('click', () => { $('quiz-modal').hidden = true; });
+  $('quiz-toggle-setup').addEventListener('click', () => { $('fc-setup').hidden = !$('fc-setup').hidden; });
+  $('fc-apply').addEventListener('click', () => { buildQuizQueue(); $('fc-setup').hidden = true; });
+  $('fc-ch-row').addEventListener('click', e => {
+    if (e.target.id === 'fc-ch-all') document.querySelectorAll('.fc-ch').forEach(i => i.checked = true);
+    if (e.target.id === 'fc-ch-none') document.querySelectorAll('.fc-ch').forEach(i => i.checked = false);
+  });
+  $('quiz-shuffle').addEventListener('click', () => { ui.quiz.list = shuffleArr(ui.quiz.list); ui.quiz.idx = 0; ui.quiz.openHint = ui.quiz.openProof = false; renderQuizCard(); toast('抽卡顺序已打乱'); });
+  $('quiz-prev').addEventListener('click', () => { if (ui.quiz.idx > 0) { ui.quiz.idx--; ui.quiz.openHint = ui.quiz.openProof = ui.quiz.openNote = false; renderQuizCard(); } });
+  $('quiz-next').addEventListener('click', () => { if (ui.quiz.idx < ui.quiz.list.length - 1) { ui.quiz.idx++; ui.quiz.openHint = ui.quiz.openProof = ui.quiz.openNote = false; renderQuizCard(); } else toast('已是本轮最后一张！'); });
+  $('quiz-master-btn').addEventListener('click', () => { const id = ui.quiz.list[ui.quiz.idx]; if (id) { toggleMaster(id); renderQuizCard(); } });
+  $('quiz-flag-btn').addEventListener('click', () => { const id = ui.quiz.list[ui.quiz.idx]; if (id) { toggleFlag(id); renderQuizCard(); } });
+  $('quiz-note-btn').addEventListener('click', () => { ui.quiz.openNote = !ui.quiz.openNote; renderQuizCard(); });
+  $('quiz-stage').addEventListener('click', e => {
+    const dep = e.target.closest('.dep-chip[data-dep]');
+    if (dep) { openPeek(dep.dataset.dep); return; }
+    const act = e.target.closest('[data-action]')?.dataset.action;
+    if (act === 'toggle-hint') { ui.quiz.openHint = !ui.quiz.openHint; renderQuizCard(); }
+    else if (act === 'toggle-proof') { ui.quiz.openProof = !ui.quiz.openProof; renderQuizCard(); }
+    else if (act === 'unveil') {
+      const veil = $('quiz-stage').querySelector('.recall-veil');
+      const stmt = $('quiz-stage').querySelector('.stmt-content');
+      if (veil && stmt) { veil.hidden = true; stmt.hidden = false; renderMathIn(stmt); }
+    }
+  });
+
+  // Other Modals
+  $('exam-close').addEventListener('click', () => { $('exam-modal').hidden = true; });
+  $('dash-close').addEventListener('click', () => { $('dash-modal').hidden = true; });
+  $('sheet-close').addEventListener('click', () => { $('sheet-modal').hidden = true; });
+  $('peek-close').addEventListener('click', () => { $('peek-modal').hidden = true; });
+  $('peek-jump').addEventListener('click', () => { $('peek-modal').hidden = true; $('quiz-modal').hidden = true; $('sheet-modal').hidden = true; if (peekTargetId) jumpToCard(peekTargetId); });
+
+  $('sheet-body').addEventListener('click', e => {
+    const dep = e.target.closest('.dep-chip[data-dep]');
+    if (dep) openPeek(dep.dataset.dep);
+  });
+
+  $('dash-body').addEventListener('click', e => {
+    const r = e.target.closest('.bar-row');
+    if (!r) return;
+    $('dash-modal').hidden = true;
+    if (r.dataset.dashCourse) {
+      ui.course = r.dataset.dashCourse; state.course = ui.course; saveState();
+      ui.cat = 'all'; ui.kind = 'all'; ui.status = 'all'; renderAll();
+    } else if (r.dataset.dashCat) {
+      ui.cat = r.dataset.dashCat; renderAll();
+    } else if (r.dataset.dashCh) {
+      ui.cat = 'all'; ui.kind = 'all'; ui.status = 'all'; ui.shuffledIds = null; renderAll();
+      scrollToElement($('ch-anchor-' + r.dataset.dashCh));
+    }
+  });
+
+  // Backdrop click closes modals
+  document.querySelectorAll('.modal-overlay').forEach(ov => {
+    ov.addEventListener('click', e => { if (e.target === ov) ov.hidden = true; });
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.key === 'Escape') {
+      if (!$('peek-modal').hidden) { $('peek-modal').hidden = true; return; }
+      if (!$('quiz-modal').hidden) { $('quiz-modal').hidden = true; return; }
+      if (!$('exam-modal').hidden) { $('exam-modal').hidden = true; return; }
+      if (!$('dash-modal').hidden) { $('dash-modal').hidden = true; return; }
+      if (!$('sheet-modal').hidden) { $('sheet-modal').hidden = true; return; }
+    }
+    if (!$('quiz-modal').hidden && $('peek-modal').hidden) {
+      if (e.key === ' ') { e.preventDefault(); ui.quiz.openProof = !ui.quiz.openProof; renderQuizCard(); }
+      else if (e.key === 'h' || e.key === 'H') { ui.quiz.openHint = !ui.quiz.openHint; renderQuizCard(); }
+      else if (e.key === 'ArrowRight') { $('quiz-next').click(); }
+      else if (e.key === 'ArrowLeft') { $('quiz-prev').click(); }
+      else if (e.key === 'm' || e.key === 'M') { $('quiz-master-btn').click(); }
+      else if (e.key === 'f' || e.key === 'F') { $('quiz-flag-btn').click(); }
+      else if (e.key === 'n' || e.key === 'N') { $('quiz-note-btn').click(); }
+      else if (e.key === 'r' || e.key === 'R') { $('quiz-shuffle').click(); }
+    }
+  });
+
+  applyTheme();
+  renderAll();
+})();
+</script>
+</body>
+</html>
