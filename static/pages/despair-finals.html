@@ -196,41 +196,79 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .nav-sub-group:not(.open) > .nav-sub-row > .tree-btn { transform: rotate(-90deg); }
 
 .nav-ch {
+  position: relative;
   flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 5px;
-  padding: 5px 7px; border-radius: 6px; color: var(--ink); text-decoration: none;
-  font-size: 12.8px; font-weight: 700; cursor: pointer;
+  padding: 5px 7px 5px 9px; border-radius: 6px; color: var(--ink); text-decoration: none;
+  font-size: 12.8px; font-weight: 700; cursor: pointer; transition: background .16s ease, color .16s ease;
 }
 .nav-ch-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-ch:hover { background: var(--surface-alt); }
-.nav-ch.active { background: var(--accent-soft); color: var(--accent); }
 .nav-count { font-size: 10.5px; font-weight: 500; color: var(--ink-subtle); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.nav-secs { margin: 2px 0 6px 8px; padding-left: 6px; border-left: 1px solid var(--border); }
+.nav-secs { margin: 2px 0 6px 8px; padding-left: 6px; border-left: 1.5px solid var(--border); transition: border-color .18s ease; }
+.nav-group.has-current > .nav-secs { border-left-color: color-mix(in srgb, var(--accent) 42%, var(--border)); }
 .nav-sec {
+  position: relative;
   flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px;
-  padding: 3.5px 6px; border-radius: 5px; color: var(--ink); text-decoration: none;
-  font-size: 12px; font-weight: 600; line-height: 1.38; cursor: pointer;
+  padding: 3.5px 6px 3.5px 8px; border-radius: 5px; color: var(--ink); text-decoration: none;
+  font-size: 12px; font-weight: 600; line-height: 1.38; cursor: pointer; transition: background .16s ease, color .16s ease;
 }
 .nav-sec:hover { background: var(--surface-alt); }
 .nav-sec .sec-n { font-family: "Times New Roman", serif; font-size: 11.5px; color: var(--accent); min-width: 24px; flex-shrink: 0; }
 .nav-sec-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.nav-sec-children { margin: 1px 0 4px 8px; padding-left: 6px; border-left: 1px solid var(--border); }
+.nav-sec-children { margin: 1px 0 4px 8px; padding-left: 6px; border-left: 1.5px solid var(--border); transition: border-color .18s ease; }
+.nav-sec-group.has-current > .nav-sec-children { border-left-color: color-mix(in srgb, var(--accent) 42%, var(--border)); }
 .nav-sub {
+  position: relative;
   flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px;
-  padding: 2.5px 5px; border-radius: 4px; color: var(--ink-muted); text-decoration: none;
-  font-size: 11.5px; font-weight: 600; line-height: 1.35; cursor: pointer;
+  padding: 2.5px 5px 2.5px 8px; border-radius: 4px; color: var(--ink-muted); text-decoration: none;
+  font-size: 11.5px; font-weight: 600; line-height: 1.35; cursor: pointer; transition: background .16s ease, color .16s ease;
 }
 .nav-sub:hover { background: var(--surface-alt); color: var(--ink); }
 
 .nav-cards { margin: 1px 0 4px 8px; padding-left: 6px; border-left: 1px dashed var(--border); }
 .nav-card {
-  display: flex; align-items: center; gap: 5px; padding: 2.5px 5px; border-radius: 4px;
+  position: relative;
+  display: flex; align-items: center; gap: 5px; padding: 3px 6px 3px 8px; border-radius: 5px;
   color: var(--ink-muted); text-decoration: none; font-size: 11.3px; line-height: 1.38;
-  cursor: pointer; transition: background .12s, color .12s;
+  cursor: pointer; transition: background .15s ease, color .15s ease;
 }
 .nav-card:hover { background: var(--surface-alt); color: var(--ink); }
-.nav-card.active-card { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+/* 4-Level Scroll-Spy Reading Cursor & Ancestor Breadcrumb */
+.nav-ch.is-ancestor,
+.nav-sec.is-ancestor,
+.nav-sub.is-ancestor {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.nav-ch.is-current,
+.nav-sec.is-current,
+.nav-sub.is-current,
+.nav-card.is-current,
+.nav-card.active-card {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.nav-ch.is-current::before,
+.nav-sec.is-current::before,
+.nav-sub.is-current::before,
+.nav-card.is-current::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 4px; bottom: 4px;
+  width: 3px;
+  border-radius: 99px;
+  background: var(--accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.nav-ch.is-current .nav-count,
+.nav-sec.is-current .nav-count {
+  color: var(--accent);
+  font-weight: 700;
+}
 .ntag { flex: 0 0 auto; font-size: 9.8px; font-weight: 700; line-height: 1.25; padding: 0 4px; border-radius: 3px; }
 .ntag-def { background: var(--def-soft); color: var(--def); }
 .ntag-thm { background: var(--thm-soft); color: var(--thm); }
@@ -255,11 +293,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .topbar {
   position: sticky; top: 0; z-index: 30;
-  background: color-mix(in srgb, var(--bg) 93%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 4px rgba(0,0,0,.04);
   padding: 9px 22px 8px;
   font-family: var(--font-sans);
+}
+.read-progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: transparent; pointer-events: none; overflow: hidden;
+}
+.read-progress-fill {
+  height: 100%; width: 0%;
+  background: var(--accent);
+  opacity: .72;
+  transition: width .08s linear;
 }
 .topbar-row { max-width: 940px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .menu-btn {
@@ -372,7 +420,8 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
   padding: 15px 18px; margin-bottom: 13px; box-shadow: var(--shadow);
   border-left: 4px solid var(--border-strong);
   scroll-margin-top: 132px;
-  transition: border-color .18s, box-shadow .18s;
+  contain: layout style;
+  transition: border-color .18s;
 }
 .card.kind-def { border-left-color: var(--def); }
 .card.kind-thm { border-left-color: var(--thm); }
@@ -710,6 +759,7 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
           <button class="pill" data-status="noted" type="button">✎ 有批注</button>
         </div>
       </div>
+      <div class="read-progress" aria-hidden="true"><div class="read-progress-fill" id="read-progress-fill"></div></div>
     </header>
 
     <main class="content" id="main-content">
@@ -913,6 +963,129 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
   let isRestoring = false;
   let restoreToken = 0;
   let saveViewTimer = null;
+  let spyRaf = 0;
+  let spyLockUntil = 0;
+  let sbHovered = false;
+  let sbManualUntil = 0;
+  let autoSbTimer = null;
+  let isAutoScrollingSidebar = false;
+  let lastCurrentTocEl = null;
+  let lastSpyCardId = null;
+  let cachedCardEls = [];
+  let cachedTopbarH = 110;
+  let tocIndex = { card: new Map(), sub: new Map(), sec: new Map(), ch: new Map() };
+  let activeTocEls = [];
+
+  function refreshTopbarH() {
+    const tb = document.querySelector('.topbar');
+    if (tb) cachedTopbarH = tb.offsetHeight || 110;
+  }
+
+  function updateReadingProgress() {
+    const fill = $('read-progress-fill');
+    if (!fill) return;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
+    fill.style.width = pct.toFixed(1) + '%';
+  }
+
+  function getReadingCard() {
+    const cards = cachedCardEls;
+    if (!cards.length) return null;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (maxScroll > 20 && window.scrollY >= maxScroll - 18) {
+      return CARD_MAP.get(cards[cards.length - 1].dataset.cid) || null;
+    }
+    const readingLine = cachedTopbarH + 32;
+    let lo = 0, hi = cards.length - 1, ans = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (cards[mid].getBoundingClientRect().top <= readingLine) {
+        ans = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    return CARD_MAP.get(cards[ans].dataset.cid) || null;
+  }
+
+  function ensureTocItemVisible(el) {
+    const nav = $('sb-nav');
+    if (!nav || !el || isRestoring || sbHovered || Date.now() < sbManualUntil) return;
+    const navRect = nav.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    if (navRect.height <= 0) return;
+    const pad = Math.min(84, navRect.height * 0.18);
+    if (elRect.top >= navRect.top + pad && elRect.bottom <= navRect.bottom - pad) return;
+    const targetTop = nav.scrollTop + (elRect.top - navRect.top) - navRect.height * 0.32;
+    isAutoScrollingSidebar = true;
+    clearTimeout(autoSbTimer);
+    nav.scrollTo({ top: Math.max(0, Math.round(targetTop)), behavior: 'smooth' });
+    autoSbTimer = setTimeout(() => { isAutoScrollingSidebar = false; }, 520);
+  }
+
+  function applyTocCursor(card, allowAutoScroll = true, force = false) {
+    const cid = card ? card.id : null;
+    if (!force && cid === lastSpyCardId) return;
+    lastSpyCardId = cid;
+
+    for (let i = 0; i < activeTocEls.length; i++) {
+      activeTocEls[i].classList.remove('is-current', 'is-ancestor', 'has-current', 'active-card');
+    }
+    activeTocEls = [];
+    if (!card) { lastCurrentTocEl = null; return; }
+
+    const elCard = tocIndex.card.get(card.id) || null;
+    const elSub = card.subId ? (tocIndex.sub.get(card.subId) || null) : null;
+    const elSec = card.secId ? (tocIndex.sec.get(card.secId) || null) : null;
+    const elCh = card.chId ? (tocIndex.ch.get(card.chId) || null) : null;
+
+    // Promote primary reading cursor to the deepest currently visible TOC level (O(1) checks)
+    const chain = [elCard, elSub, elSec, elCh];
+    let primary = null;
+    for (let i = 0; i < chain.length; i++) {
+      const node = chain[i];
+      if (!node) continue;
+      if (node.offsetParent !== null) {
+        if (!primary) {
+          primary = node;
+          node.classList.add('is-current');
+        } else {
+          node.classList.add('is-ancestor');
+        }
+        activeTocEls.push(node);
+      }
+    }
+    if (elCh) {
+      const chGrp = elCh.closest('.nav-group');
+      if (chGrp) { chGrp.classList.add('has-current'); activeTocEls.push(chGrp); }
+    }
+    if (elSec) {
+      const secGrp = elSec.closest('.nav-sec-group');
+      if (secGrp) { secGrp.classList.add('has-current'); activeTocEls.push(secGrp); }
+    }
+
+    if (primary && allowAutoScroll && primary !== lastCurrentTocEl) {
+      ensureTocItemVisible(primary);
+    }
+    lastCurrentTocEl = primary;
+  }
+
+  function syncScrollSpy(allowAutoScroll = true, force = false) {
+    updateReadingProgress();
+    if (Date.now() < spyLockUntil) return;
+    const c = getReadingCard();
+    applyTocCursor(c, allowAutoScroll, force);
+  }
+
+  function scheduleScrollSpy() {
+    if (spyRaf) return;
+    spyRaf = requestAnimationFrame(() => {
+      spyRaf = 0;
+      syncScrollSpy(true, false);
+    });
+  }
 
   function getSavedView(courseKey) {
     return (state.viewByCourse && state.viewByCourse[courseKey]) || null;
@@ -952,7 +1125,7 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     if (!courseKey || isRestoring) return;
     const prev = getSavedView(courseKey) || {};
     const nav = $('sb-nav');
-    const activeNav = nav ? nav.querySelector('.nav-card.active-card') : null;
+    const activeNav = nav ? nav.querySelector('.nav-card.is-current, .nav-card.active-card') : null;
     const openTrees = collectOpenTrees();
     const next = Object.assign({}, prev, {
       cat: ui.cat,
@@ -986,7 +1159,7 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     saveViewTimer = setTimeout(() => {
       captureCourseView(ui.course);
       saveState();
-    }, 160);
+    }, 650);
   }
 
   function flushSaveView() {
@@ -1056,10 +1229,12 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     requestAnimationFrame(() => {
       if (tok !== restoreToken) return;
       applyScrollFromView(v);
+      syncScrollSpy(false, true);
       requestAnimationFrame(() => {
         if (tok !== restoreToken) return;
         applyScrollFromView(v);
         isRestoring = false;
+        syncScrollSpy(false, true);
       });
     });
     if (document.fonts && document.fonts.ready) {
@@ -1068,6 +1243,7 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
         isRestoring = true;
         applyScrollFromView(v);
         isRestoring = false;
+        syncScrollSpy(false, true);
       });
     }
   }
@@ -1109,47 +1285,107 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
   }
 
-  /* ================= KaTeX Lazy Renderer ================= */
+  /* ================= KaTeX Time-Sliced Lazy Renderer ================= */
+  function renderSingleMathNode(el) {
+    if (el.dataset.rendered) return;
+    const isDisplay = el.classList.contains('km-d');
+    try {
+      katex.render(el.dataset.tex, el, {
+        displayMode: isDisplay,
+        output: 'html',
+        throwOnError: false,
+        strict: false,
+        trust: true,
+        macros: Object.assign({}, MACROS)
+      });
+    } catch (_) {
+      el.textContent = el.dataset.tex;
+    }
+    if (el.dataset.after) {
+      const p = document.createElement('span');
+      p.textContent = el.dataset.after;
+      el.appendChild(p);
+    }
+    el.dataset.rendered = '1';
+  }
+
+  // Only render visible math (SKIP inside [hidden] proofs/hints until actually opened!)
   function renderMathIn(root) {
     if (!root || typeof katex === 'undefined') return;
     const nodes = root.querySelectorAll('.km[data-tex]:not([data-rendered]), .km-d[data-tex]:not([data-rendered])');
-    nodes.forEach(el => {
-      const isDisplay = el.classList.contains('km-d');
-      try {
-        katex.render(el.dataset.tex, el, {
-          displayMode: isDisplay,
-          output: 'html',
-          throwOnError: false,
-          strict: false,
-          trust: true,
-          macros: Object.assign({}, MACROS)
-        });
-      } catch (_) {
-        el.textContent = el.dataset.tex;
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i];
+      if (el.closest('[hidden]')) continue;
+      renderSingleMathNode(el);
+    }
+  }
+
+  // Time-sliced queue for scroll-entered cards so fast scrolling stays locked at 60fps
+  const mathPending = new Set();
+  let mathDrainRaf = 0;
+
+  function drainMathQueue() {
+    mathDrainRaf = 0;
+    if (typeof katex === 'undefined' || mathPending.size === 0) return;
+    const t0 = performance.now();
+    const BUDGET_MS = 6;
+    for (const container of Array.from(mathPending)) {
+      if (!container.isConnected) { mathPending.delete(container); continue; }
+      const nodes = container.querySelectorAll('.km[data-tex]:not([data-rendered]), .km-d[data-tex]:not([data-rendered])');
+      let finished = true;
+      for (let i = 0; i < nodes.length; i++) {
+        const el = nodes[i];
+        if (el.closest('[hidden]')) continue;
+        renderSingleMathNode(el);
+        if (performance.now() - t0 >= BUDGET_MS) {
+          finished = false;
+          break;
+        }
       }
-      if (el.dataset.after) {
-        const p = document.createElement('span');
-        p.textContent = el.dataset.after;
-        el.appendChild(p);
+      if (finished) {
+        mathPending.delete(container);
+        if (mathObserver) mathObserver.unobserve(container);
       }
-      el.dataset.rendered = '1';
-    });
+      if (performance.now() - t0 >= BUDGET_MS) break;
+    }
+    if (mathPending.size > 0) {
+      mathDrainRaf = requestAnimationFrame(drainMathQueue);
+    }
+  }
+
+  function enqueueMath(el) {
+    if (!el) return;
+    mathPending.add(el);
+    if (!mathDrainRaf) mathDrainRaf = requestAnimationFrame(drainMathQueue);
   }
 
   const mathObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
-    entries.forEach(en => {
+    for (let i = 0; i < entries.length; i++) {
+      const en = entries[i];
       if (en.isIntersecting) {
-        renderMathIn(en.target);
-        mathObserver.unobserve(en.target);
+        enqueueMath(en.target);
+      } else {
+        // User scrolled past before we even rendered it — drop from queue so zero wasted work!
+        mathPending.delete(en.target);
       }
-    });
-  }, { rootMargin: '500px 0px' }) : null;
+    }
+  }, { rootMargin: '260px 0px' }) : null;
 
   function observeMath(el) {
     if (!el) return;
     if (mathObserver) mathObserver.observe(el);
-    else renderMathIn(el);
+    else enqueueMath(el);
   }
+
+  const sbMathObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
+    for (let i = 0; i < entries.length; i++) {
+      const en = entries[i];
+      if (en.isIntersecting) {
+        renderMathIn(en.target);
+        sbMathObserver.unobserve(en.target);
+      }
+    }
+  }, { root: $('sb-nav'), rootMargin: '160px 0px' }) : null;
 
   /* ================= Filtering & Helpers ================= */
   const curCourse = () => COURSES[ui.course];
@@ -1330,7 +1566,7 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
             childHtmls.push(
               `<div class="nav-sub-group${subOpen}" data-tree-key="${esc(subKey)}">` +
               `<div class="nav-sub-row"><button class="tree-btn" type="button">▾</button>` +
-              `<a class="nav-sub" data-jump-sec="${esc(sec.id)}">${esc(subTitleMap.get(sid))}</a></div>` +
+              `<a class="nav-sub" data-jump-sec="${esc(sec.id)}" data-sub-id="${esc(sid)}">${esc(subTitleMap.get(sid))}</a></div>` +
               `<div class="nav-cards">${cardLinks}</div></div>`
             );
           } else {
@@ -1364,7 +1600,24 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     });
 
     nav.innerHTML = parts.length ? parts.join('') : '<div style="padding:16px;font-size:12px;color:var(--ink-subtle);text-align:center;">无匹配目录项</div>';
-    renderMathIn(nav);
+    // Build O(1) lookup index for scroll-spy
+    tocIndex = { card: new Map(), sub: new Map(), sec: new Map(), ch: new Map() };
+    activeTocEls = [];
+    lastSpyCardId = null;
+    lastCurrentTocEl = null;
+    nav.querySelectorAll('.nav-ch[data-jump-ch]').forEach(el => tocIndex.ch.set(el.dataset.jumpCh, el));
+    nav.querySelectorAll('.nav-sec[data-jump-sec]').forEach(el => tocIndex.sec.set(el.dataset.jumpSec, el));
+    nav.querySelectorAll('.nav-sub[data-sub-id]').forEach(el => tocIndex.sub.set(el.dataset.subId, el));
+    nav.querySelectorAll('.nav-card[data-jump]').forEach(el => tocIndex.card.set(el.dataset.jump, el));
+
+    if (sbMathObserver) {
+      sbMathObserver.disconnect();
+      nav.querySelectorAll('.nav-card').forEach(el => {
+        if (el.querySelector('.km[data-tex]')) sbMathObserver.observe(el);
+      });
+    } else {
+      renderMathIn(nav);
+    }
   }
 
   function updateSidebarDots(cardId) {
@@ -1478,7 +1731,10 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     const list = getFilteredCards();
     renderCourseBanner(list.length);
 
+    if (mathObserver) mathObserver.disconnect();
+    mathPending.clear();
     if (list.length === 0) {
+      cachedCardEls = [];
       root.innerHTML = `<div class="empty-state"><strong>当前筛选条件下暂无卡片</strong><p style="margin:6px 0 12px;font-size:13px;">可以切换三大类、放宽状态筛选，或点击「重置筛选」。</p><button class="btn btn-accent" id="empty-reset-btn" type="button">重置筛选</button></div>`;
       return;
     }
@@ -1487,7 +1743,8 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     if (ui.shuffledIds || ui.exam) {
       const forceOpen = !!(ui.exam && ui.exam.finished);
       root.innerHTML = list.map(c => renderCardHtml(c, { forceProofOpen: forceOpen })).join('');
-      root.querySelectorAll('.card').forEach(observeMath);
+      cachedCardEls = [...root.querySelectorAll('.card[id]')];
+      cachedCardEls.forEach(observeMath);
       return;
     }
 
@@ -1530,11 +1787,11 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     });
 
     root.innerHTML = htmlParts.join('');
-    // Observe cards & banners for lazy KaTeX rendering
+    cachedCardEls = [...root.querySelectorAll('.card[id]')];
+    // Observe cards & banners for time-sliced lazy KaTeX rendering
     root.querySelectorAll('.card, .method-banner').forEach(observeMath);
     // Immediately render the first 4 visible cards for instant paint
-    const firstCards = root.querySelectorAll('.card');
-    for (let i = 0; i < Math.min(4, firstCards.length); i++) renderMathIn(firstCards[i]);
+    for (let i = 0; i < Math.min(4, cachedCardEls.length); i++) renderMathIn(cachedCardEls[i]);
   }
 
   function renderAll() {
@@ -1553,6 +1810,8 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     updateStats();
     renderMain();
     renderSidebar();
+    refreshTopbarH();
+    syncScrollSpy(false, true);
   }
 
   /* ================= Smooth Pixel-Accurate Scroll ================= */
@@ -1581,12 +1840,11 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     if (needRerender) renderAll();
     const el = $('card-' + cid);
     if (el) {
+      spyLockUntil = Date.now() + 650;
       renderMathNear(el);
       scrollToElement(el);
-      document.querySelectorAll('.nav-card.active-card').forEach(a => a.classList.remove('active-card'));
-      const navA = document.querySelector(`.nav-card[data-jump="${CSS.escape(cid)}"]`);
-      if (navA) navA.classList.add('active-card');
-      setTimeout(flushSaveView, 450);
+      applyTocCursor(c, false, true);
+      setTimeout(() => { spyLockUntil = 0; syncScrollSpy(false, true); flushSaveView(); }, 480);
     }
     closeMobileSidebar();
   }
@@ -2039,6 +2297,8 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     const sbTop = $('sb-nav').scrollTop;
     renderSidebar();
     $('sb-nav').scrollTop = sbTop;
+    lastCurrentTocEl = null;
+    syncScrollSpy(true, true);
     flushSaveView();
   });
 
@@ -2048,6 +2308,8 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
       const grp = tbtn.closest('.nav-group, .nav-sec-group, .nav-sub-group');
       if (grp) {
         grp.classList.toggle('open');
+        lastCurrentTocEl = null;
+        syncScrollSpy(false, true);
         flushSaveView();
       }
       return;
@@ -2058,10 +2320,16 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     if (secA) {
       e.preventDefault();
       restoreToken++;
+      spyLockUntil = Date.now() + 650;
       if (ui.shuffledIds || ui.exam) { ui.shuffledIds = null; if (ui.exam) exitExam(); renderMain(); }
-      const target = $('sec-anchor-' + secA.dataset.jumpSec);
-      if (target) { scrollToElement(target); setTimeout(flushSaveView, 450); }
-      else { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); scrollToElement($('sec-anchor-' + secA.dataset.jumpSec)); setTimeout(flushSaveView, 450); }
+      let target = $('sec-anchor-' + secA.dataset.jumpSec);
+      if (!target) { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); target = $('sec-anchor-' + secA.dataset.jumpSec); }
+      if (target) {
+        const firstCardEl = target.querySelector('.card[data-cid]');
+        if (firstCardEl) applyTocCursor(CARD_MAP.get(firstCardEl.dataset.cid), false, true);
+        scrollToElement(target);
+        setTimeout(() => { spyLockUntil = 0; syncScrollSpy(false, true); flushSaveView(); }, 480);
+      }
       closeMobileSidebar();
       return;
     }
@@ -2069,10 +2337,16 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
     if (chA) {
       e.preventDefault();
       restoreToken++;
+      spyLockUntil = Date.now() + 650;
       if (ui.shuffledIds || ui.exam) { ui.shuffledIds = null; if (ui.exam) exitExam(); renderMain(); }
-      const target = $('ch-anchor-' + chA.dataset.jumpCh);
-      if (target) { scrollToElement(target); setTimeout(flushSaveView, 450); }
-      else { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); scrollToElement($('ch-anchor-' + chA.dataset.jumpCh)); setTimeout(flushSaveView, 450); }
+      let target = $('ch-anchor-' + chA.dataset.jumpCh);
+      if (!target) { ui.kind = 'all'; ui.status = 'all'; ui.search = ''; $('q-search').value = ''; renderAll(); target = $('ch-anchor-' + chA.dataset.jumpCh); }
+      if (target) {
+        const firstCardEl = target.querySelector('.card[data-cid]');
+        if (firstCardEl) applyTocCursor(CARD_MAP.get(firstCardEl.dataset.cid), false, true);
+        scrollToElement(target);
+        setTimeout(() => { spyLockUntil = 0; syncScrollSpy(false, true); flushSaveView(); }, 480);
+      }
       closeMobileSidebar();
     }
   });
@@ -2277,8 +2551,19 @@ body.hide-method .method-banner, body.hide-method .method-note-strip { display: 
   ['wheel', 'touchstart'].forEach(ev => {
     window.addEventListener(ev, () => { if (!isRestoring) restoreToken++; }, { passive: true });
   });
-  window.addEventListener('scroll', scheduleSaveView, { passive: true });
-  $('sb-nav').addEventListener('scroll', scheduleSaveView, { passive: true });
+  $('sidebar').addEventListener('pointerenter', () => { sbHovered = true; });
+  $('sidebar').addEventListener('pointerleave', () => { sbHovered = false; });
+  $('sb-nav').addEventListener('scroll', () => {
+    if (!isAutoScrollingSidebar && !isRestoring) {
+      sbManualUntil = Date.now() + 1800;
+    }
+    scheduleSaveView();
+  }, { passive: true });
+  window.addEventListener('scroll', () => {
+    scheduleScrollSpy();
+    scheduleSaveView();
+  }, { passive: true });
+  window.addEventListener('resize', refreshTopbarH, { passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flushSaveView();
   });
