@@ -4,13 +4,13 @@
 menu:
   - name: home
     url: ""
-    icon:
+    icon: "images/matcha-parfait.png"
   - name: archives
     url: "archives"
-    icon:
+    icon: "images/matcha-parfait.png"
   - name: about
     url: "about"
-    icon:
+    icon: "images/matcha-parfait.png"
 
 mainSections: ["post"]
 author: "Rana"
@@ -47,9 +47,9 @@ footer:
   count: true
   busuanzi: false
   icon:
-    url: "../images/taichi.png"
-    rotate: true
-    mask: true
+    url: "../images/matcha-parfait.png"
+    rotate: false
+    mask: false
 
 summary:
   enable: false
@@ -88,10 +88,31 @@ math:
 
 reimu_cursor:
   enable: true
+  cursor:
+    default: ../images/cursor/rana-cursor-default.png?v=20270101-3
+    pointer: ../images/cursor/rana-cursor-pointer.png?v=20270101-3
+    text: ../images/cursor/rana-cursor-text.png?v=20270101-3
+
+top:
+  enable: true
+  position: right
+  icon:
+    url: "../images/matcha-parfait.png"
+    rotate: false
+    mask: false
+
+sponsor:
+  enable: false
+  icon:
+    url: "../images/matcha-parfait.png"
+    rotate: false
+    mask: false
 
 # 关闭强制 500ms 白屏预加载遮罩与阻塞进度条，切页零人工延迟
 preloader:
   enable: false
+  icon: "images/matcha-parfait.png"
+  rotate: false
 
 pace:
   enable: false
@@ -105,7 +126,7 @@ firework:
 
 injector:
   head_end: |
-    <link rel="stylesheet" href="/myblog/css/rana-reimu.css?v=20261224-1">
+    <link rel="stylesheet" href="/myblog/css/rana-reimu.css?v=20270101-3">
   body_end: |
     <script src="/myblog/js/rana-toc.js?v=20261224-1" defer></script>
 

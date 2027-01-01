@@ -34,6 +34,11 @@
   /* 蓝色圆角滚动条 */
   --rana-scrollbar-thumb: rgba(73, 163, 231, 0.72);
   --rana-scrollbar-thumb-hover: rgba(25, 113, 194, 0.9);
+
+  /* 要乐奈像素小人鼠标样式（48x48，左上角箭头/竖线热区精确定位） */
+  --cursor-default: url("../images/cursor/rana-cursor-default.png?v=20270101-3") 0 0, auto;
+  --cursor-pointer: url("../images/cursor/rana-cursor-pointer.png?v=20270101-3") 0 0, pointer;
+  --cursor-text: url("../images/cursor/rana-cursor-text.png?v=20270101-3") 3 10, text;
 }
 
 /* ============================================================
@@ -622,7 +627,7 @@ body:has(.rana-home-search)::before {
   border-radius: 10px;
   background: rgba(232, 246, 255, 0.9);
   color: #3988bf;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
 }
 
@@ -1075,6 +1080,56 @@ body.is-article-page #sidebar .sidebar-wrap {
   .hr-line {
     margin: 8px 16px 12px !important;
   }
+}
+
+/* ============================================================
+   12. MyGO 抹茶芭菲小图标（替换原太极图）视觉精调
+============================================================ */
+
+#main-nav .main-nav-icon,
+.sidebar-menu .sidebar-menu-icon {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  opacity: 0.96;
+}
+
+#main-nav .main-nav-icon img,
+.sidebar-menu .sidebar-menu-icon img {
+  height: 28px !important;
+  width: 28px !important;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(21, 94, 159, 0.16));
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+#main-nav .main-nav-link-wrap:hover .main-nav-icon img,
+.sidebar-menu-link-wrap:hover .sidebar-menu-icon img {
+  transform: scale(1.1) rotate(-4deg);
+  filter: drop-shadow(0 2px 5px rgba(28, 126, 214, 0.26));
+}
+
+.sidebar-menu .link-active .sidebar-menu-icon img {
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.85))
+    drop-shadow(0 2px 4px rgba(10, 42, 78, 0.28));
+}
+
+#footer .footer-info-sep {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin: 0 4px;
+  opacity: 1;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+.sidebar-top .sidebar-top-taichi {
+  background-size: 78% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border-radius: 50%;
 }
 
 @media (prefers-reduced-motion: reduce) {
